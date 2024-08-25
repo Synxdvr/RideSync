@@ -1,7 +1,10 @@
 import { Image, Text, View, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import styles from "../styles/GetStartedStyle";
 
 export default function GetStarted() {
+  const navigation = useNavigation();
+
   return (
     <View style={styles.container}>
       <View style={{ flex: 1 }}>
@@ -15,10 +18,16 @@ export default function GetStarted() {
         />
       </View>
       <View style={{ flex: 1 }}>
-        <TouchableOpacity style={styles.signup}>
+        <TouchableOpacity
+          style={styles.signup}
+          onPress={() => navigation.navigate("SignUp")}
+        >
           <Text style={styles.signupText}>Sign up</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.login}>
+        <TouchableOpacity
+          style={styles.login}
+          onPress={() => navigation.navigate("Login")}
+        >
           <Text style={styles.loginText}>Login</Text>
         </TouchableOpacity>
       </View>

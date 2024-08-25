@@ -1,7 +1,10 @@
 import { View, ImageBackground, Text, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import styles from "../styles/IntroStyle";
 
 export default function Intro() {
+  const navigation = useNavigation();
+
   return (
     <ImageBackground
       style={styles.imageBackground}
@@ -12,7 +15,10 @@ export default function Intro() {
       </View>
       <View style={styles.container}></View>
       <View style={styles.container}>
-        <TouchableOpacity style={styles.getstarted}>
+        <TouchableOpacity
+          style={styles.getstarted}
+          onPress={() => navigation.navigate("GetStarted")}
+        >
           <Text style={styles.startText}>Get Started</Text>
         </TouchableOpacity>
       </View>
