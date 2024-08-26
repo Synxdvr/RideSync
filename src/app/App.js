@@ -1,23 +1,14 @@
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useFonts } from "expo-font";
-import AppLoading from "expo-app-loading";
-import Intro from "./screens/Intro";
-import GetStarted from "./screens/GetStarted";
-import SignUp from "./screens/SignUp";
-import Login from "./screens/Login";
+import Intro from "../../src/screens/Intro";
+import GetStarted from "../../src/screens/GetStarted";
+import SignUp from "../../src/screens/SignUp";
+import Login from "../../src/screens/Login";
 
 const Stack = createNativeStackNavigator();
 
 export default function App() {
-  let [fontsLoaded] = useFonts({
-    Satoshi: require("./assets/fonts/Satoshi-Regular.otf"),
-  });
-
-  if (!fontsLoaded) {
-    return <AppLoading />;
-  }
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Intro">

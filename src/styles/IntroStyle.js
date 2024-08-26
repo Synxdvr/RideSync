@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import Colors from "../constants/Colors";
 
 const styles = StyleSheet.create({
   imageBackground: {
@@ -14,18 +15,18 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Satoshi",
     fontSize: 70,
-    color: "#0883AA",
+    color: Colors.light.tint,
     fontWeight: "bold",
   },
   getstarted: {
-    backgroundColor: "#0883AA",
+    backgroundColor: Colors.light.tint,
     paddingVertical: 15,
     paddingHorizontal: 150,
     borderRadius: 10,
     alignItems: "center",
   },
   startText: {
-    color: "#FFF",
+    color: Colors.dark.text,
     fontSize: 16,
   },
 });

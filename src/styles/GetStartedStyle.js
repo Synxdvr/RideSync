@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import Colors from "../constants/Colors";
 
 const styles = StyleSheet.create({
   container: {
@@ -10,7 +11,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Satoshi",
     fontSize: 27,
-    color: "#0883AA",
+    color: Colors.light.tint,
     fontWeight: "bold",
   },
   slogan: {
@@ -24,7 +25,7 @@ const styles = StyleSheet.create({
     resizeMode: "cover",
   },
   signup: {
-    backgroundColor: "#0883AA",
+    backgroundColor: Colors.light.tint,
     paddingVertical: 15,
     paddingHorizontal: 150,
     borderRadius: 25,
@@ -32,22 +33,22 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   signupText: {
-    color: "#FFFFFF",
+    color: Colors.dark.text,
     fontSize: 16,
     fontFamily: "Satoshi",
     fontWeight: "bold",
   },
   login: {
-    backgroundColor: "#FFF",
+    backgroundColor: Colors.dark.text,
     paddingVertical: 15,
     paddingHorizontal: 150,
     borderRadius: 25,
     alignItems: "center",
-    borderColor: "#0883AA",
+    borderColor: Colors.light.tint,
     borderWidth: 2,
   },
   loginText: {
-    color: "#000",
+    color: Colors.light.text,
     fontSize: 16,
     fontFamily: "Satoshi",
     fontWeight: "bold",
