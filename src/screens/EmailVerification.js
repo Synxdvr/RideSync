@@ -1,23 +1,13 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import styles from "../styles/EmailVerificationStyle";
 
 export default function EmailVerification() {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Email Verification</Text>
+      <View style={{ flex: 1, width: "100%", backgroundColor: "red" }} />
+      <View style={{ flex: 1, width: "100%", backgroundColor: "green" }} />
+      <View style={{ flex: 1, width: "100%", backgroundColor: "blue" }} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#fff",
-  },
-  text: {
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-});

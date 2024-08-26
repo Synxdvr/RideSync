@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   input: {
     width: "100%",
     height: 50,
-    borderColor: "#ccc",
+    borderColor: Colors.light.border,
     borderWidth: 2,
     borderRadius: 10,
     paddingHorizontal: 15,

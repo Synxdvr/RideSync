@@ -7,7 +7,7 @@ import {
   ScrollView,
   Platform,
 } from "react-native";
-import styles from "../styles/SignUp";
+import styles from "../styles/SignUpStyle";
 import { SignupButton } from "../components/Buttons";
 import { useNavigation } from "@react-navigation/native";
 
