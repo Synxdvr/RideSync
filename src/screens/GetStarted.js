@@ -1,4 +1,4 @@
-import { Image, Text, View, TouchableOpacity } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import styles from "../styles/GetStartedStyle";
 import { SignupButton, LoginButton } from "../components/Buttons";
@@ -19,8 +19,8 @@ export default function GetStarted() {
         />
       </View>
       <View style={{ flex: 1 }}>
-        <SignupButton />
-        <LoginButton />
+        <SignupButton onPress={() => navigation.navigate("SignUp")} />
+        <LoginButton onPress={() => navigation.navigate("Login")} />
       </View>
     </View>
   );

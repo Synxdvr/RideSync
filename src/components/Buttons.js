@@ -1,30 +1,19 @@
 import { TouchableOpacity, Text, View } from "react-native";
 import styles from "../styles/GetStartedStyle";
-import { useNavigation } from "@react-navigation/native";
 
-export function SignupButton() {
-  const navigation = useNavigation();
-
+export function SignupButton({ onPress }) {
   return (
     <View>
-      <TouchableOpacity
-        style={styles.signup}
-        onPress={() => navigation.navigate("SignUp")}
-      >
+      <TouchableOpacity style={styles.signup} onPress={onPress}>
         <Text style={styles.signupText}>Sign up</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
-export function LoginButton() {
-  const navigation = useNavigation();
-
+export function LoginButton({ onPress }) {
   return (
-    <TouchableOpacity
-      style={styles.login}
-      onPress={() => navigation.navigate("Login")}
-    >
+    <TouchableOpacity style={styles.login} onPress={onPress}>
       <Text style={styles.loginText}>Login</Text>
     </TouchableOpacity>
   );

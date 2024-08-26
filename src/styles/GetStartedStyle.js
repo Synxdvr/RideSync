@@ -9,15 +9,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   title: {
-    fontFamily: "Satoshi",
-    fontSize: 27,
+    fontFamily: "Satoshi-Bold",
+    fontSize: 30,
     color: Colors.light.tint,
-    fontWeight: "bold",
   },
   slogan: {
-    fontFamily: "Satoshi",
+    fontFamily: "Satoshi-Bold",
     fontSize: 35,
-    fontWeight: "bold",
   },
   image: {
     width: 350,
@@ -35,8 +33,7 @@ const styles = StyleSheet.create({
   signupText: {
     color: Colors.dark.text,
     fontSize: 16,
-    fontFamily: "Satoshi",
-    fontWeight: "bold",
+    fontFamily: "Satoshi-Bold",
   },
   login: {
     backgroundColor: Colors.dark.text,
@@ -50,8 +47,7 @@ const styles = StyleSheet.create({
   loginText: {
     color: Colors.light.text,
     fontSize: 16,
-    fontFamily: "Satoshi",
-    fontWeight: "bold",
+    fontFamily: "Satoshi-Bold",
   },
 });
 

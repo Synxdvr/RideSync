@@ -13,10 +13,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   title: {
-    fontFamily: "Satoshi",
+    fontFamily: "Satoshi-Bold",
     fontSize: 70,
     color: Colors.light.tint,
-    fontWeight: "bold",
   },
   getstarted: {
     backgroundColor: Colors.light.tint,
@@ -26,6 +25,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   startText: {
+    fontFamily: "Satoshi-Medium",
     color: Colors.dark.text,
     fontSize: 16,
   },
