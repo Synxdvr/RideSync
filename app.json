@@ -12,12 +12,20 @@
       "backgroundColor": "#03A0D2"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "config": {
+        "googleMapsApiKey": "AIzaSyDxqGmAuhgZLf07PNjU05Bj0-PTYrNe1J4"
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
+      },
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyDxqGmAuhgZLf07PNjU05Bj0-PTYrNe1J4"
+        }
       }
     },
     "web": {

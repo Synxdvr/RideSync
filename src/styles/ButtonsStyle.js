@@ -9,6 +9,8 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     alignItems: "center",
     marginBottom: 10,
+    borderColor: Colors.light.tint,
+    borderWidth: 2,
   },
   signupText: {
     color: Colors.dark.text,
@@ -42,6 +44,19 @@ const styles = StyleSheet.create({
     color: Colors.dark.text,
     fontSize: 16,
     fontFamily: "Satoshi-Bold",
+  },
+  notifButton: {
+    backgroundColor: Colors.light.tint,
+    borderRadius: 50,
+    padding: 10,
+    width: 50,
+    marginVertical: 10,
+  },
+  chatButton: {
+    backgroundColor: Colors.light.tint,
+    borderRadius: 50,
+    padding: 10,
+    width: 50,
   },
 });
 
