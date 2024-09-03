@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginVertical: 10,
     fontSize: 16,
-    fontFamily: "Poppins-Medium",
+    fontFamily: "Satoshi-Medium",
   },
 });
 

@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     marginVertical: 10,
     fontSize: 16,
-    fontFamily: "Poppins-Bold",
+    fontFamily: "Satoshi-Bold",
   },
   forgotPass: {
     fontFamily: "Satoshi",

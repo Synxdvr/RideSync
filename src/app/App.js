@@ -10,6 +10,7 @@ import Login from "../../src/screens/Login";
 import { View, Text } from "react-native";
 import styles from "../styles/IntroStyle";
 import EmailVerification from "../screens/EmailVerification";
+import Home from "../screens/Home";
 
 const Stack = createNativeStackNavigator();
 
@@ -18,8 +19,6 @@ export default function App() {
     Satoshi: require("../../assets/fonts/Satoshi.otf"),
     "Satoshi-Bold": require("../../assets/fonts/Satoshi-Bold.otf"),
     "Satoshi-Medium": require("../../assets/fonts/Satoshi-Medium.otf"),
-    "Poppins-Bold": require("../../assets/fonts/Poppins-Bold.ttf"),
-    "Poppins-Medium": require("../../assets/fonts/Poppins-Medium.ttf"),
   });
 
   const [appIsReady, setAppIsReady] = useState(false);
@@ -44,34 +43,35 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Intro">
-        <Stack.Screen
-          name="Intro"
-          component={Intro}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="GetStarted"
-          component={GetStarted}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="SignUp"
-          component={SignUp}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Login"
-          component={Login}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="EmailVerification"
-          component={EmailVerification}
-          options={{ headerShown: false }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Home />
+    // <NavigationContainer>
+    //   <Stack.Navigator initialRouteName="Intro">
+    //     <Stack.Screen
+    //       name="Intro"
+    //       component={Intro}
+    //       options={{ headerShown: false }}
+    //     />
+    //     <Stack.Screen
+    //       name="GetStarted"
+    //       component={GetStarted}
+    //       options={{ headerShown: false }}
+    //     />
+    //     <Stack.Screen
+    //       name="SignUp"
+    //       component={SignUp}
+    //       options={{ headerShown: false }}
+    //     />
+    //     <Stack.Screen
+    //       name="Login"
+    //       component={Login}
+    //       options={{ headerShown: false }}
+    //     />
+    //     <Stack.Screen
+    //       name="EmailVerification"
+    //       component={EmailVerification}
+    //       options={{ headerShown: false }}
+    //     />
+    //   </Stack.Navigator>
+    // </NavigationContainer>
   );
 }
