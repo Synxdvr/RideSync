@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { View, ActivityIndicator } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import { View, TouchableOpacity } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
 import * as Location from "expo-location";
 import styles from "../styles/MapsStyle";
 import SearchBar from "../components/SearchBar";
 import LottieView from "lottie-react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 export default function Maps() {
   const [location, setLocation] = useState(null);
@@ -12,6 +13,8 @@ export default function Maps() {
   const [middleRadius, setMiddleRadius] = useState(20);
   const [innerRadius, setInnerRadius] = useState(10);
   const [region, setRegion] = useState(null);
+  const [marker, setMarker] = useState(null);
+  const mapRef = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -28,8 +31,8 @@ export default function Maps() {
       const initialRegion = {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
-        latitudeDelta: 0.007, // Initial zoom level
-        longitudeDelta: 0.007, // Initial zoom level
+        latitudeDelta: 0.007,
+        longitudeDelta: 0.007,
       };
 
       setLocation(location.coords);
@@ -46,11 +49,32 @@ export default function Maps() {
     setInnerRadius(calculatedInnerRadius);
   };
 
+  const centerMapOnUser = () => {
+    if (mapRef.current && location) {
+      const newRegion = {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        latitudeDelta: 0.007,
+        longitudeDelta: 0.007,
+      };
+
+      mapRef.current.animateToRegion(newRegion, 1000);
+    } else {
+      console.log("Map reference or location is not available");
+    }
+  };
+
+  const handleMapPress = (event) => {
+    const { coordinate } = event.nativeEvent;
+    setMarker(coordinate);
+  };
+
   return (
     <View style={styles.container}>
       {location ? (
         <>
           <MapView
+            ref={mapRef}
             provider={PROVIDER_GOOGLE}
             style={styles.map}
             region={region}
@@ -58,6 +82,7 @@ export default function Maps() {
               setRegion(region);
               adjustRadius(region);
             }}
+            onPress={handleMapPress}
           >
             <Circle
               center={{
@@ -84,8 +109,15 @@ export default function Maps() {
               radius={innerRadius}
               fillColor="#0883AA"
             />
+            {marker && <Marker coordinate={marker} />}
           </MapView>
           <SearchBar />
+          <TouchableOpacity
+            style={styles.centerButton}
+            onPress={centerMapOnUser}
+          >
+            <Ionicons name="locate" size={30} color="black" />
+          </TouchableOpacity>
         </>
       ) : (
         <LottieView
