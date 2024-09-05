@@ -102,6 +102,7 @@ export default function App() {
         tabBarLabelStyle: {
           fontSize: 60,
         },
+        tabBarHideOnKeyboard: true,
       })}
     >
       <Tab.Screen name="Home" component={Home} />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity, Keyboard, Platform } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
 import * as Location from "expo-location";
 import styles from "../styles/MapsStyle";
@@ -15,6 +15,7 @@ export default function Maps() {
   const [region, setRegion] = useState(null);
   const [marker, setMarker] = useState(null);
   const mapRef = useRef(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -38,6 +39,27 @@ export default function Maps() {
       setLocation(location.coords);
       setRegion(initialRegion);
     })();
+  }, []);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      "keyboardDidShow",
+      () => {
+        setIsKeyboardVisible(true);
+      }
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      "keyboardDidHide",
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidHideListener.remove();
+      keyboardDidShowListener.remove();
+    };
   }, []);
 
   const adjustRadius = (region) => {
@@ -79,8 +101,10 @@ export default function Maps() {
             style={styles.map}
             region={region}
             onRegionChangeComplete={(region) => {
-              setRegion(region);
-              adjustRadius(region);
+              if (!isKeyboardVisible) {
+                setRegion(region);
+                adjustRadius(region);
+              }
             }}
             onPress={handleMapPress}
           >

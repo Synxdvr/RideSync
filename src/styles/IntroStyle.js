@@ -3,9 +3,7 @@ import Colors from "../constants/Colors";
 
 const styles = StyleSheet.create({
   imageBackground: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    ...StyleSheet.absoluteFillObject,
   },
   container: {
     flex: 1,
