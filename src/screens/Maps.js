@@ -4,6 +4,7 @@ import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
 import * as Location from "expo-location";
 import styles from "../styles/MapsStyle";
 import SearchBar from "../components/SearchBar";
+import LottieView from "lottie-react-native";
 
 export default function Maps() {
   const [location, setLocation] = useState(null);
@@ -48,45 +49,52 @@ export default function Maps() {
   return (
     <View style={styles.container}>
       {location ? (
-        <MapView
-          provider={PROVIDER_GOOGLE}
-          style={styles.map}
-          region={region}
-          onRegionChangeComplete={(region) => {
-            setRegion(region);
-            adjustRadius(region);
-          }}
-        >
-          <Circle
-            center={{
-              latitude: location.latitude,
-              longitude: location.longitude,
+        <>
+          <MapView
+            provider={PROVIDER_GOOGLE}
+            style={styles.map}
+            region={region}
+            onRegionChangeComplete={(region) => {
+              setRegion(region);
+              adjustRadius(region);
             }}
-            radius={50}
-            fillColor="rgba(3, 160, 210, 0.3)"
-            strokeColor="rgba(3, 160, 210, 0.5)"
-          />
-          <Circle
-            center={{
-              latitude: location.latitude,
-              longitude: location.longitude,
-            }}
-            radius={middleRadius}
-            fillColor="white"
-          />
-          <Circle
-            center={{
-              latitude: location.latitude,
-              longitude: location.longitude,
-            }}
-            radius={innerRadius}
-            fillColor="#0883AA"
-          />
-        </MapView>
+          >
+            <Circle
+              center={{
+                latitude: location.latitude,
+                longitude: location.longitude,
+              }}
+              radius={50}
+              fillColor="rgba(3, 160, 210, 0.3)"
+              strokeColor="rgba(3, 160, 210, 0.5)"
+            />
+            <Circle
+              center={{
+                latitude: location.latitude,
+                longitude: location.longitude,
+              }}
+              radius={middleRadius}
+              fillColor="white"
+            />
+            <Circle
+              center={{
+                latitude: location.latitude,
+                longitude: location.longitude,
+              }}
+              radius={innerRadius}
+              fillColor="#0883AA"
+            />
+          </MapView>
+          <SearchBar />
+        </>
       ) : (
-        <ActivityIndicator size="large" color="#0000ff" />
+        <LottieView
+          source={require("../../assets/lottiefiles/MapsLoading.json")}
+          autoPlay
+          loop
+          style={styles.loading}
+        />
       )}
-      <SearchBar />
     </View>
   );
 }
