@@ -69,12 +69,12 @@ const styles = StyleSheet.create({
   noacc: {
     fontSize: 16,
     color: "#5A5A5A",
-    fontFamily: "Poppins-Bold",
+    fontFamily: "Satoshi-Bold",
   },
   signup: {
     fontSize: 16,
     color: Colors.light.tint,
-    fontFamily: "Poppins-Bold",
+    fontFamily: "Satoshi-Bold",
     marginLeft: 5,
   },
 });

@@ -68,7 +68,7 @@ export default function Login() {
             </View>
           </View>
           <View style={{ flex: 1, width: "auto" }}>
-            <LoginBlueButton onPress={() => navigation.navigate("")} />
+            <LoginBlueButton onPress={() => navigation.navigate("MyTabs")} />
           </View>
         </View>
       </ScrollView>
