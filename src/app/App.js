@@ -9,6 +9,8 @@ import Intro from "../../src/screens/Intro";
 import GetStarted from "../../src/screens/GetStarted";
 import SignUp from "../../src/screens/SignUp";
 import Login from "../../src/screens/Login";
+import ForgotPassword from "../../src/screens/ForgotPassword";
+import styles from "../styles/IntroStyle";
 import EmailVerification from "../screens/EmailVerification";
 import Home from "../screens/Home";
 import Maps from "../screens/Maps";
@@ -151,6 +153,11 @@ export default function App() {
         <Stack.Screen
           name="Messages"
           component={Messages}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ForgotPassword"
+          component={ForgotPassword}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>
