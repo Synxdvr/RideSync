@@ -44,7 +44,11 @@ export default function Login() {
               onChangeText={setPassword}
               secureTextEntry
             />
-            <Text style={styles.forgotPass}>Forgot your password?</Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("ForgotPassword")}
+            >
+              <Text style={styles.forgotPass}>Forgot your password?</Text>
+            </TouchableOpacity>
             <View style={styles.dividerContainer}>
               <View style={styles.line} />
               <Text style={styles.orText}>or</Text>
