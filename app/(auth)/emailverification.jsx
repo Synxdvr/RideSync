@@ -1,9 +1,8 @@
-import React, { useState, useRef } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
-import styles from "../styles/EmailVerificationStyle";
+import { useState, useRef } from "react";
 import AntDesign from "@expo/vector-icons/AntDesign";
 
-export default function EmailVerification() {
+const emailverification = () => {
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const inputs = useRef([]);
 
@@ -28,19 +27,19 @@ export default function EmailVerification() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.emailContainer}>
-        <Text style={styles.emailTitle}>Email Verification</Text>
-        <Text style={styles.emailText}>We sent a code to @gmail.com</Text>
-        <Text style={[styles.emailText, styles.underlineText]}>
-          Wrong Email?
+    <View className="flex-1 my-16 mx-5">
+      <View className="flex-1 justify-center">
+        <Text className="text-3xl font-sbold my-3">Email Verification</Text>
+        <Text className="text-base font-sbold">
+          We sent a code to @gmail.com
         </Text>
-        <View style={styles.codeContainer}>
+        <Text className="text-base underline font-smedium">Wrong Email?</Text>
+        <View className="flex-row justify-between mt-14">
           {code.map((digit, index) => (
             <TextInput
               key={index}
               ref={(el) => (inputs.current[index] = el)}
-              style={styles.codeInput}
+              className="font-sbold text-xl w-12 h-14 text-center border border-primary rounded-lg"
               keyboardType="numeric"
               maxLength={1}
               value={digit}
@@ -49,17 +48,24 @@ export default function EmailVerification() {
           ))}
         </View>
       </View>
-      <View style={styles.buttonContainer}>
+      <View className="flex-1 flex-row justify-between items-end">
         <TouchableOpacity
           onPress={handleResendCode}
-          style={styles.resendButton}
+          className="bg-primary justify-center py-4 px-9 rounded-full"
         >
-          <Text style={styles.resendText}>Resend Code</Text>
+          <Text className="text-lg font-sbold text-white text-center">
+            Resend Code
+          </Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleNext} style={styles.nextButton}>
-          <AntDesign name="arrowright" style={styles.nextIcon} />
+        <TouchableOpacity
+          onPress={handleNext}
+          className="bg-primary justify-center p-4 rounded-full"
+        >
+          <AntDesign name="arrowright" size={30} color="#fff" />
         </TouchableOpacity>
       </View>
     </View>
   );
-}
+};
+
+export default emailverification;
