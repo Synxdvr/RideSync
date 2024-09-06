@@ -1,28 +1,24 @@
-import React, { useState } from "react";
 import {
-  View,
   Text,
-  TextInput,
+  View,
   KeyboardAvoidingView,
-  ScrollView,
   Platform,
+  ScrollView,
   TouchableOpacity,
+  TextInput,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
 import Icon from "react-native-vector-icons/Ionicons";
-import Colors from "../constants/Colors";
-import styles from "../styles/ForgotPasswordStyle3";
+import { router } from "expo-router";
 
-export default function ForgotPassword3() {
+const forgotpassword3 = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const navigation = useNavigation();
 
   const handleChangePassword = () => {
     if (newPassword === confirmPassword) {
       console.log("Password updated successfully");
-      // Redirect to a success screen or any other screen
-      navigation.navigate("Login");
+      router.push("/login");
     } else {
       console.log("Passwords do not match");
     }
@@ -34,46 +30,38 @@ export default function ForgotPassword3() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={styles.container}>
+        <View className="flex-1 items-center p-5 pt-20">
           {/* Back button */}
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
+            onPress={() => router.back()}
+            className="absolute top-10 left-5"
           >
-            <Icon name="arrow-back" size={30} color={Colors.light.text} />
+            <Icon name="arrow-back" size={30} color="#000" />
           </TouchableOpacity>
 
-          <Text style={[styles.headerText, { color: Colors.light.text }]}>
+          <Text className="text-3xl font-sbold my-12 text-black w-full text-left">
             Change Password
           </Text>
 
-          <Text style={styles.subText}>Enter New Password</Text>
+          <Text className="text-base font-smedium mb-5 text-gray-700 w-full text-left">
+            Enter New Password
+          </Text>
           <TextInput
-            style={[
-              styles.input,
-              {
-                borderColor: Colors.light.border,
-                color: Colors.light.text,
-              },
-            ]}
+            className="w-full p-4 border font-sregular border-secondary rounded-lg mb-4 text-black"
             placeholder="At least 8 characters"
-            placeholderTextColor={Colors.light.input}
+            placeholderTextColor="#999"
             value={newPassword}
             onChangeText={setNewPassword}
             secureTextEntry
           />
 
-          <Text style={styles.subText}>Confirm Password</Text>
+          <Text className="text-base font-smedium mb-5 text-gray-700 w-full text-left">
+            Confirm Password
+          </Text>
           <TextInput
-            style={[
-              styles.input,
-              {
-                borderColor: Colors.light.border,
-                color: Colors.light.text,
-              },
-            ]}
+            className="w-full p-4 border font-sregular border-secondary rounded-lg mb-10 text-black"
             placeholder="Confirm Password"
-            placeholderTextColor={Colors.light.input}
+            placeholderTextColor="#999"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry
@@ -81,7 +69,7 @@ export default function ForgotPassword3() {
 
           {/* Submit button */}
           <TouchableOpacity
-            style={styles.submitButton}
+            className="absolute bottom-10 right-5 w-16 h-16 rounded-full bg-primary justify-center items-center"
             onPress={handleChangePassword}
           >
             <Icon name="arrow-forward" size={25} color="#fff" />
@@ -90,4 +78,6 @@ export default function ForgotPassword3() {
       </ScrollView>
     </KeyboardAvoidingView>
   );
-}
+};
+
+export default forgotpassword3;

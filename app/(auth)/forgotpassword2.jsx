@@ -1,22 +1,19 @@
-import React, { useState } from "react";
 import {
-  View,
   Text,
-  TextInput,
+  View,
+  Platform,
   KeyboardAvoidingView,
   ScrollView,
-  Platform,
   TouchableOpacity,
+  TextInput,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
 import Icon from "react-native-vector-icons/Ionicons";
-import Colors from "../constants/Colors";
-import styles from "../styles/ForgotPasswordStyle2";
+import { router } from "expo-router";
 
-export default function ForgotPassword2() {
+const forgotpassword2 = () => {
   const [code, setCode] = useState(["", "", "", "", ""]);
-  const [timer, setTimer] = useState("1:00"); // Timer
-  const navigation = useNavigation();
+  const [timer, setTimer] = useState("1:00");
 
   const handleCodeChange = (text, index) => {
     const newCode = [...code];
@@ -26,7 +23,7 @@ export default function ForgotPassword2() {
 
   const handleSubmit = () => {
     console.log("Verification Code entered:", code.join(""));
-    navigation.navigate("ForgotPassword3");
+    router.push("/forgotpassword3");
   };
 
   const handleResendCode = () => {
@@ -35,28 +32,28 @@ export default function ForgotPassword2() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={styles.container}>
+        <View className="flex-1 items-center px-5 pt-24">
           {/* Back button */}
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
+            onPress={() => router.back()}
+            className="absolute top-10 left-5"
           >
-            <Icon name="arrow-back" size={30} color={Colors.light.text} />
+            <Icon name="arrow-back" size={30} color="#333" />
           </TouchableOpacity>
 
-          <Text style={[styles.headerText, { color: Colors.light.text }]}>
+          <Text className="text-3xl font-sbold text-gray-800 my-10 text-left w-full">
             Enter Verification Code
           </Text>
 
-          <View style={styles.codeInputContainer}>
+          <View className="flex-row justify-between w-4/5 mb-8">
             {code.map((digit, index) => (
               <TextInput
                 key={index}
-                style={styles.codeInput}
+                className="w-12 h-12 border border-secondary rounded-md text-center text-lg font-sbold text-gray-800"
                 keyboardType="numeric"
                 maxLength={1}
                 value={digit}
@@ -65,23 +62,28 @@ export default function ForgotPassword2() {
             ))}
           </View>
 
-          <Text style={styles.timerText}>{timer}</Text>
+          <Text className="text-sm text-gray-600 mb-6">{timer}</Text>
 
-          <Text style={styles.resendText}>
+          <Text className="text-sm text-gray-600 mb-8">
             If you didn’t receive the code,{" "}
-            <Text style={styles.resendLink} onPress={handleResendCode}>
+            <Text
+              className="text-red-500 font-sbold"
+              onPress={handleResendCode}
+            >
               Resend
             </Text>
           </Text>
 
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: Colors.light.tint }]}
+            className="w-full py-3 bg-primary rounded-full items-center mb-4"
             onPress={handleSubmit}
           >
-            <Text style={styles.buttonText}>Submit</Text>
+            <Text className="text-white text-base font-sbold">Submit</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
-}
+};
+
+export default forgotpassword2;
