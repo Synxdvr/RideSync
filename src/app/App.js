@@ -10,6 +10,8 @@ import GetStarted from "../../src/screens/GetStarted";
 import SignUp from "../../src/screens/SignUp";
 import Login from "../../src/screens/Login";
 import ForgotPassword from "../../src/screens/ForgotPassword";
+import ForgotPassword2 from "../../src/screens/ForgotPassword2";
+import ForgotPassword3 from "../../src/screens/ForgotPassword3";
 import styles from "../styles/IntroStyle";
 import EmailVerification from "../screens/EmailVerification";
 import Home from "../screens/Home";
@@ -159,6 +161,16 @@ export default function App() {
         <Stack.Screen
           name="ForgotPassword"
           component={ForgotPassword}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ForgotPassword2"
+          component={ForgotPassword2}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ForgotPassword3"
+          component={ForgotPassword3}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>

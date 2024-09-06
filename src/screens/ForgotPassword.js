@@ -11,14 +11,15 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import Colors from "../constants/Colors";
-import styles from "../styles/ForgotPasswordStyle"; // Separated styles
+import styles from "../styles/ForgotPasswordStyle";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const navigation = useNavigation();
 
   const handleForgotPassword = () => {
-    console.log("Password reset link sent to:", email);
+    //console.log("Password reset link sent to:", email);
+    navigation.navigate("ForgotPassword2");
   };
 
   return (
@@ -36,7 +37,6 @@ export default function ForgotPassword() {
             <Icon name="arrow-back" size={30} color={Colors.light.text} />
           </TouchableOpacity>
 
-          {/* Forgot Password text */}
           <Text style={[styles.headerText, { color: Colors.light.text }]}>
             Forgot Password
           </Text>
@@ -44,7 +44,6 @@ export default function ForgotPassword() {
             Don’t worry! It happens. Please enter the valid email address.
           </Text>
 
-          {/* Email input */}
           <TextInput
             style={[
               styles.input,
@@ -60,12 +59,11 @@ export default function ForgotPassword() {
             keyboardType="email-address"
           />
 
-          {/* Send button */}
           <TouchableOpacity
             style={[styles.button, { backgroundColor: Colors.light.tint }]}
             onPress={handleForgotPassword}
           >
-            <Text style={styles.buttonText}>Send</Text>
+            <Text style={styles.buttonText}>Submit</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
