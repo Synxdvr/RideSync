@@ -1,6 +1,8 @@
 import React, { useEffect } from "react";
 import { Stack, SplashScreen } from "expo-router";
 import { useFonts } from "expo-font";
+import "@react-native-firebase/app";
+import "@react-native-firebase/auth";
 
 const RootLayout = () => {
   const [fontsLoaded] = useFonts({

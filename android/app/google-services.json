@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "841794754183",
+    "project_id": "ridesync-f5397",
+    "storage_bucket": "ridesync-f5397.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:841794754183:android:a463c55993224466894a22",
+        "android_client_info": {
+          "package_name": "com.ust.ridesync"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "841794754183-h0vpj6n7g7og7e7aq6jisl34essk19bs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ust.ridesync",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "841794754183-gml1sn4ka5bev741m6dc08jrfeava96o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "841794754183-gml1sn4ka5bev741m6dc08jrfeava96o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
