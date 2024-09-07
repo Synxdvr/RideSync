@@ -20,14 +20,56 @@ const signup = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
+  const [signupError, setSignupError] = useState("");
 
   const handleSignUp = async () => {
-    if (password === confirmPassword) {
+    setError("");
+    setEmailError("");
+    setPasswordError("");
+    setConfirmPasswordError("");
+    setSignupError("");
+
+    const validatePassword = (password) => {
+      const passwordRegex =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      return passwordRegex.test(password);
+    };
+
+    if (!firstName || !lastName || !email || !password || !confirmPassword) {
+      setError("All fields are required.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setConfirmPasswordError("Passwords do not match.");
+      return;
+    }
+
+    if (!validatePassword(password)) {
+      setPasswordError(
+        "Password must be at least 8 characters long, with one uppercase, lowercase, digit, and special character."
+      );
+      return;
+    }
+
+    try {
+      await auth().createUserWithEmailAndPassword(email, password);
       console.log("Sign-Up Successful!");
-      console.log({ firstName, lastName, email, password });
       router.push("/emailverification");
-    } else {
-      console.log("Passwords do not match");
+    } catch (error) {
+      if (error.code === "auth/email-already-in-use") {
+        setEmailError("Email is already in use.");
+      } else if (error.code === "auth/invalid-email") {
+        setEmailError("Invalid email address.");
+      } else if (error.code === "auth/weak-password") {
+        setPasswordError("Password is too weak.");
+      } else {
+        setSignupError("An error occurred. Please try again.");
+      }
     }
   };
 
@@ -51,12 +93,14 @@ const signup = () => {
               value={firstName}
               onChangeText={setFirstName}
             />
+            {error && <Text className="text-red-500 text-xs">{error}</Text>}
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Last Name"
               value={lastName}
               onChangeText={setLastName}
             />
+            {error && <Text className="text-red-500 text-xs">{error}</Text>}
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Email"
@@ -64,6 +108,10 @@ const signup = () => {
               onChangeText={setEmail}
               keyboardType="email-address"
             />
+            {error && <Text className="text-red-500 text-xs">{error}</Text>}
+            {emailError && (
+              <Text className="text-red-500 text-xs">{emailError}</Text>
+            )}
             <View className="relative w-full">
               <TextInput
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
@@ -85,6 +133,10 @@ const signup = () => {
                 </Text>
               </TouchableOpacity>
             </View>
+            {error && <Text className="text-red-500 text-xs">{error}</Text>}
+            {passwordError && (
+              <Text className="text-red-500 text-xs">{passwordError}</Text>
+            )}
             <View className="relative w-full">
               <TextInput
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
@@ -93,6 +145,7 @@ const signup = () => {
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showConfirmPassword}
               />
+              {error && <Text className="text-red-500 text-xs">{error}</Text>}
               <TouchableOpacity
                 onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/4 p-3 -translate-y-2"
@@ -106,6 +159,11 @@ const signup = () => {
                 </Text>
               </TouchableOpacity>
             </View>
+            {confirmPasswordError && (
+              <Text className="text-red-500 text-xs">
+                {confirmPasswordError}
+              </Text>
+            )}
           </View>
           <View className="flex-1 justify-center items-center">
             <TouchableOpacity
