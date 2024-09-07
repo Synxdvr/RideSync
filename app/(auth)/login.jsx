@@ -10,11 +10,49 @@ import {
 } from "react-native";
 import { useState } from "react";
 import { router } from "expo-router";
-import Vectors from "../../constants/images";
+import images from "../../constants/images";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import auth from "@react-native-firebase/auth";
+import "@react-native-firebase/app";
 
-const signin = () => {
+const login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+  const handleLogin = async () => {
+    setEmailError("");
+    setPasswordError("");
+
+    if (!email || !password) {
+      if (!email) setEmailError("Email is required");
+      if (!password) setPasswordError("Password is required");
+      return;
+    }
+
+    try {
+      await auth().signInWithEmailAndPassword(email, password);
+      console.log("Login successful");
+      router.push("/home");
+    } catch (error) {
+      if (error.code === "auth/invalid-email") {
+        setEmailError("Invalid email address");
+      } else if (error.code === "auth/user-not-found") {
+        setEmailError("Invalid email address");
+      } else if (error.code === "auth/wrong-password") {
+        setPasswordError("Incorrect password");
+      } else if (error.code === "auth/invalid-credential") {
+        setPasswordError("Incorrect password");
+      } else if (error.code === "auth/too-many-requests") {
+        setPasswordError("Too many failed attempts, please try again later");
+      } else {
+        console.log("Login error:", error.message);
+        setPasswordError("Login failed. Please try again.");
+      }
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -35,13 +73,33 @@ const signin = () => {
               onChangeText={setEmail}
               keyboardType="email-address"
             />
-            <TextInput
-              className="w-full h-[60px] border border-secondary rounded-xl px-4 my-2 text-base font-sbold"
-              placeholder="Password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-            />
+            {emailError ? (
+              <Text className="text-red-500 text-sm">{emailError}</Text>
+            ) : null}
+            <View className="relative w-full">
+              <TextInput
+                className="w-full h-[60px] border border-secondary rounded-xl px-4 py-2 my-2 text-base font-sbold"
+                placeholder="Password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+              />
+              {passwordError ? (
+                <Text className="text-red-500 text-sm">{passwordError}</Text>
+              ) : null}
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/4 p-3 -translate-y-1.5"
+              >
+                <Text>
+                  {showPassword ? (
+                    <Ionicons name="eye" size={24} color="black" />
+                  ) : (
+                    <Ionicons name="eye-off" size={24} color="black" />
+                  )}
+                </Text>
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity onPress={() => router.push("/forgotpassword")}>
               <Text className="font-smedium text-left">
                 Forgot your password?
@@ -54,11 +112,11 @@ const signin = () => {
             </View>
             <View className="flex-row justify-center items-center">
               <Image
-                source={Vectors.google}
+                source={images.google}
                 className="w-[40px] h-[40px] mx-[15px] my-[15px]"
               />
               <Image
-                source={Vectors.facebook}
+                source={images.facebook}
                 className="w-[40px] h-[40px] mx-[15px] my-[15px]"
               />
             </View>
@@ -76,7 +134,7 @@ const signin = () => {
           <View className="flex-1 justify-center items-center">
             <TouchableOpacity
               className="bg-primary items-center rounded-full py-[15] px-[150]"
-              onPress={() => router.push("/home")}
+              onPress={handleLogin}
             >
               <Text className="font-sbold text-base text-white">Login</Text>
             </TouchableOpacity>
@@ -87,4 +145,4 @@ const signin = () => {
   );
 };
 
-export default signin;
+export default login;
