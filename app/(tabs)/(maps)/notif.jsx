@@ -1,7 +1,8 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
+import { useTailwind } from "nativewind";
 
-const Notification = () => {
+const notif = () => {
   const [notifications, setNotifications] = useState([
     "Notification 1",
     "Notification 2",
@@ -21,10 +22,10 @@ const Notification = () => {
           <View className="w-8 h-8 rounded-full bg-gray-300"></View>
         </TouchableOpacity>
 
-        <Text className="text-xl font-bold">Notification</Text>
+        <Text className="text-xl sbold ">Notification</Text>
 
         <TouchableOpacity onPress={clearAllNotifications}>
-          <Text className="text-lg text-blue-500 underline">Clear All</Text>
+          <Text className="smedium text-blue-500 underline">Clear All</Text>
         </TouchableOpacity>
       </View>
 
@@ -45,5 +46,17 @@ const Notification = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  sregular: ["Satoshi", "sans-serif"],
+  smedium: ["Satoshi-Medium", "sans-serif"],
+  sbold: ["Satoshi-Bold", "sans-serif"],
+  colors: {
+    primary: {
+      DEFAULT: "#0883AA",
+      dark: "#0997C2",
+    },
+  },
+});
 
 export default notif;
