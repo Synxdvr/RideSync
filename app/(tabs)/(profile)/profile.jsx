@@ -8,10 +8,9 @@ import {
   ScrollView,
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { router } from "expo-router";
 
 const Profile = () => {
-  const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
 
   const handleToggleDarkMode = () => {
