@@ -13,9 +13,9 @@ const TabsLayout = () => {
     switch (name) {
       case "home":
         return <Feather name="home" size={size} color={color} />;
-      case "profile":
+      case "(profile)":
         return <FontAwesome5 name="user-circle" size={size} color={color} />;
-      case "maps":
+      case "(maps)":
         return <Entypo name="location" size={size} color={color} />;
       case "events":
         return (
@@ -35,9 +35,9 @@ const TabsLayout = () => {
   const screens = [
     { name: "home", label: "Home" },
     { name: "plan", label: "Plan" },
-    { name: "maps", label: "Maps" },
+    { name: "(maps)", label: "Maps" },
     { name: "events", label: "Events" },
-    { name: "profile", label: "Profile" },
+    { name: "(profile)", label: "Profile" },
   ];
 
   return (

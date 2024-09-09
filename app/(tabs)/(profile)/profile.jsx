@@ -8,8 +8,10 @@ import {
   ScrollView,
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 
 const Profile = () => {
+  const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
 
   const handleToggleDarkMode = () => {
@@ -21,7 +23,7 @@ const Profile = () => {
       {/* Profile Header */}
       <View className="items-center mt-10">
         <Image
-          source={{ uri: "https://your-image-url.jpg" }} // placeholder for the image blah blah
+          source={{ uri: "https://your-image-url.jpg" }}
           className="w-24 h-24 rounded-full"
         />
         <Text className="text-lg font-bold mt-4">Steve de Vera</Text>
@@ -30,7 +32,10 @@ const Profile = () => {
 
       {/* Settings List */}
       <View className="mt-10 px-5">
-        <TouchableOpacity className="flex-row justify-between items-center py-4">
+        <TouchableOpacity
+          className="flex-row justify-between items-center py-4"
+          onPress={() => router.push("editprofile")}
+        >
           <Text className="text-lg">Edit Profile</Text>
           <AntDesign name="right" size={20} color="gray" />
         </TouchableOpacity>

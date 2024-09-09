@@ -181,7 +181,7 @@ const maps = () => {
             <View className="ml-3 flex-col">
               <TouchableOpacity
                 className="bg-primary rounded-full p-2 mb-2"
-                onPress={() => router.push("/notification")}
+                onPress={() => router.push("/notif")}
               >
                 <Ionicons
                   name="notifications-outline"
@@ -191,7 +191,7 @@ const maps = () => {
               </TouchableOpacity>
               <TouchableOpacity
                 className="bg-primary rounded-full p-2"
-                onPress={() => router.push("/messages")}
+                onPress={() => router.push("/chats")}
               >
                 <Entypo name="chat" size={30} color="white" />
               </TouchableOpacity>
@@ -207,7 +207,7 @@ const maps = () => {
         </>
       ) : (
         <LottieView
-          source={require("../../assets/lottiefiles/MapsLoading.json")}
+          source={require("../../../assets/lottiefiles/MapsLoading.json")}
           autoPlay
           loop
           className="self-center w-full h-full"
