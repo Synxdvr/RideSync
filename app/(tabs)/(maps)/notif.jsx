@@ -7,25 +7,16 @@ import {
   StyleSheet,
   ScrollView,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons"; // Assuming you're using Expo
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useTailwind } from "nativewind"; // Assuming you're using NativeWind for styling
+import { useTailwind } from "nativewind";
 
 const styles = StyleSheet.create({
-  sregular: {
-    fontFamily: "Satoshi",
-  },
-  smedium: {
-    fontFamily: "Satoshi-Medium",
-  },
-  sbold: {
-    fontFamily: "Satoshi-Bold",
-  },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#0883AA", // Customize as needed
+    backgroundColor: "#0883AA",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -128,22 +119,14 @@ const Notification = () => {
     <View className="flex-1 p-4">
       {/* Header */}
       <View className="flex-row justify-between items-center mb-5 mt-1">
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.push("/maps")}
-        >
+        <TouchableOpacity onPress={() => router.push("/maps")}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
 
-        <Text className="text-xl" style={styles.sbold}>
-          Notification
-        </Text>
+        <Text className="text-xl font-sbold">Notification</Text>
 
         <TouchableOpacity onPress={clearAllNotifications}>
-          <Text
-            className="text-lg text-blue-500 underline"
-            style={styles.sregular}
-          >
+          <Text className="text-lg text-blue-500 underline font-sregular">
             Clear All
           </Text>
         </TouchableOpacity>
@@ -154,9 +137,7 @@ const Notification = () => {
         {Object.keys(groupedNotifications).map((date) => (
           <View key={date}>
             {/* Date header */}
-            <Text className="text-lg font-bold mb-2" style={styles.sbold}>
-              {date}
-            </Text>
+            <Text className="text-lg font-bold mb-2  font-sbold">{date}</Text>
 
             {groupedNotifications[date].map((notification) => (
               <TouchableOpacity
@@ -172,16 +153,13 @@ const Notification = () => {
 
                 {/* Notification Text Details */}
                 <View className="flex-1">
-                  <Text className="text-lg font-bold" style={styles.smedium}>
+                  <Text className="text-lg font-sbold">
                     {notification.name}
                   </Text>
-                  <Text className="text-lg" style={styles.sregular}>
+                  <Text className="text-lg font-smedium">
                     {notification.message}
                   </Text>
-                  <Text
-                    className="text-sm text-gray-500"
-                    style={styles.sregular}
-                  >
+                  <Text className="text-sm text-gray-500 font-sregular">
                     {notification.time.toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -204,7 +182,7 @@ const Notification = () => {
               style={styles.image}
               resizeMode="contain"
             />
-            <Text className="text-lg text-gray-500 text-center">
+            <Text className="text-lg text-gray-500 text-center font-sbold">
               You have no notifications
             </Text>
           </View>
