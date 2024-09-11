@@ -25,8 +25,10 @@ const Profile = () => {
           source={{ uri: "https://your-image-url.jpg" }}
           className="w-24 h-24 rounded-full"
         />
-        <Text className="text-lg font-bold mt-4">Steve de Vera</Text>
-        <Text className="text-sm text-gray-500">stib@gmail.com</Text>
+        <Text className="text-lg font-sbold mt-4">Steve de Vera</Text>
+        <Text className="text-sm font-sregular text-gray-500">
+          stib@gmail.com
+        </Text>
       </View>
 
       {/* Settings List */}
@@ -35,46 +37,49 @@ const Profile = () => {
           className="flex-row justify-between items-center py-4"
           onPress={() => router.push("editprofile")}
         >
-          <Text className="text-lg">Edit Profile</Text>
+          <Text className="text-lg font-smedium">Edit Profile</Text>
           <AntDesign name="right" size={20} color="gray" />
         </TouchableOpacity>
 
         <View className="flex-row justify-between items-center py-4">
-          <Text className="text-lg">Dark Mode</Text>
+          <Text className="text-lg font-smedium">Dark Mode</Text>
           <Switch value={darkMode} onValueChange={handleToggleDarkMode} />
         </View>
 
         <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg">Email Settings</Text>
+          <Text className="text-lg font-smedium">Email Settings</Text>
           <AntDesign name="right" size={20} color="gray" />
         </TouchableOpacity>
 
         <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg">Phone Settings</Text>
+          <Text className="text-lg font-smedium">Phone Settings</Text>
           <AntDesign name="right" size={20} color="gray" />
         </TouchableOpacity>
 
         <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg">Settings</Text>
+          <Text className="text-lg font-smedium">Settings</Text>
           <AntDesign name="right" size={20} color="gray" />
         </TouchableOpacity>
 
         {/* Additional Settings */}
         <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg">Terms of Service</Text>
+          <Text className="text-lg font-smedium">Terms of Service</Text>
           <AntDesign name="infocirlceo" size={20} color="gray" />
         </TouchableOpacity>
 
         <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg">Privacy Policy</Text>
+          <Text className="text-lg font-smedium">Privacy Policy</Text>
           <AntDesign name="lock" size={20} color="gray" />
         </TouchableOpacity>
       </View>
 
       {/* Logout Button */}
       <View className="items-center mt-10">
-        <TouchableOpacity className="bg-red-500 py-4 px-10 rounded-full">
-          <Text className="text-lg font-bold text-white">Logout</Text>
+        <TouchableOpacity
+          className="bg-red-500 py-4 px-10 rounded-full"
+          onPress={() => router.push("/chatscreen")}
+        >
+          <Text className="text-lg font-sbold text-white">Logout</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
