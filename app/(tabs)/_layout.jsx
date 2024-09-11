@@ -25,7 +25,7 @@ const TabsLayout = () => {
             color={color}
           />
         );
-      case "plan":
+      case "(plan)":
         return <AntDesign name="book" size={size} color={color} />;
       default:
         return null;
@@ -34,7 +34,7 @@ const TabsLayout = () => {
 
   const screens = [
     { name: "home", label: "Home" },
-    { name: "plan", label: "Plan" },
+    { name: "(plan)", label: "Plan" },
     { name: "(maps)", label: "Maps" },
     { name: "events", label: "Events" },
     { name: "(profile)", label: "Profile" },
