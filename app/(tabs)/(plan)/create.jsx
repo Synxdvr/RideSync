@@ -1,12 +1,12 @@
 import { View, Text } from "react-native";
 import React from "react";
 
-const plan = () => {
+const create = () => {
   return (
     <View>
-      <Text>plan</Text>
+      <Text>create</Text>
     </View>
   );
 };
 
-export default plan;
+export default create;
