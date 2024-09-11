@@ -7,6 +7,7 @@ import {
   Dimensions,
   ScrollView,
 } from "react-native";
+import { router } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
 
 const { height } = Dimensions.get("window");
@@ -80,7 +81,7 @@ const Plan = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.circleButton, styles.createTripButton]}
-            onPress={() => router.push("/plan")}
+            onPress={() => router.push("/create")}
           >
             <Text style={styles.buttonText}>Create New Trip</Text>
           </TouchableOpacity>
