@@ -4,7 +4,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
   TextInput,
 } from "react-native";
@@ -22,7 +21,6 @@ const colors = {
 };
 
 const Create = () => {
-  // Capitalize the component name
   const [tripName, setTripName] = useState("");
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
@@ -61,29 +59,28 @@ const Create = () => {
 
   return (
     <View className="flex-1 p-4">
-      <View
-        className="flex-row justify-between items-center mb-5 mt-1"
-        style={styles.headerContainer}
-      >
-        <TouchableOpacity onPress={() => router.push("/plan")}>
+      <View className="flex-row justify-center items-center mb-5 mt-1">
+        <TouchableOpacity
+          onPress={() => router.push("/plan")}
+          className="absolute left-0"
+        >
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
 
-        <Text className="text-xl font-sbold" style={styles.headerTitle}>
-          Create Trip
-        </Text>
+        <Text className="text-xl font-sbold">Create Trip</Text>
       </View>
+
       <ScrollView className="flex-1">
         {/* Image Uploader */}
         <TouchableOpacity
           onPress={pickImage}
-          style={styles.imageUploadContainer}
+          className="mb-5 items-center justify-center h-52 border border-gray-300 rounded-lg overflow-hidden"
         >
           {image ? (
-            <Image source={{ uri: image }} style={styles.image} />
+            <Image source={{ uri: image }} className="w-full h-full" />
           ) : (
-            <View style={styles.imagePlaceholder}>
-              <Text>Upload Image</Text>
+            <View className="items-center justify-center h-full w-full bg-gray-200">
+              <Text className="font-smedium">Upload Image</Text>
             </View>
           )}
         </TouchableOpacity>
@@ -91,37 +88,36 @@ const Create = () => {
         {/* Trip Name Input */}
         <Text className="font-smedium mb-2">Trip Name</Text>
         <TextInput
-          style={styles.input}
+          className="h-10 border border-gray-300 rounded-lg px-3 mb-4"
           value={tripName}
           onChangeText={setTripName}
         />
 
         {/* Start Date Input */}
-        <Text className="font-smedium mb-2">Start Dates</Text>
+        <Text className="font-smedium mb-2">Start Date</Text>
         <TouchableOpacity
-          className="font-sregular"
+          className="h-10 border border-gray-300 rounded-lg px-3 mb-4 justify-center font-sregular"
           onPress={() => setShowStartDatePicker(true)}
-          style={styles.input}
         >
           <Text className="font-sregular">{startDate.toDateString()}</Text>
         </TouchableOpacity>
         {showStartDatePicker && (
           <DateTimePicker
-            className="font-sregular"
             value={startDate}
             mode="date"
             display="default"
             onChange={onStartDateChange}
+            className="font-sregular"
           />
         )}
 
         {/* End Date Input */}
-        <Text className="font-smedium mb-2">End Dates</Text>
+        <Text className="font-smedium mb-2">End Date</Text>
         <TouchableOpacity
+          className="h-10 border border-gray-300 rounded-lg px-3 mb-4 justify-center font-sregular"
           onPress={() => setShowEndDatePicker(true)}
-          style={styles.input}
         >
-          <Text>{endDate.toDateString()}</Text>
+          <Text className="font-sregular">{endDate.toDateString()}</Text>
         </TouchableOpacity>
         {showEndDatePicker && (
           <DateTimePicker
@@ -129,13 +125,14 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onEndDateChange}
+            className="font-sregular"
           />
         )}
 
         {/* Checkbox */}
-        <View style={styles.checkboxContainer}>
+        <View className="flex-row items-center mb-4">
           <CheckBox value={isEvent} onValueChange={setIsEvent} />
-          <Text style={styles.label}>Set as Event</Text>
+          <Text className="ml-2 font-smedium">Set as Event</Text>
         </View>
 
         {/* Conditionally Show Description Input */}
@@ -143,7 +140,7 @@ const Create = () => {
           <View>
             <Text className="font-smedium mb-2">Description</Text>
             <TextInput
-              style={[styles.input, styles.descriptionInput]}
+              className="h-28 border border-gray-300 rounded-lg px-3 mb-4 text-top"
               value={description}
               onChangeText={setDescription}
               multiline
@@ -152,105 +149,20 @@ const Create = () => {
         )}
 
         {/* Buttons */}
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.nextButton}>
-            <Text className="font-sregular" style={styles.nextButtonText}>
-              Next
-            </Text>
+        <View className="items-center w-full">
+          <TouchableOpacity className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center">
+            <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.cancelButton}
+            className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
             onPress={() => router.push("/plan")}
           >
-            <Text className="font-sregular" style={styles.cancelButtonText}>
-              Cancel
-            </Text>
+            <Text className="font-sbold text-[#0883AA]">Cancel</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  imageUploadContainer: {
-    marginBottom: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    height: 200,
-    borderColor: "#ddd",
-    borderWidth: 1,
-    borderRadius: 10,
-    overflow: "hidden",
-  },
-  imagePlaceholder: {
-    alignItems: "center",
-    justifyContent: "center",
-    height: "100%",
-    width: "100%",
-    backgroundColor: "#f0f0f0",
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-  },
-  input: {
-    height: 40,
-    borderColor: "#ddd",
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    marginBottom: 15,
-  },
-  descriptionInput: {
-    height: 120,
-    textAlignVertical: "top",
-  },
-  checkboxContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-  label: {
-    marginLeft: 8,
-  },
-  buttonContainer: {
-    flexDirection: "column",
-    alignItems: "center",
-    width: "100%",
-  },
-  nextButton: {
-    backgroundColor: colors.primary.DEFAULT,
-    padding: 15,
-    borderRadius: 8,
-    width: "90%",
-    marginBottom: 10,
-    alignItems: "center",
-  },
-  nextButtonText: {
-    color: "#000",
-    fontWeight: "bold",
-  },
-  cancelButton: {
-    borderColor: colors.primary.DEFAULT,
-    borderWidth: 1,
-    padding: 15,
-    borderRadius: 8,
-    width: "90%",
-    alignItems: "center",
-  },
-  cancelButtonText: {
-    color: colors.primary.DEFAULT,
-    fontWeight: "bold",
-  },
-  headerContainer: {
-    position: "relative", // Ensures the text can be positioned absolutely
-  },
-  headerTitle: {
-    position: "absolute", // Absolutely position the text
-    left: "50%", // Start from the middle of the container
-    transform: [{ translateX: -50 }], // Adjust text to be perfectly centered
-  },
-});
 
 export default Create;
