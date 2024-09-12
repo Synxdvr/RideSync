@@ -1,12 +1,10 @@
 import { ImageBackground, View, Text, TouchableOpacity } from "react-native";
-import { Redirect, router } from "expo-router";
+import { router } from "expo-router";
+import images from "../constants/images";
 
 const index = () => {
   return (
-    <ImageBackground
-      className="flex-1"
-      source={require("../assets/images/image1.jpg")}
-    >
+    <ImageBackground className="flex-1" source={images.image1}>
       <View className="flex-1 justify-center items-center">
         <Text className="font-sbold text-primary text-6xl">RideSync</Text>
       </View>
