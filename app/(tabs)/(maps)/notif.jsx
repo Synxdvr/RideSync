@@ -1,46 +1,7 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-} from "react-native";
+import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useTailwind } from "nativewind";
-
-const styles = StyleSheet.create({
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#0883AA",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  image: {
-    width: "100%",
-    maxWidth: "100%",
-    height: undefined,
-    aspectRatio: 1,
-    marginHorizontal: 20,
-  },
-  notificationImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    marginRight: 10,
-  },
-});
-
-const colors = {
-  primary: {
-    DEFAULT: "#0883AA",
-    dark: "#0997C2",
-  },
-};
 
 const Notification = () => {
   // Example notifications
@@ -117,27 +78,12 @@ const Notification = () => {
 
   return (
     <View className="flex-1 p-4">
-      {/* Header */}
-      <View className="flex-row justify-between items-center mb-5 mt-1">
-        <TouchableOpacity onPress={() => router.push("/maps")}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-
-        <Text className="text-xl font-sbold">Notification</Text>
-
-        <TouchableOpacity onPress={clearAllNotifications}>
-          <Text className="text-lg text-blue-500 underline font-sregular">
-            Clear All
-          </Text>
-        </TouchableOpacity>
-      </View>
-
       {/* Notifications List */}
       <ScrollView className="flex-1">
         {Object.keys(groupedNotifications).map((date) => (
           <View key={date}>
             {/* Date header */}
-            <Text className="text-lg font-bold mb-2  font-sbold">{date}</Text>
+            <Text className="text-lg font-bold mb-2 font-sbold">{date}</Text>
 
             {groupedNotifications[date].map((notification) => (
               <TouchableOpacity
@@ -147,7 +93,7 @@ const Notification = () => {
                 {/* Notification Left Side (Image) */}
                 <Image
                   source={notification.image}
-                  style={styles.notificationImage}
+                  className="rounded-3xl mr-3 w-12 h-12"
                   resizeMode="cover"
                 />
 
@@ -179,7 +125,7 @@ const Notification = () => {
             {/* No notifications image */}
             <Image
               source={require("../../../assets/images/nonotif.png")}
-              style={styles.image}
+              className="w-full aspect-square mx-5"
               resizeMode="contain"
             />
             <Text className="text-lg text-gray-500 text-center font-sbold">
@@ -192,5 +138,4 @@ const Notification = () => {
   );
 };
 
-export { styles, colors };
 export default Notification;
