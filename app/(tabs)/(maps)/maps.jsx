@@ -191,7 +191,7 @@ const maps = () => {
               </TouchableOpacity>
               <TouchableOpacity
                 className="bg-primary rounded-full p-2"
-                onPress={() => router.push("/chats")}
+                onPress={() => router.push("/chatscreen")}
               >
                 <Entypo name="chat" size={30} color="white" />
               </TouchableOpacity>
