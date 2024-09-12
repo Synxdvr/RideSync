@@ -1,6 +1,6 @@
 import { Text, View, Image, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
-import Vectors from "../../constants/images";
+import images from "../../constants/images";
 
 const getstarted = () => {
   return (
@@ -10,7 +10,7 @@ const getstarted = () => {
       </View>
       <View className="flex-2 justify-center items-center">
         <Text className="font-sbold text-4xl">Plan your rides with us</Text>
-        <Image className="w-[350px] h-[250]" source={Vectors.intro} />
+        <Image className="w-[350px] h-[250]" source={images.intro} />
       </View>
       <View className="flex-1 justify-center items-center">
         <TouchableOpacity
