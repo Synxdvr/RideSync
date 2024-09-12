@@ -1,6 +1,6 @@
 import React from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
-import { useRouter } from "expo-router";
+import { router } from "expo-router";
 
 const Messages = [
   {
@@ -27,10 +27,8 @@ const Messages = [
 ];
 
 const Chatscreen = () => {
-  const router = useRouter();
-
   const handleCardClick = (userName) => {
-    router.push(`/chat/${userName}`);
+    router.push(`/(chats)/${userName}`);
   };
 
   return (
