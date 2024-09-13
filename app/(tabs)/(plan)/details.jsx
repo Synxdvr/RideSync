@@ -5,8 +5,7 @@ import { router } from "expo-router";
 
 const details = () => {
   return (
-    <ScrollView className="flex-1 bg-white px-4 py-6">
-      {/* Header Section */}
+    <ScrollView className="flex-1 bg-white px-4">
       <View className="flex-row justify-between items-center mb-4">
         <View className="items-center border-b-[3px] border-primary px-4 py-2">
           <Text className="text-lg font-sbold">Day 01</Text>
@@ -18,8 +17,6 @@ const details = () => {
           <FontAwesome6 name="plus" size={24} color="black" />
         </TouchableOpacity>
       </View>
-
-      {/* List of Plans */}
 
       <View className="flex items-end">
         {[1, 2, 3].map((item, index) => (
@@ -62,7 +59,7 @@ const details = () => {
             </View>
           </View>
         ))}
-        <View className="flex justify-center items-center w-full">
+        <View className="flex justify-center items-center w-full mb-16">
           <TouchableOpacity className="flex items-center gap-2 bg-primary py-5 px-24 mt-3 rounded-lg">
             <FontAwesome6 name="plus" size={30} color="white" />
             <Text className="font-smedium text-white">Add More</Text>
