@@ -75,10 +75,7 @@ const Profile = () => {
 
       {/* Logout Button */}
       <View className="items-center mt-10">
-        <TouchableOpacity
-          className="bg-red-500 py-4 px-10 rounded-full"
-          onPress={() => router.push("/chatscreen")}
-        >
+        <TouchableOpacity className="bg-red-500 py-4 px-10 rounded-full">
           <Text className="text-lg font-sbold text-white">Logout</Text>
         </TouchableOpacity>
       </View>
