@@ -59,13 +59,13 @@ const details = () => {
             </View>
           </View>
         ))}
-        <View className="flex justify-center items-center w-full mb-16">
-          <TouchableOpacity className="flex items-center gap-2 bg-primary py-5 px-24 mt-3 rounded-lg">
+        <View className="flex justify-center items-center w-11/12 mb-16">
+          <TouchableOpacity className="flex items-center gap-2 bg-primary py-5 px-[125px] mt-3 rounded-lg">
             <FontAwesome6 name="plus" size={30} color="white" />
             <Text className="font-smedium text-white">Add More</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="border border-primary p-4 rounded-lg items-center mt-5 py-5 px-28"
+            className="border border-primary rounded-lg items-center mt-5 py-5 px-[142px] mr-2"
             onPress={() => router.push("/places")}
           >
             <Text className="font-sbold text-primary">Done</Text>
