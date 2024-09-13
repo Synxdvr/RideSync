@@ -150,7 +150,10 @@ const Create = () => {
 
         {/* Buttons */}
         <View className="items-center w-full">
-          <TouchableOpacity className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center">
+          <TouchableOpacity
+            className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
+            onPress={() => router.push("/places")}
+          >
             <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
           <TouchableOpacity
