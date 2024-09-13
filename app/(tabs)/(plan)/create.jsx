@@ -7,9 +7,8 @@ import {
   ScrollView,
   TextInput,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
 
@@ -59,17 +58,6 @@ const Create = () => {
 
   return (
     <View className="flex-1 p-4">
-      <View className="flex-row justify-center items-center mb-5 mt-1">
-        <TouchableOpacity
-          onPress={() => router.push("/plan")}
-          className="absolute left-0"
-        >
-          <Ionicons name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-
-        <Text className="text-xl font-sbold">Create Trip</Text>
-      </View>
-
       <ScrollView className="flex-1">
         {/* Image Uploader */}
         <TouchableOpacity
@@ -152,7 +140,7 @@ const Create = () => {
         <View className="items-center w-full">
           <TouchableOpacity
             className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
-            onPress={() => router.push("/places")}
+            onPress={() => router.push("/details")}
           >
             <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
