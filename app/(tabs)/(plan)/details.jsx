@@ -1,9 +1,34 @@
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
-import React from "react";
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+} from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
+import CustomModal from "react-native-modal";
 
 const details = () => {
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [selectedPlace, setSelectedPlace] = useState(null);
+
+  const placesData = [
+    { name: "Place 1", location: "Location 1" },
+    { name: "Place 2", location: "Location 2" },
+    { name: "Place 3", location: "Location 3" },
+  ];
+
+  const handleNextPress = (place) => {
+    setSelectedPlace(place);
+    setModalVisible(true);
+  };
+
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
+  };
+
   return (
     <ScrollView className="flex-1 bg-white px-4">
       <View className="flex-row justify-between items-center mb-4">
@@ -18,6 +43,7 @@ const details = () => {
         </TouchableOpacity>
       </View>
 
+      {/* Attraction Cards */}
       <View className="flex items-end">
         {[1, 2, 3].map((item, index) => (
           <View key={index} className="flex-row">
@@ -32,29 +58,20 @@ const details = () => {
                   borderStyle: "dashed",
                   flex: 1,
                 }}
-              ></View>
+              />
             </View>
             <View className="flex-1 mx-4 py-4">
-              <TouchableOpacity className="rounded-lg p-6 mb-3 shadow-2xl">
+              {/* to trigger modal here */}
+              <TouchableOpacity
+                className="rounded-lg p-6 mb-3 shadow-2xl"
+                onPress={toggleModal}
+              >
                 <View className="flex items-center justify-center">
                   <FontAwesome6 name="plus" size={30} color="gray" />
                   <Text className="text-gray-600 font-smedium">
                     Add New Attractions
                   </Text>
                 </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                className="rounded-lg p-4"
-                style={{
-                  borderStyle: "dashed",
-                  borderColor: "#d1d5db",
-                  borderWidth: 2,
-                }}
-              >
-                <Text className="text-gray-600 text-center font-sregular">
-                  Tap Here To Choose Your Transport Method
-                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -72,6 +89,50 @@ const details = () => {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Modal for adding new attractions */}
+      <CustomModal
+        isVisible={isModalVisible}
+        onBackdropPress={toggleModal}
+        style={{ justifyContent: "flex-end", margin: 0 }}
+      >
+        <View className="bg-white rounded-t-lg p-4 h-3/5">
+          <SafeAreaView className="flex-1">
+            <ScrollView className="p-4">
+              <Text className="font-bold text-xl mb-4">Top Places</Text>
+              <View className="flex-row flex-wrap justify-between">
+                {placesData.map((place, index) => (
+                  <View
+                    key={index}
+                    className="w-[45%] mb-4 bg-white shadow-lg rounded-lg p-3"
+                  >
+                    <Text className="font-medium text-lg">{place.name}</Text>
+                    <Text className="text-gray-500">{place.location}</Text>
+                    <TouchableOpacity
+                      className="bg-[#0883AA] p-2 rounded-lg mt-2 items-center"
+                      onPress={() => handleNextPress(place)}
+                    >
+                      <Text className="text-white font-bold">Add to trip</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+
+              <View className="items-center w-full mt-8">
+                <TouchableOpacity className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center">
+                  <Text className="text-white font-bold">Next</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
+                  onPress={() => router.push("/plan")}
+                >
+                  <Text className="text-[#0883AA] font-bold">Cancel</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </SafeAreaView>
+        </View>
+      </CustomModal>
     </ScrollView>
   );
 };
