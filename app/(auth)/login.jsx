@@ -14,8 +14,10 @@ import images from "../../constants/images";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
 import "@react-native-firebase/app";
+import { useGlobalContext } from "../../context/GlobalProvider";
 
 const login = () => {
+  const { setIsLogged } = useGlobalContext();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +37,9 @@ const login = () => {
     try {
       await auth().signInWithEmailAndPassword(email, password);
       console.log("Login successful");
-      router.push("/home");
+      setIsLogged(true);
+
+      router.replace("/home");
     } catch (error) {
       if (error.code === "auth/invalid-email") {
         setEmailError("Invalid email address");
@@ -72,6 +76,8 @@ const login = () => {
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
             />
             {emailError ? (
               <Text className="text-red-500 text-sm">{emailError}</Text>
@@ -83,6 +89,8 @@ const login = () => {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
               />
               {passwordError ? (
                 <Text className="text-red-500 text-sm">{passwordError}</Text>

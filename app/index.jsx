@@ -1,8 +1,18 @@
+import React, { useEffect } from "react";
 import { ImageBackground, View, Text, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import images from "../constants/images";
+import { useGlobalContext } from "../context/GlobalProvider";
 
 const index = () => {
+  const { isLogged } = useGlobalContext();
+
+  useEffect(() => {
+    if (isLogged) {
+      router.replace("/home");
+    }
+  }, [isLogged]);
+
   return (
     <ImageBackground className="flex-1" source={images.image1}>
       <View className="flex-1 justify-center items-center">
