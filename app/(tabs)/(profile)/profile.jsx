@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -9,12 +9,26 @@ import {
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
 import { router } from "expo-router";
+import auth from "@react-native-firebase/auth";
+import { useGlobalContext } from "../../../context/GlobalProvider";
 
 const Profile = () => {
   const [darkMode, setDarkMode] = useState(false);
+  const { setIsLogged, setUser } = useGlobalContext();
 
   const handleToggleDarkMode = () => {
     setDarkMode(!darkMode);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await auth().signOut();
+      setIsLogged(false);
+      setUser(null);
+      router.replace("/getstarted");
+    } catch (error) {
+      console.error("Failed to logout:", error);
+    }
   };
 
   return (
@@ -75,7 +89,10 @@ const Profile = () => {
 
       {/* Logout Button */}
       <View className="items-center mt-10">
-        <TouchableOpacity className="bg-red-500 py-4 px-10 rounded-full">
+        <TouchableOpacity
+          className="bg-red-500 py-4 px-10 rounded-full"
+          onPress={handleLogout}
+        >
           <Text className="text-lg font-sbold text-white">Logout</Text>
         </TouchableOpacity>
       </View>
