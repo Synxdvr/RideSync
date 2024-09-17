@@ -12,13 +12,6 @@ import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
 
-const colors = {
-  primary: {
-    DEFAULT: "#0883AA",
-    dark: "#0997C2",
-  },
-};
-
 const Create = () => {
   const [tripName, setTripName] = useState("");
   const [startDate, setStartDate] = useState(new Date());

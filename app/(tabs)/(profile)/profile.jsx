@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,10 +11,33 @@ import { AntDesign } from "@expo/vector-icons";
 import { router } from "expo-router";
 import auth from "@react-native-firebase/auth";
 import { useGlobalContext } from "../../../context/GlobalProvider";
+import firestore from "@react-native-firebase/firestore";
 
 const Profile = () => {
   const [darkMode, setDarkMode] = useState(false);
+  const [userData, setUserData] = useState(null);
   const { setIsLogged, setUser } = useGlobalContext();
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const user = auth().currentUser;
+        if (user) {
+          const userDoc = await firestore()
+            .collection("users")
+            .doc(user.uid)
+            .get();
+          if (userDoc.exists) {
+            setUserData(userDoc.data());
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+      }
+    };
+
+    fetchUserData();
+  }, []);
 
   const handleToggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -39,10 +62,14 @@ const Profile = () => {
           source={{ uri: "https://your-image-url.jpg" }}
           className="w-24 h-24 rounded-full"
         />
-        <Text className="text-lg font-sbold mt-4">Steve de Vera</Text>
-        <Text className="text-sm font-sregular text-gray-500">
-          stib@gmail.com
-        </Text>
+        {userData && (
+          <>
+            <Text className="text-lg font-sbold mt-4">{`${userData.firstName} ${userData.lastName}`}</Text>
+            <Text className="text-sm font-sregular text-gray-500">
+              {userData.email}
+            </Text>
+          </>
+        )}
       </View>
 
       {/* Settings List */}
