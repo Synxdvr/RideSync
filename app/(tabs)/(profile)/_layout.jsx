@@ -1,5 +1,4 @@
-import { Stack, router } from "expo-router";
-import { Button } from "react-native";
+import { Stack } from "expo-router";
 
 const ProfileLayout = () => {
   return (
@@ -7,13 +6,7 @@ const ProfileLayout = () => {
       <Stack.Screen name="profile" options={{ headerShown: false }} initial />
       <Stack.Screen
         name="editprofile"
-        options={{
-          headerTitle: "Edit Profile",
-          headerTitleAlign: "center",
-          headerLeft: () => (
-            <Button title="Close" onPress={() => router.back()} />
-          ),
-        }}
+        options={{ title: "Edit Profile", headerTitleAlign: "center" }}
       />
     </Stack>
   );

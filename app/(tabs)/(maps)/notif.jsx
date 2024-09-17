@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import images from "../../../constants/images";
 
 const Notification = () => {
   // Example notifications
@@ -124,7 +125,7 @@ const Notification = () => {
           <View className="flex-1 justify-center items-center mt-5">
             {/* No notifications image */}
             <Image
-              source={require("../../../assets/images/nonotif.png")}
+              source={images.nonotif}
               className="w-full aspect-square mx-5"
               resizeMode="contain"
             />
