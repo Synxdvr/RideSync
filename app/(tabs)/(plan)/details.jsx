@@ -99,20 +99,22 @@ const details = () => {
         <View className="bg-white rounded-t-lg p-4 h-3/5">
           <SafeAreaView className="flex-1">
             <ScrollView className="p-4">
-              <Text className="font-bold text-xl mb-4">Top Places</Text>
+              <Text className="font-sbold text-xl mb-4">Top Places</Text>
               <View className="flex-row flex-wrap justify-between">
                 {placesData.map((place, index) => (
                   <View
                     key={index}
                     className="w-[45%] mb-4 bg-white shadow-lg rounded-lg p-3"
                   >
-                    <Text className="font-medium text-lg">{place.name}</Text>
-                    <Text className="text-gray-500">{place.location}</Text>
+                    <Text className="font-smedium text-lg">{place.name}</Text>
+                    <Text className="font-smedium text-gray-500">
+                      {place.location}
+                    </Text>
                     <TouchableOpacity
                       className="bg-[#0883AA] p-2 rounded-lg mt-2 items-center"
                       onPress={() => handleNextPress(place)}
                     >
-                      <Text className="text-white font-bold">Add to trip</Text>
+                      <Text className="text-white font-sbold">Add to trip</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -120,13 +122,13 @@ const details = () => {
 
               <View className="items-center w-full mt-8">
                 <TouchableOpacity className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center">
-                  <Text className="text-white font-bold">Next</Text>
+                  <Text className="text-white font-sbold">Next</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
                   onPress={() => router.push("/plan")}
                 >
-                  <Text className="text-[#0883AA] font-bold">Cancel</Text>
+                  <Text className="text-[#0883AA] font-sbold">Cancel</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
