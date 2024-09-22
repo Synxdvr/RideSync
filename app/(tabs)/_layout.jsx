@@ -17,7 +17,7 @@ const TabsLayout = () => {
         return <FontAwesome5 name="user-circle" size={size} color={color} />;
       case "(maps)":
         return <Entypo name="location" size={size} color={color} />;
-      case "events":
+      case "(events)":
         return (
           <MaterialCommunityIcons
             name="account-group-outline"
@@ -36,7 +36,7 @@ const TabsLayout = () => {
     { name: "home", label: "Home" },
     { name: "(plan)", label: "Plan" },
     { name: "(maps)", label: "Maps" },
-    { name: "events", label: "Events" },
+    { name: "(events)", label: "Events" },
     { name: "(profile)", label: "Profile" },
   ];
 
