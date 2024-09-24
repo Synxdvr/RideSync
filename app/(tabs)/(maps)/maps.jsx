@@ -1,5 +1,12 @@
-import { View, Keyboard, TouchableOpacity, StyleSheet } from "react-native";
-import { SearchBar } from "react-native-elements";
+import {
+  View,
+  Keyboard,
+  TouchableOpacity,
+  Modal,
+  TextInput,
+  StyleSheet,
+  Text,
+} from "react-native";
 import { useState, useRef, useEffect } from "react";
 import LottieView from "lottie-react-native";
 import images from "../../../constants/images";
@@ -11,6 +18,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import firestore from "@react-native-firebase/firestore";
 import auth from "@react-native-firebase/auth";
+import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 
 const maps = () => {
   const [location, setLocation] = useState(null);
@@ -22,6 +30,7 @@ const maps = () => {
   const mapRef = useRef(null);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [search, setSearch] = useState("");
+  const [modalVisible, setModalVisible] = useState(false);
   const regionRef = useRef(null);
 
   useEffect(() => {
@@ -104,8 +113,22 @@ const maps = () => {
     setMarker(coordinate);
   };
 
-  const updateSearch = (search) => {
-    setSearch(search);
+  const handlePlaceSelect = (data, details) => {
+    console.log("Place selected:", data, details);
+    if (details) {
+      const { lat, lng } = details.geometry.location;
+      const newRegion = {
+        latitude: lat,
+        longitude: lng,
+        latitudeDelta: 0.007,
+        longitudeDelta: 0.007,
+      };
+
+      setRegion(newRegion);
+      setMarker({ latitude: lat, longitude: lng });
+      mapRef.current.animateToRegion(newRegion, 1000);
+      setModalVisible(false);
+    }
   };
 
   return (
@@ -154,31 +177,15 @@ const maps = () => {
           </MapView>
           <View className="absolute top-14 left-5 right-5 flex-row items-start">
             <View className="flex-1">
-              <SearchBar
-                placeholder="Type Here..."
-                onChangeText={updateSearch}
-                value={search}
-                placeholderTextColor="gray"
-                inputContainerStyle={{
-                  backgroundColor: "white",
-                  borderRadius: 50,
-                  shadowColor: "#000",
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 4,
-                  elevation: 2,
-                }}
-                containerStyle={{
-                  flex: 1,
-                  backgroundColor: "white",
-                  borderTopWidth: 0,
-                  borderBottomWidth: 0,
-                  borderRadius: 50,
-                  backgroundColor: "transparent",
-                  padding: 0,
-                  margin: 0,
-                }}
-              />
+              <TouchableOpacity onPress={() => setModalVisible(true)}>
+                <View className="bg-white rounded-full shadow-md border border-gray-300 p-2 flex-row items-center">
+                  <TextInput
+                    placeholder="Type Here..."
+                    className="bg-white rounded-lg flex-1 h-7 font-sbold"
+                    editable={false}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
             <View className="ml-3 flex-col">
               <TouchableOpacity
@@ -200,12 +207,72 @@ const maps = () => {
             </View>
           </View>
           <TouchableOpacity
-            className="absolute bottom-7 right-7 bg-white p-3 rounded-full"
+            className="absolute bottom-7 right-7 bg-white p-3 rounded-full shadow-lg border border-gray-300"
             onPress={centerMapOnUser}
-            style={{ elevation: 3 }}
           >
             <Ionicons name="locate" size={30} color="black" />
           </TouchableOpacity>
+          <Modal
+            animationType="slide"
+            transparent={false}
+            visible={modalVisible}
+            onRequestClose={() => setModalVisible(false)}
+          >
+            <SafeAreaView className="flex-1 bg-white p-5">
+              <GooglePlacesAutocomplete
+                placeholder="Type Here..."
+                onPress={handlePlaceSelect}
+                fetchDetails={true}
+                query={{
+                  key: "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY",
+                  language: "en",
+                  components: "country:ph",
+                }}
+                styles={{
+                  textInputContainer: {
+                    backgroundColor: "white",
+                    borderRadius: 50,
+                    shadowColor: "#000",
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 4,
+                    elevation: 5,
+                    borderWidth: 1,
+                    borderColor: "#ccc",
+                    padding: 5,
+                    flexDirection: "row",
+                    alignItems: "center",
+                  },
+                  textInput: {
+                    backgroundColor: "white",
+                    borderRadius: 50,
+                    height: 30,
+                    fontSize: 16,
+                    fontFamily: "smedium",
+                  },
+                  listView: {
+                    backgroundColor: "white",
+                    borderRadius: 10,
+                    fontFamily: "sregular",
+                  },
+                }}
+                renderRow={(data) => {
+                  const {
+                    structured_formatting: { main_text, secondary_text },
+                  } = data;
+                  return (
+                    <View className="flex-1">
+                      <Text className="font-sbold text-lg">{main_text}</Text>
+                      <Text className="font-sregular text-sm">
+                        {secondary_text}
+                      </Text>
+                    </View>
+                  );
+                }}
+                onFail={(error) => console.error(error)}
+              />
+            </SafeAreaView>
+          </Modal>
         </>
       ) : (
         <LottieView
