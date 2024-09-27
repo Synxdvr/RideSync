@@ -22,6 +22,7 @@ const PlanLayout = () => {
         }}
       />
       <Stack.Screen name="places" options={{ title: "Places" }} initial />
+      <Stack.Screen name="suggest" options={{ headerShown: false }} initial />
     </Stack>
   );
 };
