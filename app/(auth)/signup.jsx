@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
+import firestore from "@react-native-firebase/firestore";
 
 const signup = () => {
   const [firstName, setFirstName] = useState("");
@@ -57,10 +58,26 @@ const signup = () => {
     }
 
     try {
-      await auth().createUserWithEmailAndPassword(email, password);
-      console.log("Sign-Up Successful!");
-      router.push("/emailverification");
+      console.log("Creating user...");
+      const userCredential = await auth().createUserWithEmailAndPassword(
+        email,
+        password
+      );
+      const user = userCredential.user;
+      console.log("User created:", user.uid);
+
+      console.log("Adding user to Firestore...");
+      await firestore().collection("users").doc(user.uid).set({
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+      });
+      console.log("User added to Firestore!");
+
+      router.push("/login");
     } catch (error) {
+      console.error("Error during sign-up:", error);
       if (error.code === "auth/email-already-in-use") {
         setEmailError("Email is already in use.");
       } else if (error.code === "auth/invalid-email") {

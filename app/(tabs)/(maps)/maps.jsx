@@ -2,12 +2,15 @@ import { View, Keyboard, TouchableOpacity, StyleSheet } from "react-native";
 import { SearchBar } from "react-native-elements";
 import { useState, useRef, useEffect } from "react";
 import LottieView from "lottie-react-native";
-import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
+import images from "../../../constants/images";
+import MapView, { PROVIDER_GOOGLE, Circle } from "react-native-maps";
 import * as Location from "expo-location";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import firestore from "@react-native-firebase/firestore";
+import auth from "@react-native-firebase/auth";
 
 const maps = () => {
   const [location, setLocation] = useState(null);
@@ -148,7 +151,6 @@ const maps = () => {
               radius={innerRadius}
               fillColor="#0883AA"
             />
-            {marker && <Marker coordinate={marker} />}
           </MapView>
           <View className="absolute top-14 left-5 right-5 flex-row items-start">
             <View className="flex-1">
@@ -207,7 +209,7 @@ const maps = () => {
         </>
       ) : (
         <LottieView
-          source={require("../../../assets/lottiefiles/MapsLoading.json")}
+          source={images.mapsLoading}
           autoPlay
           loop
           className="self-center w-full h-full"

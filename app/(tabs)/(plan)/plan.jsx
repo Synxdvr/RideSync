@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const { height } = Dimensions.get("window");
 
@@ -32,62 +33,64 @@ const Plan = () => {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {/* Slider Container */}
-      <View style={styles.sliderContainer}>
-        <TouchableOpacity
-          style={[
-            styles.tripButton,
-            selectedTrip === "ongoing"
-              ? styles.activeButton
-              : styles.inactiveButton,
-          ]}
-          onPress={() => handleTripSelect("ongoing")}
-        >
-          <Text style={styles.buttonText}>On-going Trip</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.tripButton,
-            selectedTrip === "past"
-              ? styles.activeButton
-              : styles.inactiveButton,
-          ]}
-          onPress={() => handleTripSelect("past")}
-        >
-          <Text style={styles.buttonText}>Past Trip</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Show/Hide Button */}
-      <TouchableOpacity
-        style={styles.showButton}
-        onPress={handleShowButtonPress}
-      >
-        <FontAwesome
-          name={showButtons ? "close" : "plus"}
-          size={24}
-          color="white"
-        />
-      </TouchableOpacity>
-
-      {/* Options Buttons */}
-      {selectedTrip === "ongoing" && showButtons && (
-        <View style={styles.optionsContainer}>
+    <SafeAreaView className="flex-1">
+      <ScrollView contentContainerStyle={styles.container}>
+        {/* Slider Container */}
+        <View style={styles.sliderContainer}>
           <TouchableOpacity
-            style={[styles.circleButton, styles.getSuggestButton]}
+            style={[
+              styles.tripButton,
+              selectedTrip === "ongoing"
+                ? styles.activeButton
+                : styles.inactiveButton,
+            ]}
+            onPress={() => handleTripSelect("ongoing")}
           >
-            <Text style={styles.buttonText}>Get Suggest</Text>
+            <Text style={styles.buttonText}>On-going Trip</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.circleButton, styles.createTripButton]}
-            onPress={() => router.push("/create")}
+            style={[
+              styles.tripButton,
+              selectedTrip === "past"
+                ? styles.activeButton
+                : styles.inactiveButton,
+            ]}
+            onPress={() => handleTripSelect("past")}
           >
-            <Text style={styles.buttonText}>Create New Trip</Text>
+            <Text style={styles.buttonText}>Past Trip</Text>
           </TouchableOpacity>
         </View>
-      )}
-    </ScrollView>
+
+        {/* Show/Hide Button */}
+        <TouchableOpacity
+          style={styles.showButton}
+          onPress={handleShowButtonPress}
+        >
+          <FontAwesome
+            name={showButtons ? "close" : "plus"}
+            size={24}
+            color="white"
+          />
+        </TouchableOpacity>
+
+        {/* Options Buttons */}
+        {selectedTrip === "ongoing" && showButtons && (
+          <View style={styles.optionsContainer}>
+            <TouchableOpacity
+              style={[styles.circleButton, styles.getSuggestButton]}
+            >
+              <Text style={styles.buttonText}>Get Suggest</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.circleButton, styles.createTripButton]}
+              onPress={() => router.push("/create")}
+            >
+              <Text style={styles.buttonText}>Create New Trip</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
