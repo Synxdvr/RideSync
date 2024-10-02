@@ -1,7 +1,5 @@
 import React from "react";
-import { View, Text, Image, ScrollView, Dimensions } from "react-native";
-
-const { width } = Dimensions.get("window");
+import { View, Text, Image, ScrollView } from "react-native";
 
 const Home = () => {
   const posts = [
@@ -33,48 +31,39 @@ const Home = () => {
 
   return (
     <ScrollView className="flex-1 bg-gradient-to-t from-blue-100 to-white min-h-screen">
+      {/* Posts Section */}
       <View className="flex flex-col items-center px-4">
         <Text className="text-2xl font-sbold text-center mb-6">Home</Text>
 
         {posts.map((post) => (
           <View
             key={post.id}
-            className="bg-white shadow-md rounded-lg p-4 mb-4"
-            style={{
-              width: width * 0.9,
-            }}
+            className="bg-white shadow-md rounded-lg p-4 mb-4 w-full max-w-lg"
           >
             <View className="flex flex-row items-start space-x-3">
               <Image
                 source={{ uri: "https://via.placeholder.com/50" }}
                 className="w-12 h-12 rounded-full"
               />
-              <View className="flex-1">
+              <View>
                 <Text className="text-sm font-sregular text-gray-600">
                   {post.username}
                 </Text>
-
                 <Text className="text-sm font-sregular text-gray-500 mb-2">
                   {post.content}
                 </Text>
-
                 <Text className="text-primary font-smedium">
                   {post.location}
                 </Text>
-
-                {post.image ? (
+                {post.image && (
                   <View className="mt-3">
                     <Image
                       source={{ uri: post.image }}
-                      style={{
-                        width: width * 0.65, //So far this is maximum size (Set this properly next tym)
-                        height: width * 0.65 * 0.67,
-                      }}
-                      className="object-cover rounded-lg"
+                      className="w-full h-40 object-cover rounded-lg"
                     />
                     <Text className="mt-2 font-smedium">{post.location}</Text>
                   </View>
-                ) : null}
+                )}
               </View>
             </View>
           </View>

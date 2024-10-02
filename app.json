@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": true,
       "config": {
-        "googleMapsApiKey": "AIzaSyDxqGmAuhgZLf07PNjU05Bj0-PTYrNe1J4"
+        "googleMapsApiKey": "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY"
       }
     },
     "android": {
@@ -25,7 +25,7 @@
       },
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyDxqGmAuhgZLf07PNjU05Bj0-PTYrNe1J4"
+          "apiKey": "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY"
         }
       },
       "googleServicesFile": "./android/app/google-services.json",

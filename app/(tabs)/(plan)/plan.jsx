@@ -79,7 +79,12 @@ const Plan = () => {
             <TouchableOpacity
               style={[styles.circleButton, styles.getSuggestButton]}
             >
-              <Text style={styles.buttonText}>Get Suggest</Text>
+              <Text
+                style={styles.buttonText}
+                onPress={() => router.push("/suggest")}
+              >
+                Get Suggest
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.circleButton, styles.createTripButton]}
