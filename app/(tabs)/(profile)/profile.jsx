@@ -87,7 +87,10 @@ const Profile = () => {
           <Switch value={darkMode} onValueChange={handleToggleDarkMode} />
         </View>
 
-        <TouchableOpacity className="flex-row justify-between items-center py-4">
+        <TouchableOpacity
+          className="flex-row justify-between items-center py-4"
+          onPress={() => router.push("emailsettings")}
+        >
           <Text className="text-lg font-smedium">Email Settings</Text>
           <AntDesign name="right" size={20} color="gray" />
         </TouchableOpacity>
