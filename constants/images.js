@@ -3,6 +3,7 @@ import google from "../assets/images/google.png";
 import facebook from "../assets/images/facebook.png";
 import image1 from "../assets/images/image1.jpg";
 import nonotif from "../assets/images/nonotif.png";
+import homeBtn from "../assets/images/homeBtn.png";
 
 export default {
   intro,
@@ -10,4 +11,5 @@ export default {
   facebook,
   image1,
   nonotif,
+  homeBtn,
 };
