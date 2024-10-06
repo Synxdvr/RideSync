@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,38 +12,51 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import images from "../../constants/images";
+import firestore from "@react-native-firebase/firestore";
 
 const { width, height } = Dimensions.get("window");
 
 const Home = () => {
   const [modalVisible, setModalVisible] = useState(false);
+  const [content, setContent] = useState("");
+  const [location, setLocation] = useState("");
+  const [posts, setPosts] = useState([]);
 
-  const posts = [
-    {
-      id: 1,
-      username: "@naval",
-      content:
-        "Ang isang batang babae ay nagsusulat ng kaniyang kuwento sa loob ng aklatan. Siya ay nakaupo sa isang silya na malapit sa pintuan.",
-      location: "San Juan City",
-      image: null,
-    },
-    {
-      id: 2,
-      username: "@naval",
-      content:
-        "Ang isang batang babae ay nagsusulat ng kaniyang kuwento sa loob ng aklatan. Siya ay nakaupo sa isang silya na malapit sa pintuan.",
-      location: "San Juan City",
-      image: null,
-    },
-    {
-      id: 3,
-      username: "@naval",
-      content:
-        "Ang isang batang babae ay nagsusulat ng kaniyang kuwento sa loob ng aklatan. Siya ay nakaupo sa isang silya na malapit sa pintuan.",
-      location: "StreetKohi Maginhawa",
-      image: "https://via.placeholder.com/300x200",
-    },
-  ];
+  // Function to fetch posts from Firestore
+  const fetchPosts = async () => {
+    try {
+      const snapshot = await firestore().collection("posts").get();
+      const postsData = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setPosts(postsData);
+    } catch (error) {
+      console.error("Error fetching posts: ", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  // Function to create a new post
+  const createPost = async (firstName, lastName, content, location) => {
+    try {
+      await firestore()
+        .collection("posts")
+        .add({
+          firstName,
+          lastName,
+          content,
+          location: location || "",
+        });
+      console.log("Post added!");
+      fetchPosts();
+    } catch (error) {
+      console.error("Error adding post: ", error);
+    }
+  };
 
   return (
     <View className="flex-1">
@@ -67,7 +80,7 @@ const Home = () => {
                   />
                   <View className="flex-1">
                     <Text className="text-sm font-sregular text-gray-600">
-                      {post.username}
+                      {post.firstName} {post.lastName}
                     </Text>
 
                     <Text className="text-sm font-sregular text-gray-500 mb-2">
@@ -77,22 +90,6 @@ const Home = () => {
                     <Text className="text-primary font-smedium">
                       {post.location}
                     </Text>
-
-                    {post.image && (
-                      <View className="mt-3">
-                        <Image
-                          source={{ uri: post.image }}
-                          style={{
-                            width: width * 0.65,
-                            height: width * 0.65 * 0.67,
-                          }}
-                          className="object-cover rounded-lg"
-                        />
-                        <Text className="mt-2 font-smedium">
-                          {post.location}
-                        </Text>
-                      </View>
-                    )}
                   </View>
                 </View>
               </View>
@@ -136,28 +133,39 @@ const Home = () => {
               </Text>
             </View>
 
-            {/*Post */}
+            {/* Post Content */}
             <View className="w-full h-32 border border-primary rounded-lg p-4 mt-4">
               <TextInput
                 placeholder="What's on your mind?"
                 multiline
                 textAlignVertical="top"
+                onChangeText={setContent}
                 className="flex-1 text-base font-sregular text-gray-700"
               />
             </View>
 
-            {/* Add Place*/}
+            {/* Add Place */}
             <View className="flex-row items-center justify-between mt-6">
               <View className="w-1/2 flex-row items-center border border-primary rounded-lg p-2">
                 <TextInput
                   placeholder="Add place"
+                  onChangeText={setLocation}
                   className="flex-1 h-5 text-base font-sregular text-gray-700"
                 />
               </View>
 
               {/* Post Button */}
               <TouchableOpacity
-                onPress={() => setModalVisible(false)}
+                onPress={() => {
+                  // Replace with actual logged-in user's first name and last name
+                  const firstName = "Steve";
+                  const lastName = "de Vera";
+
+                  createPost(firstName, lastName, content, location);
+                  setModalVisible(false);
+                  setContent("");
+                  setLocation("");
+                }}
                 className="ml-4 w-20 h-10 rounded-lg bg-primary border border-primary flex items-center justify-center"
               >
                 <Text className="text-white text-lg font-sbold">Post</Text>
