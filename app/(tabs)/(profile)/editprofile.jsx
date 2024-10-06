@@ -4,30 +4,44 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
+  Image,
   Alert,
 } from "react-native";
 import auth from "@react-native-firebase/auth";
-import "@react-native-firebase/app";
-import { useGlobalContext } from "../../../context/GlobalProvider";
+import firestore from "@react-native-firebase/firestore";
 import { launchImageLibrary } from "react-native-image-picker";
 
 const EditProfile = () => {
-  const [selectedVehicle, setSelectedVehicle] = useState("Car");
-  const [profileImage, setProfileImage] = useState(null);
-  const [fullName, setFullName] = useState("");
-  const [oldPassword, setOldPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [editName, setEditName] = useState(false);
+  const [editPassword, setEditPassword] = useState(false);
+  const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const { currentUser } = useGlobalContext();
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [profileImage, setProfileImage] = useState(null);
+  const [error, setError] = useState("");
+  const currentUser = auth().currentUser;
 
   useEffect(() => {
-    const user = auth().currentUser;
-    if (user) {
-      setFullName(currentUser?.fullName || ""); // Set current user's full name
-    }
-  }, [currentUser]);
+    const fetchUserData = async () => {
+      if (currentUser) {
+        const userDoc = await firestore()
+          .collection("users")
+          .doc(currentUser.uid)
+          .get();
+        if (userDoc.exists) {
+          const userData = userDoc.data();
+          setFirstName(userData.firstName);
+          setLastName(userData.lastName);
+        }
+      }
+    };
+    fetchUserData();
+  }, []);
 
   const pickImage = () => {
     launchImageLibrary(
@@ -43,143 +57,175 @@ const EditProfile = () => {
     );
   };
 
-  const handleSubmit = async () => {
-    // Check if new password matches confirm password
-    if (newPassword !== confirmPassword) {
-      Alert.alert("Error", "New password and confirm password do not match.");
+  const reauthenticateUser = async () => {
+    const credentials = auth.EmailAuthProvider.credential(
+      currentUser.email,
+      password
+    );
+    try {
+      await currentUser.reauthenticateWithCredential(credentials);
+      console.log("Reauthenticated successfully.");
+    } catch (error) {
+      console.error("Error reauthenticating:", error);
+      setError("Reauthentication failed. Please try again.");
+      throw error;
+    }
+  };
+
+  const handleProfileUpdate = async () => {
+    setError("");
+
+    if (newPassword && newPassword !== confirmNewPassword) {
+      setError("New passwords do not match.");
       return;
     }
 
-    const user = auth().currentUser;
-
     try {
-      // Check the old password (you can implement a custom method to validate the old password here)
-      // For simplicity, assuming you just validate by re-signing in
-      await auth().signInWithEmailAndPassword(user.email, oldPassword);
+      const updates = {};
 
-      // Update the user's password
-      await user.updatePassword(newPassword);
+      if (firstName) updates.firstName = firstName;
+      if (lastName) updates.lastName = lastName;
 
-      // Update the user's name in your database (Firestore, etc.)
-      // Example: await firestore().collection('users').doc(user.uid).update({ fullName });
+      if (Object.keys(updates).length > 0) {
+        await firestore()
+          .collection("users")
+          .doc(currentUser.uid)
+          .update(updates);
+      }
 
-      Alert.alert("Success", "Profile updated successfully!");
+      if (password && newPassword) {
+        await reauthenticateUser();
+        await currentUser.updatePassword(newPassword);
+        console.log("Password updated successfully.");
+      }
+
+      Alert.alert("Success", "Profile updated successfully.");
     } catch (error) {
-      Alert.alert("Error", error.message);
+      console.error("Error updating profile:", error);
+      if (error.code === "auth/requires-recent-login") {
+        setError(
+          "This operation requires recent authentication. Please log in again."
+        );
+      } else {
+        setError("An error occurred while updating the profile.");
+      }
     }
   };
 
   return (
-    <ScrollView className="flex-1 bg-white">
-      <View className="px-6 py-8">
-        {/* Profile Image */}
-        <View className="items-center mb-6">
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="flex-1"
+    >
+      <ScrollView className="flex-1 bg-white">
+        <View className="px-6 py-8">
+          <View className="items-center mb-6">
+            <TouchableOpacity
+              className="bg-[#E6F0FA] rounded-full p-4"
+              onPress={pickImage}
+            >
+              {profileImage ? (
+                <Image
+                  source={{ uri: profileImage }}
+                  className="w-12 h-12 rounded-full"
+                />
+              ) : (
+                <Image
+                  source={{
+                    uri: "https://img.icons8.com/ios/50/000000/add.png",
+                  }}
+                  className="w-12 h-12"
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* Full Name */}
+          <View className="flex-row justify-between items-center mb-4">
+            <Text className="text-xl font-sbold">Full Name</Text>
+            <TouchableOpacity onPress={() => setEditName(!editName)}>
+              <Image
+                source={{
+                  uri: "https://img.icons8.com/ios/50/000000/edit.png",
+                }}
+                className="w-6 h-6"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {editName && (
+            <View className="flex-row justify-between mb-4">
+              <TextInput
+                value={firstName}
+                onChangeText={setFirstName}
+                placeholder="First Name"
+                className="flex-1 mr-2 p-2 border border-gray-300 rounded font-sregular"
+              />
+              <TextInput
+                value={lastName}
+                onChangeText={setLastName}
+                placeholder="Last Name"
+                className="flex-1 p-2 border border-gray-300 rounded font-sregular"
+              />
+            </View>
+          )}
+
+          {/* Password */}
+          <View className="flex-row justify-between items-center mb-4">
+            <Text className="text-xl font-sbold">Password</Text>
+            <TouchableOpacity onPress={() => setEditPassword(!editPassword)}>
+              <Image
+                source={{
+                  uri: "https://img.icons8.com/ios/50/000000/edit.png",
+                }}
+                className="w-6 h-6"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {editPassword && (
+            <>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Current Password"
+                secureTextEntry
+                className="mb-4 p-2 border border-gray-300 rounded font-sregular"
+              />
+              <TextInput
+                value={newPassword}
+                onChangeText={setNewPassword}
+                placeholder="New Password"
+                secureTextEntry
+                className="mb-4 p-2 border border-gray-300 rounded font-sregular"
+              />
+              <TextInput
+                value={confirmNewPassword}
+                onChangeText={setConfirmNewPassword}
+                placeholder="Confirm New Password"
+                secureTextEntry
+                className="mb-4 p-2 border border-gray-300 rounded font-sregular"
+              />
+            </>
+          )}
+
+          {/* Error message */}
+          {error ? (
+            <Text className="text-red-500 mb-4 font-sregular">{error}</Text>
+          ) : null}
+
+          {/* Submit Button */}
           <TouchableOpacity
-            className="bg-[#E6F0FA] rounded-full p-4"
-            onPress={pickImage}
+            onPress={handleProfileUpdate}
+            className="bg-primary py-3 rounded"
           >
-            {profileImage ? (
-              <Image
-                source={{ uri: profileImage }}
-                className="w-12 h-12 rounded-full"
-              />
-            ) : (
-              <Image
-                source={{ uri: "https://img.icons8.com/ios/50/000000/add.png" }}
-                className="w-12 h-12"
-              />
-            )}
+            <Text className="text-white text-center font-sbold">
+              Save Changes
+            </Text>
           </TouchableOpacity>
         </View>
-
-        {/* Form */}
-        <View className="space-y-4">
-          {/* Full Name */}
-          <View>
-            <Text className="font-smedium text-sm mb-2">Full Name</Text>
-            <TextInput
-              placeholder="Full Name"
-              value={fullName}
-              onChangeText={setFullName}
-              className="border border-gray-300 rounded-lg p-4 text-sm font-smedium"
-            />
-          </View>
-
-          {/* Old Password */}
-          <View>
-            <Text className="font-smedium text-sm mb-2">Old Password</Text>
-            <TextInput
-              placeholder="Old Password"
-              secureTextEntry
-              value={oldPassword}
-              onChangeText={setOldPassword}
-              className="border border-gray-300 rounded-lg p-4 text-sm font-smedium"
-            />
-          </View>
-
-          {/* Create New Password */}
-          <View>
-            <Text className="font-smedium text-sm mb-2">
-              Create New Password
-            </Text>
-            <TextInput
-              placeholder="Create New Password"
-              secureTextEntry
-              value={newPassword}
-              onChangeText={setNewPassword}
-              className="border border-gray-300 rounded-lg p-4 text-sm font-smedium"
-            />
-          </View>
-
-          {/* Confirm New Password */}
-          <View>
-            <Text className="font-smedium text-sm mb-2">
-              Confirm New Password
-            </Text>
-            <TextInput
-              placeholder="Confirm New Password"
-              secureTextEntry
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              className="border border-gray-300 rounded-lg p-4 text-sm font-smedium"
-            />
-          </View>
-        </View>
-
-        {/* Vehicle Selection */}
-        <Text className="mt-4 font-smedium text-sm">Select Vehicle</Text>
-        <View className="flex-row justify-around mt-2">
-          {["Car", "Motorcycle", "Bike"].map((vehicle) => (
-            <TouchableOpacity
-              key={vehicle}
-              className="flex-row items-center"
-              onPress={() => setSelectedVehicle(vehicle)}
-            >
-              <View
-                className={`h-6 w-6 rounded-full border-2 ${
-                  selectedVehicle === vehicle
-                    ? "border-blue-500"
-                    : "border-gray-300"
-                } items-center justify-center mr-2`}
-              >
-                {selectedVehicle === vehicle && (
-                  <View className="w-3 h-3 bg-blue-500 rounded-full" />
-                )}
-              </View>
-              <Text className="text-sm font-smedium">{vehicle}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Submit Button */}
-        <TouchableOpacity
-          className="bg-[#BCCEF8] mt-6 rounded-lg py-4 items-center"
-          onPress={handleSubmit}
-        >
-          <Text className="font-sbold text-white text-lg">SUBMIT</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 
