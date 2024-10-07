@@ -10,6 +10,7 @@ import { Header, MapComponent, SearchModal } from "../../../components";
 import animations from "../../../constants/animations";
 import * as Location from "expo-location";
 import LottieView from "lottie-react-native";
+import { router } from "expo-router";
 
 const maps = () => {
   const [location, setLocation] = useState(null);
@@ -51,11 +52,12 @@ const maps = () => {
         if (status !== "granted") {
           console.log("Permission to access location was denied");
           setLoading(false);
+          router.push("home");
           return;
         }
 
         let location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
+          accuracy: Location.Accuracy.BestForNavigation,
         });
 
         const initialRegion = {
