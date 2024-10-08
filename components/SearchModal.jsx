@@ -19,7 +19,6 @@ const SearchModal = ({
   handlePlaceSelect,
   searchHistory,
   handleRecentSearchSelect,
-  setSearchHistory, // Add this prop to update the search history
 }) => {
   const googlePlacesRef = useRef(null);
   const textInputRef = useRef(null);
@@ -41,9 +40,7 @@ const SearchModal = ({
     try {
       const savedSearches = await AsyncStorage.getItem(RECENT_SEARCHES_KEY);
       if (savedSearches) {
-        const parsedSearches = JSON.parse(savedSearches);
-        setRecentSearches(parsedSearches);
-        setSearchHistory(parsedSearches); // Update the search history prop
+        setRecentSearches(JSON.parse(savedSearches));
       }
     } catch (error) {
       console.error("Failed to load recent searches", error);
@@ -59,7 +56,6 @@ const SearchModal = ({
         ),
       ].slice(0, 5);
       setRecentSearches(updatedSearches);
-      setSearchHistory(updatedSearches); // Update the search history prop
       await AsyncStorage.setItem(
         RECENT_SEARCHES_KEY,
         JSON.stringify(updatedSearches)
@@ -75,7 +71,19 @@ const SearchModal = ({
     setAutocompleteResults([]);
   };
 
-  const combinedData = search === "" ? searchHistory : autocompleteResults;
+  const handleRecentSearchSelectWithDetails = async (item) => {
+    try {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${item.place_id}&key=AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY`
+      );
+      const result = await response.json();
+      handlePlaceSelect(item, result.result);
+    } catch (error) {
+      console.error("Failed to fetch place details", error);
+    }
+  };
+
+  const combinedData = search === "" ? recentSearches : autocompleteResults;
 
   return (
     <Modal
@@ -85,7 +93,7 @@ const SearchModal = ({
       onRequestClose={() => setModalVisible(false)}
       onShow={() => textInputRef.current?.focus()}
     >
-      <KeyboardAvoidingView behavior="height" style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="height" className="flex-1">
         <SafeAreaView className="flex-1 bg-white p-5">
           <GooglePlacesAutocomplete
             ref={googlePlacesRef}
@@ -125,9 +133,6 @@ const SearchModal = ({
                 backgroundColor: "white",
                 borderRadius: 10,
                 fontFamily: "sregular",
-                flex: 1,
-                borderStyle: "solid",
-                borderWidth: 1,
               },
             }}
             onFail={(error) => console.error(error)}
@@ -135,24 +140,44 @@ const SearchModal = ({
               ref: textInputRef,
               onChangeText: (text) => setSearch(text),
             }}
-            onResults={(results) => setAutocompleteResults(results)}
+            renderRow={(item) => {
+              const { main_text, secondary_text } = item.structured_formatting;
+              return (
+                <View className="flex-1 border-b border-gray-300">
+                  <Text className="font-sbold text-lg text-black">
+                    {main_text}
+                  </Text>
+                  <Text className="font-sregular text-sm" numberOfLines={1}>
+                    {secondary_text}
+                  </Text>
+                </View>
+              );
+            }}
+            listEmptyComponent={
+              <Text className="font-sregular text-sm text-gray-500">
+                No results found
+              </Text>
+            }
             enablePoweredByContainer={false}
-            disableScroll={true}
             isRowScrollable={false}
             keyboardShouldPersistTaps="always"
+            enableHighAccuracyLocation={true}
+            onSearch={(data) => setAutocompleteResults(data)}
           />
           <FlatList
             data={combinedData}
-            keyExtractor={(item) => item.description}
+            keyExtractor={(item) => item.place_id || item.description}
             renderItem={({ item }) => {
-              const main_text = truncateText(item.description, 35);
-              const secondary_text = item.description;
+              const main_text =
+                item.structured_formatting?.main_text || item.description || "";
+              const secondary_text =
+                item.structured_formatting?.secondary_text || "";
 
               return (
                 <TouchableOpacity
                   onPress={() =>
                     search === ""
-                      ? handleRecentSearchSelect(item)
+                      ? handleRecentSearchSelectWithDetails(item)
                       : handlePlaceSelectWithSave(item)
                   }
                 >
@@ -172,7 +197,15 @@ const SearchModal = ({
                 <Text className="font-sbold text-lg mb-2">Recent Searches</Text>
               ) : null
             }
+            ListEmptyComponent={() =>
+              combinedData.length === 0 ? (
+                <Text className="font-sregular text-sm text-gray-500">
+                  {search === "" ? "No recent searches found." : null}
+                </Text>
+              ) : null
+            }
             className="absolute top-20 w-full left-5 z-10"
+            keyboardShouldPersistTaps="always"
           />
         </SafeAreaView>
       </KeyboardAvoidingView>
