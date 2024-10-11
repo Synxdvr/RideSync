@@ -10,6 +10,7 @@ const RootLayout = () => {
     Satoshi: require("../assets/fonts/Satoshi.otf"),
     "Satoshi-Bold": require("../assets/fonts/Satoshi-Bold.otf"),
     "Satoshi-Medium": require("../assets/fonts/Satoshi-Medium.otf"),
+    "Satoshi-Black": require("../assets/fonts/Satoshi-Black.otf"),
   });
 
   useEffect(() => {
