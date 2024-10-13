@@ -1,11 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-} from "react-native";
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
 import CustomModal from "react-native-modal";
@@ -173,18 +167,11 @@ const details = () => {
                   position: "absolute",
                   top: 10,
                   right: 10,
+                  opacity:
+                    days[currentDay - 1].attractions.length === 1 ? 0 : 1, // Show icon only if more than 1 card
                 }}
-                disabled={days[currentDay - 1].attractions.length === 1} // Disable if it's the only card
               >
-                <FontAwesome6
-                  name="trash"
-                  size={20}
-                  color={
-                    days[currentDay - 1].attractions.length === 1
-                      ? "lightgray"
-                      : "gray"
-                  } // Change color if it's the only card
-                />
+                <FontAwesome6 name="trash" size={20} color="gray" />
               </TouchableOpacity>
             </View>
           </View>

@@ -83,6 +83,7 @@ const Home = () => {
           content,
           location: location || "",
           likes: 0,
+          likedBy: [],
           createdAt: firestore.FieldValue.serverTimestamp(),
         });
       console.log("Post added!");
@@ -92,17 +93,25 @@ const Home = () => {
     }
   };
 
-  //like
-  const toggleLike = async (postId, isLiked) => {
-    try {
-      const postRef = firestore().collection("posts").doc(postId);
-      await postRef.update({
-        likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
-      });
-      fetchPosts();
-    } catch (error) {
-      console.error("Error updating like count: ", error);
-    }
+  // Like function
+  const toggleLike = async (postId) => {
+    const userId = auth().currentUser.uid; // Get the current user's ID
+    const postRef = firestore().collection("posts").doc(postId);
+    const postDoc = await postRef.get();
+
+    if (!postDoc.exists) return;
+
+    const postData = postDoc.data();
+    const isLiked = postData.likedBy && postData.likedBy.includes(userId);
+
+    // Update likes count and likedBy array
+    await postRef.update({
+      likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
+      likedBy: isLiked
+        ? firestore.FieldValue.arrayRemove(userId)
+        : firestore.FieldValue.arrayUnion(userId),
+    });
+    fetchPosts();
   };
 
   if (loading) {
@@ -150,17 +159,28 @@ const Home = () => {
                         </Text>
                         <View className="flex-row items-center">
                           <TouchableOpacity
-                            onPress={() => toggleLike(post.id, post.likes > 0)}
+                            onPress={() => toggleLike(post.id)}
                             className={`flex-row items-center ${
-                              post.likes > 0 ? "text-primary" : "text-gray-500"
-                            }`} // Change here to use "text-primary"
+                              post.likedBy &&
+                              post.likedBy.includes(auth().currentUser.uid)
+                                ? "text-primary"
+                                : "text-gray-500"
+                            }`}
                           >
                             <Icon
                               name={
-                                post.likes > 0 ? "thumbs-up" : "thumbs-o-up"
+                                post.likedBy &&
+                                post.likedBy.includes(auth().currentUser.uid)
+                                  ? "thumbs-up"
+                                  : "thumbs-o-up"
                               }
                               size={20}
-                              color={post.likes > 0 ? "#0883AA" : "gray"}
+                              color={
+                                post.likedBy &&
+                                post.likedBy.includes(auth().currentUser.uid)
+                                  ? "#0883AA"
+                                  : "gray"
+                              }
                             />
                             <Text className="ml-2">{post.likes}</Text>
                           </TouchableOpacity>
