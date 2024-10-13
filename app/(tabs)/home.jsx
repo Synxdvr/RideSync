@@ -10,6 +10,7 @@ import {
   TextInput,
   Pressable,
   ImageBackground,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import images from "../../constants/images";
@@ -27,10 +28,9 @@ const Home = () => {
   const [currentUser, setCurrentUser] = useState({
     firstName: "",
     lastName: "",
-  }); // State for current user
-  const [loading, setLoading] = useState(true); // To show loading state
-
-  // Function to fetch posts from Firestore
+  });
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const fetchPosts = async () => {
     try {
       const snapshot = await firestore()
@@ -47,10 +47,8 @@ const Home = () => {
     }
   };
 
-  // Function to fetch current user data
   const fetchUserData = async () => {
-    const userId = auth().currentUser.uid; // Get the current user's ID
-
+    const userId = auth().currentUser.uid;
     try {
       const userDoc = await firestore().collection("users").doc(userId).get();
       const userData = userDoc.data();
@@ -72,7 +70,7 @@ const Home = () => {
     }
   }, []);
 
-  // Function to create a new post
+  //new post
   const createPost = async (firstName, lastName, content, location) => {
     try {
       await firestore()
@@ -95,7 +93,7 @@ const Home = () => {
 
   // Like function
   const toggleLike = async (postId) => {
-    const userId = auth().currentUser.uid; // Get the current user's ID
+    const userId = auth().currentUser.uid;
     const postRef = firestore().collection("posts").doc(postId);
     const postDoc = await postRef.get();
 
@@ -104,7 +102,6 @@ const Home = () => {
     const postData = postDoc.data();
     const isLiked = postData.likedBy && postData.likedBy.includes(userId);
 
-    // Update likes count and likedBy array
     await postRef.update({
       likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
       likedBy: isLiked
@@ -112,6 +109,13 @@ const Home = () => {
         : firestore.FieldValue.arrayUnion(userId),
     });
     fetchPosts();
+  };
+
+  //refresh
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchPosts();
+    setRefreshing(false);
   };
 
   if (loading) {
@@ -126,7 +130,12 @@ const Home = () => {
         style={{ flex: 1 }}
         className="bg-cover bg-center"
       >
-        <ScrollView className="flex-1 bg-gradient-to-t from-blue-100 to-white min-h-screen">
+        <ScrollView
+          className="flex-1 bg-gradient-to-t from-blue-100 to-white min-h-screen"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        >
           <SafeAreaView className="flex-1">
             <View className="flex flex-col items-center px-4">
               <Text className="text-2xl font-sbold text-center mb-6">Home</Text>
@@ -225,8 +234,7 @@ const Home = () => {
                   className="w-12 h-12 rounded-full"
                 />
                 <Text className="mt-2 font-sbold text-lg text-center">
-                  {currentUser.firstName} {currentUser.lastName}{" "}
-                  {/* Display current user name */}
+                  {currentUser.firstName} {currentUser.lastName}
                 </Text>
               </View>
 
