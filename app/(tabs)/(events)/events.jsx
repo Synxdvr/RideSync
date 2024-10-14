@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 import firestore from "@react-native-firebase/firestore";
 
-const eventImage = require("../../../assets/images/exampleimage/1.png");
+// const eventImage = require("../../../assets/images/exampleimage/1.png");
 
 const Events = () => {
   const [likedEvents, setLikedEvents] = useState({});
   const [eventList, setEventList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigation = useNavigation();
 
   const toggleLike = (eventId) => {
     setLikedEvents((prev) => ({
@@ -32,7 +33,6 @@ const Events = () => {
         const eventsCollection = await firestore().collection("events").get();
         const eventsData = eventsCollection.docs.map((doc) => {
           const eventData = doc.data();
-
           return {
             id: doc.id,
             ...eventData,
@@ -72,12 +72,15 @@ const Events = () => {
           <TouchableOpacity
             key={event.id}
             className="bg-white rounded-lg shadow-2xl mb-8"
-            onPress={() =>
-              router.push({
-                pathname: "/eventDetails",
-                params: { id: event.id },
-              })
-            }
+            onPress={() => {
+              if (event.id) {
+                navigation.navigate("eventDetails", {
+                  id: event.id,
+                });
+              } else {
+                console.log("No event ID found for this event.");
+              }
+            }}
           >
             <View className="relative">
               <Image
