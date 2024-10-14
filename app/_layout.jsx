@@ -10,6 +10,7 @@ const RootLayout = () => {
     Satoshi: require("../assets/fonts/Satoshi.otf"),
     "Satoshi-Bold": require("../assets/fonts/Satoshi-Bold.otf"),
     "Satoshi-Medium": require("../assets/fonts/Satoshi-Medium.otf"),
+    "Satoshi-Black": require("../assets/fonts/Satoshi-Black.otf"),
   });
 
   useEffect(() => {
@@ -28,6 +29,7 @@ const RootLayout = () => {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(nav)" options={{ headerShown: false }} />
       </Stack>
     </GlobalProvider>
   );
