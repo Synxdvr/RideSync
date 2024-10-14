@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { GoogleGenerativeAI } from "@google/generative-ai";  // Import Google Generative AI
 import {
   View,
   Text,
@@ -9,9 +10,36 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/Feather";
 
+const genAI = new GoogleGenerativeAI('AIzaSyDOH7hg5kpU1YP-UcrFRQXVOgmRTayTIsw');
+const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
 const Suggest = () => {
-  const [showNotify, setShowNotify] = useState(true); // Notify screen appears first
+  const [showNotify, setShowNotify] = useState(false); // Notify screen hidden initially
   const [selectedOptions, setSelectedOptions] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
+  const [destination, setDestination] = useState('');
+  const [activity, setActivity] = useState('');
+
+  // Function to handle API call to Google Generative AI
+  const getSuggestions = async () => {
+    try {
+      const prompt = `Suggest activities for ${activity} at ${destination} considering ${selectedOptions.join(', ')}`;
+
+      const result = await model.generateContent(prompt);
+
+      if (result.response && result.response.candidates && result.response.candidates[0]) {
+        const suggestionText = result.response.candidates[0].text;
+        const suggestionList = suggestionText.split('\n'); // Split suggestions by line (if multiline)
+        setSuggestions(suggestionList); // Store the suggestions in an array
+        setShowNotify(true);  // Show the notify screen with the suggestions
+      } else {
+        console.error("Error: Unexpected response format", result);
+      }
+    } catch (error) {
+      console.error('Error fetching suggestions:', error);
+    }
+  };
+
   const handleOptionClick = (option) => {
     // Toggle selection
     if (selectedOptions.includes(option)) {
@@ -36,6 +64,8 @@ const Suggest = () => {
               placeholder="Where do you want to go?"
               placeholderTextColor="#A9A9A9"
               className="flex-1 text-gray-700"
+              value={destination}
+              onChangeText={setDestination}
             />
           </View>
           <View className="bg-gray-200 rounded-full flex-row items-center px-4 py-3 mb-4 shadow">
@@ -43,19 +73,15 @@ const Suggest = () => {
               placeholder="What do you want to do?"
               placeholderTextColor="#A9A9A9"
               className="flex-1 text-gray-700"
+              value={activity}
+              onChangeText={setActivity}
             />
           </View>
         </View>
 
         {/* Options */}
         <View className="w-full mb-6">
-          {[
-            "Outdoor Dining",
-            "Indoor Dining",
-            "Takeout",
-            "Delivery",
-            "Curbside Pickup",
-          ].map((option, index) => (
+          {["Outdoor Dining", "Indoor Dining", "Takeout", "Delivery", "Curbside Pickup"].map((option, index) => (
             <TouchableOpacity
               key={index}
               className="flex-row items-center mb-2"
@@ -74,11 +100,9 @@ const Suggest = () => {
         {/* Button */}
         <TouchableOpacity
           className="bg-[#0883AA] border-[#0883AA] py-3 px-8 rounded-lg self-center"
-          onPress={() => setShowNotify(true)}
+          onPress={getSuggestions}  // Call the function to get suggestions
         >
-          <Text className="text-white text-lg text-center">
-            Get Suggestions
-          </Text>
+          <Text className="text-white text-lg text-center">Get Suggestions</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -89,74 +113,28 @@ const Suggest = () => {
             {/* Arrow Icon */}
             <View className="items-center mb-4">
               <TouchableOpacity onPress={() => setShowNotify(false)}>
-                <Icon
-                  name="chevron-down"
-                  size={50}
-                  color="#4a4a4a"
-                  style={{ marginTop: 20 }}
-                />
+                <Icon name="chevron-down" size={50} color="#4a4a4a" style={{ marginTop: 20 }} />
               </TouchableOpacity>
             </View>
-            {/* What is? */}
-            <View className="mb-6">
-              <Text className="text-lg font-bold mb-2">What is?</Text>
-              <Text className="text-gray-700">
-                Ang isang batang babae ay nagsusulat ng kaniyang kuwento sa loob
-                ng aklatan. Siya ay nakaupo sa isang silya na malapit sa
-                pintuan. Habang siya ay nagsusulat, ang kaniyang kaibigan ay
-                naglalaro sa labas at sumisigaw nang malakas. Ang babae ay hindi
-                makapag-concentrate dahil sa ingay at maraming mga tao sa
-                paligid.
-              </Text>
-            </View>
 
-            {/* What to do? */}
+            {/* Display suggestions from API */}
             <View className="mb-6">
-              <Text className="text-lg font-bold mb-2">What to do?</Text>
-              <View className="pl-4">
-                <Text className="text-gray-700 mb-2">
-                  • Ang isang batang babae ay nagsusulat ng kaniyang kuwento sa
-                  loob ng aklatan.
-                </Text>
-                <Text className="text-gray-700 mb-2">
-                  • Siya ay nakaupo sa isang silya na malapit sa pintuan. Habang
-                  siya ay nagsusulat, ang kaniyang kaibigan ay naglalaro sa
-                  labas at sumisigaw nang malakas.
-                </Text>
-                <Text className="text-gray-700">
-                  • Ang babae ay hindi makapag-concentrate dahil sa ingay at
-                  maraming mga tao sa paligid.
-                </Text>
-              </View>
-            </View>
-
-            {/* Tips */}
-            <View className="mb-6">
-              <Text className="text-lg font-bold mb-2">Tips</Text>
-              <View className="pl-4">
-                <Text className="text-gray-700 mb-2">
-                  • Ang isang batang babae ay nagsusulat ng kaniyang kuwento sa
-                  loob ng aklatan.
-                </Text>
-                <Text className="text-gray-700 mb-2">
-                  • Siya ay nakaupo sa isang silya na malapit sa pintuan. Habang
-                  siya ay nagsusulat, ang kaniyang kaibigan ay naglalaro sa
-                  labas at sumisigaw nang malakas.
-                </Text>
-                <Text className="text-gray-700">
-                  • Ang babae ay hindi makapag-concentrate dahil sa ingay at
-                  maraming mga tao sa paligid.
-                </Text>
-              </View>
+              <Text className="text-lg font-bold mb-2">Suggested Activities</Text>
+              {suggestions && suggestions.length > 0 ? (
+                suggestions.map((suggestion, index) => (
+                  <Text key={index} className="text-gray-700 mb-2">
+                    • {suggestion}
+                  </Text>
+                ))
+              ) : (
+                <Text className="text-gray-700">No suggestions available</Text>
+              )}
             </View>
 
             {/* Button */}
             <View className="items-center mb-14">
-              <TouchableOpacity
-                className="bg-[#0883AA] border-[#0883AA] py-3 px-8 rounded-lg"
-                onPress={() => setShowNotify(false)}
-              >
-                <Text className="text-white text-lg">Get Suggestions</Text>
+              <TouchableOpacity className="bg-[#0883AA] border-[#0883AA] py-3 px-8 rounded-lg" onPress={() => setShowNotify(false)}>
+                <Text className="text-white text-lg">Close</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
