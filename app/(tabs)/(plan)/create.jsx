@@ -11,7 +11,6 @@ import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
-import firestore from "@react-native-firebase/firestore";
 
 const Create = () => {
   const [tripName, setTripName] = useState("");
@@ -48,28 +47,6 @@ const Create = () => {
     const currentDate = selectedDate || endDate;
     setShowEndDatePicker(false);
     setEndDate(currentDate);
-  };
-
-  // Create Trip in Firestore
-  const createTrip = async () => {
-    try {
-      const tripRef = await firestore()
-        .collection("trips")
-        .add({
-          tripName: tripName,
-          startDate: startDate,
-          endDate: endDate,
-          isEvent: isEvent,
-          description: isEvent ? description : "",
-          image: image || null,
-          createdAt: firestore.FieldValue.serverTimestamp(),
-        });
-
-      // Navigate to the details page with trip ID
-      router.push(`/details?tripId=${tripRef.id}`);
-    } catch (error) {
-      console.error("Error creating trip:", error);
-    }
   };
 
   return (
@@ -156,7 +133,7 @@ const Create = () => {
         <View className="items-center w-full">
           <TouchableOpacity
             className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
-            onPress={createTrip}
+            onPress={() => router.push("/details")}
           >
             <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>

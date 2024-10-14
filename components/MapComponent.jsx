@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet } from "react-native";
-import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE, Circle } from "react-native-maps";
 
 const MapComponent = ({
   location,
@@ -12,14 +12,15 @@ const MapComponent = ({
   middleRadius,
   innerRadius,
   mapRef,
-  placeSelected,
-  setPlaceSelected,
 }) => {
-  const handleMapPress = () => {
-    if (placeSelected) {
+  const handleMapPress = (event) => {
+    const { coordinate } = event.nativeEvent;
+
+    if (marker) {
       setMarker(null);
-      setPlaceSelected(false);
     }
+
+    setMarker(coordinate);
   };
 
   return (
@@ -60,7 +61,6 @@ const MapComponent = ({
         radius={innerRadius}
         fillColor="#0883AA"
       />
-      {marker && <Marker coordinate={marker} />}
     </MapView>
   );
 };

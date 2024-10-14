@@ -6,17 +6,10 @@ import {
   ActivityIndicator,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import {
-  Header,
-  MapComponent,
-  SearchModal,
-  PlaceDrawer,
-} from "../../../components";
+import { Header, MapComponent, SearchModal } from "../../../components";
 import animations from "../../../constants/animations";
 import * as Location from "expo-location";
 import LottieView from "lottie-react-native";
-import { router } from "expo-router";
-import { getDistance } from "geolib";
 
 const maps = () => {
   const [location, setLocation] = useState(null);
@@ -28,9 +21,6 @@ const maps = () => {
   const [loading, setLoading] = useState(true);
   const [middleRadius, setMiddleRadius] = useState(20);
   const [innerRadius, setInnerRadius] = useState(10);
-  const [selectedPlace, setSelectedPlace] = useState(null);
-  const [distance, setDistance] = useState(0);
-  const [placeSelected, setPlaceSelected] = useState(false);
   const mapRef = useRef(null);
 
   useEffect(() => {
@@ -61,12 +51,11 @@ const maps = () => {
         if (status !== "granted") {
           console.log("Permission to access location was denied");
           setLoading(false);
-          router.push("home");
           return;
         }
 
         let location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.BestForNavigation,
+          accuracy: Location.Accuracy.Balanced,
         });
 
         const initialRegion = {
@@ -106,15 +95,6 @@ const maps = () => {
         { description: data.description, details },
         ...prevHistory.filter((item) => item.description !== data.description),
       ]);
-
-      setSelectedPlace(data);
-      const distance =
-        getDistance(
-          { latitude: location.latitude, longitude: location.longitude },
-          { latitude: lat, longitude: lng }
-        ) / 1000; // Convert to kilometers
-      setDistance(distance);
-      setPlaceSelected(true);
     }
   };
 
@@ -131,15 +111,6 @@ const maps = () => {
     setMarker({ latitude: lat, longitude: lng });
     mapRef.current.animateToRegion(newRegion, 1000);
     setModalVisible(false);
-
-    setSelectedPlace(item);
-    const distance =
-      getDistance(
-        { latitude: location.latitude, longitude: location.longitude },
-        { latitude: lat, longitude: lng }
-      ) / 1000; // Convert to kilometers
-    setDistance(distance);
-    setPlaceSelected(true);
   };
 
   const centerMapOnUser = () => {
@@ -171,8 +142,6 @@ const maps = () => {
             middleRadius={middleRadius}
             innerRadius={innerRadius}
             mapRef={mapRef}
-            placeSelected={placeSelected}
-            setPlaceSelected={setPlaceSelected}
           />
           <Header setModalVisible={setModalVisible} />
           <TouchableOpacity
@@ -187,11 +156,6 @@ const maps = () => {
             handlePlaceSelect={handlePlaceSelect}
             searchHistory={searchHistory}
             handleRecentSearchSelect={handleRecentSearchSelect}
-          />
-          <PlaceDrawer
-            place={selectedPlace}
-            distance={distance}
-            visible={placeSelected}
           />
         </>
       ) : (

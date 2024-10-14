@@ -6,7 +6,6 @@ import {
   Image,
   Switch,
   ScrollView,
-  RefreshControl,
 } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -17,27 +16,26 @@ import firestore from "@react-native-firebase/firestore";
 const Profile = () => {
   const [darkMode, setDarkMode] = useState(false);
   const [userData, setUserData] = useState(null);
-  const [refreshing, setRefreshing] = useState(false);
   const { setIsLogged, setUser } = useGlobalContext();
 
-  const fetchUserData = async () => {
-    try {
-      const user = auth().currentUser;
-      if (user) {
-        const userDoc = await firestore()
-          .collection("users")
-          .doc(user.uid)
-          .get();
-        if (userDoc.exists) {
-          setUserData(userDoc.data());
-        }
-      }
-    } catch (error) {
-      console.error("Failed to fetch user data:", error);
-    }
-  };
-
   useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const user = auth().currentUser;
+        if (user) {
+          const userDoc = await firestore()
+            .collection("users")
+            .doc(user.uid)
+            .get();
+          if (userDoc.exists) {
+            setUserData(userDoc.data());
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+      }
+    };
+
     fetchUserData();
   }, []);
 
@@ -56,19 +54,8 @@ const Profile = () => {
     }
   };
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await fetchUserData();
-    setRefreshing(false);
-  };
-
   return (
-    <ScrollView
-      className="flex-1 bg-white"
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    >
+    <ScrollView className="flex-1 bg-white">
       {/* Profile Header */}
       <View className="items-center mt-10">
         <Image
