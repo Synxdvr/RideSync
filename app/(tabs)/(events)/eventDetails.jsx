@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import MapView from "react-native-maps";
 import { FontAwesome } from "@expo/vector-icons";
+import firestore from "@react-native-firebase/firestore";
 
 // Import Image Statically
 import eventImage from "../../../assets/images/exampleimage/1.png";
