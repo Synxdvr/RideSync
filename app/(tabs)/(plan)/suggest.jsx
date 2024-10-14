@@ -100,7 +100,7 @@ const Suggest = () => {
         {/* Button */}
         <TouchableOpacity
           className="bg-[#0883AA] border-[#0883AA] py-3 px-8 rounded-lg self-center"
-          onPress={getSuggestions}  // Call the function to get suggestions
+          onPress={getSuggestions}  // Call the function to get suggestions .
         >
           <Text className="text-white text-lg text-center">Get Suggestions</Text>
         </TouchableOpacity>
