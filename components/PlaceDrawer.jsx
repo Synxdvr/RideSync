@@ -1,13 +1,42 @@
+import { router } from "expo-router";
 import React from "react";
 import { View, Text, TouchableHighlight } from "react-native";
 
 const PlaceDrawer = ({ place, distance, visible }) => {
   if (!visible || !place) return null;
 
-  const { main_text, secondary_text } = place.structured_formatting;
+  const { main_text, secondary_text } = place.structured_formatting || {};
+  const location = place?.geometry?.location;
+
+  const fetchPlaceDetails = async (placeId) => {
+    const apiKey = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+    const url = `https://maps.googleapis.com/maps/api/place/details/json?placeid=${placeId}&key=${apiKey}`;
+
+    try {
+      const response = await fetch(url);
+      const result = await response.json();
+      const location = result?.result?.geometry?.location;
+      if (location) {
+        const { lat, lng } = location;
+        router.push({
+          pathname: "/route",
+          params: { latitude: lat, longitude: lng },
+        });
+      } else {
+        console.error("Location data is not available in place details");
+      }
+    } catch (error) {
+      console.error("Error fetching place details:", error);
+    }
+  };
 
   const handlePress = () => {
-    console.log("Get Directions button pressed");
+    const placeId = place?.place_id;
+    if (placeId) {
+      fetchPlaceDetails(placeId);
+    } else {
+      console.error("Place ID is not available");
+    }
   };
 
   return (
