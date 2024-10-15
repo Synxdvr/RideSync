@@ -1,28 +1,76 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import MapView from "react-native-maps";
 import { FontAwesome } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRoute } from "@react-navigation/native";
+import firestore from "@react-native-firebase/firestore";
 
-// Import Image Statically
-import eventImage from "../../../assets/images/exampleimage/1.png";
-
-// JSON Data
-const eventData = {
-  title: "Luzon Loop",
-  description:
-    "Explore the scenic Luzon Loop, an exciting road trip that takes you through the beautiful landscapes of Northern Luzon! Drive along well-maintained highways and picturesque coastal roads, passing through historic towns, lush mountain ranges, and vibrant cities. Whether you're a seasoned adventurer or a casual traveler, the Luzon Loop promises a journey filled with breathtaking views and unforgettable experiences.",
-  date: "Thur, 26 May, 09:00 am",
-  attending: false,
-  location: {
-    latitude: 14.6016,
-    longitude: 120.983,
-    latitudeDelta: 0.05,
-    longitudeDelta: 0.05,
-  },
-  image: eventImage,
-};
+// import eventImage from "../../../assets/images/exampleimage/1.png";
 
 const eventDetails = () => {
+  const [eventData, setEventData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const route = useRoute();
+  const { id } = route.params || {};
+
+  const formatDate = (timestamp) => {
+    if (timestamp && timestamp._seconds) {
+      const date = new Date(timestamp._seconds * 1000);
+      return date.toLocaleString();
+    }
+    return "";
+  };
+
+  useEffect(() => {
+    if (id) {
+      const fetchEventDetails = async () => {
+        try {
+          const eventDoc = await firestore().collection("events").doc(id).get();
+          if (eventDoc.exists) {
+            const data = eventDoc.data();
+            setEventData({
+              ...data,
+              date: formatDate(data.date),
+              image: data.image ? { uri: data.image } : eventImage,
+              location: {
+                latitude: data.location.latitude,
+                longitude: data.location.longitude,
+                latitudeDelta: 0.05,
+                longitudeDelta: 0.05,
+              },
+            });
+          }
+          setLoading(false);
+        } catch (error) {
+          console.error("Error fetching event details:", error.message);
+          setLoading(false);
+        }
+      };
+
+      fetchEventDetails();
+    } else {
+      console.error("No event ID found in params");
+      setLoading(false);
+    }
+  }, [id]);
+
+  if (loading) {
+    return (
+      <SafeAreaView className="flex-1 bg-white-100 items-center justify-center">
+        <Text>Loading...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!eventData) {
+    return (
+      <SafeAreaView className="flex-1 bg-white-100 items-center justify-center">
+        <Text>No event found</Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <ScrollView className="flex-1 bg-white">
       <View className="w-full h-64 rounded-lg">
@@ -49,7 +97,6 @@ const eventDetails = () => {
             </View>
           )}
         </View>
-
         <Text className="text-gray-500 mt-2 font-sregular">Event place</Text>
       </View>
 
@@ -61,7 +108,6 @@ const eventDetails = () => {
           />
         </View>
       </View>
-
       <View className="flex-row justify-around mt-10 mx-2">
         <TouchableOpacity className="bg-primary px-16 py-0.5 rounded-full justify-center">
           <Text className="text-white text-lg font-sbold">Join</Text>
