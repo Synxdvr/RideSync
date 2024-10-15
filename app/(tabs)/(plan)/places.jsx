@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -6,10 +6,13 @@ import {
   TouchableOpacity,
   SafeAreaView,
   TextInput,
+  Image,
 } from "react-native";
 import CustomModal from "react-native-modal";
+import { Ionicons } from "@expo/vector-icons";
+import axios from "axios";
 
-const places = ({ isModalVisible, toggleModal, handleNextPress }) => {
+const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const [searchText, setSearchText] = useState("");
   const [placesData, setPlacesData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -165,44 +168,83 @@ const places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       <View className="bg-white rounded-t-lg p-4 h-3/5">
         <SafeAreaView className="flex-1">
           {/* Search Bar */}
-          <View className="px-4 mb-4">
+          <View className="px-4 mb-4 flex-row items-center bg-gray-200 rounded-lg p-4">
             <TextInput
               placeholder="Search"
               value={searchText}
-              onChangeText={(text) => setSearchText(text)}
-              className="bg-gray-200 rounded-lg p-4"
+              onChangeText={handleSearch}
+              className="flex-1 bg-transparent"
             />
+            {searchText.length > 0 && (
+              <TouchableOpacity onPress={clearSearch}>
+                <Ionicons name="close-circle" size={24} color="gray" />
+              </TouchableOpacity>
+            )}
           </View>
 
           <ScrollView className="p-4">
-            <Text className="font-sbold text-xl mb-4">Top Places</Text>
-            <View className="flex-row flex-wrap justify-between">
-              {filteredPlaces.length > 0 ? (
-                filteredPlaces.map((place, index) => (
-                  <View
-                    key={index}
-                    className="w-[45%] mb-4 bg-white shadow-lg rounded-lg p-3"
-                  >
-                    <Text className="font-smedium text-lg">{place.name}</Text>
-                    <Text className="font-smedium text-gray-500">
-                      {place.location}
-                    </Text>
-                    <TouchableOpacity
-                      className="bg-[#0883AA] p-2 rounded-lg mt-2 items-center"
-                      onPress={() => handleNextPress(place)}
-                    >
-                      <Text className="text-white font-sbold">Add to trip</Text>
+            {/* Render categorized places */}
+            {Object.entries(groupedPlaces).map(([category, places]) => (
+              <View key={category} className="mb-6">
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="font-sbold text-xl">{category}</Text>
+                  {places.length > 3 && (
+                    <TouchableOpacity onPress={() => handleSeeMore(category)}>
+                      <Text className="font-smedium text-[#0883AA]">
+                        See More
+                      </Text>
                     </TouchableOpacity>
-                  </View>
-                ))
-              ) : (
-                <Text className="font-smedium text-gray-500">
-                  No places found.
-                </Text>
-              )}
-            </View>
+                  )}
+                </View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  {loading ? (
+                    <Text>Loading places...</Text>
+                  ) : places.length > 0 ? (
+                    places
+                      .slice(0, expandedCategories[category] || 3)
+                      .map((place) => (
+                        <View
+                          key={place.place_id} // Use place_id for unique key
+                          className="w-50 mr-4 bg-white shadow-lg rounded-lg p-3"
+                          style={{ height: 260 }}
+                        >
+                          <View className="w-full h-36 rounded-lg overflow-hidden mb-3">
+                            <Image
+                              source={{ uri: place.imageUrl }}
+                              className="w-full h-full"
+                              resizeMode="cover"
+                            />
+                          </View>
+                          <Text className="font-smedium text-lg">
+                            {place.name.length > 20
+                              ? `${place.name.substring(0, 17)}...`
+                              : place.name}
+                          </Text>
+                          <Text className="font-smedium text-gray-500">
+                            {place.formatted_address.length > 30
+                              ? `${place.formatted_address.substring(0, 27)}...`
+                              : place.formatted_address}
+                          </Text>
+                          <TouchableOpacity
+                            className="bg-[#0883AA] p-2 rounded-lg mt-2 items-center"
+                            onPress={() => handleNextPress(place)}
+                          >
+                            <Text className="text-white font-sbold">
+                              Add to trip
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))
+                  ) : (
+                    <Text className="font-smedium text-gray-500">
+                      No places found.
+                    </Text>
+                  )}
+                </ScrollView>
+              </View>
+            ))}
 
-            <View className="items-center w-full mt-8">
+            <View className="items-center w-full mt-8 mb-6">
               <TouchableOpacity className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center">
                 <Text className="text-white font-sbold">Next</Text>
               </TouchableOpacity>
@@ -220,4 +262,4 @@ const places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   );
 };
 
-export default places;
+export default Places;
