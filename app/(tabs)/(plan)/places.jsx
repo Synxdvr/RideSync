@@ -11,18 +11,150 @@ import CustomModal from "react-native-modal";
 
 const places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const [searchText, setSearchText] = useState("");
-  const placesData = [
-    { name: "Nine Arch Bridge", location: "Ella, Sri Lanka" },
-    { name: "Ella Rock", location: "Ella, Sri Lanka" },
-    { name: "Flying Ravana", location: "Ella, Sri Lanka" },
-    { name: "ATV Bike", location: "Ella, Sri Lanka" },
-    // Add more places as necessary
-  ];
+  const [placesData, setPlacesData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState({});
 
-  // Filter places based on the search text
-  const filteredPlaces = placesData.filter((place) =>
-    place.name.toLowerCase().includes(searchText.toLowerCase())
-  );
+  const API_KEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+
+  useEffect(() => {
+    fetchPlaces("Metro Manila");
+  }, []);
+
+  const fetchPlaces = async (location) => {
+    try {
+      setLoading(true);
+
+      const placeTypes = [
+        "tourist_attraction",
+        "museum",
+        "amusement_park",
+        "restaurant",
+        "cafe",
+        "lodging",
+        "hotel",
+        "vacation_rental",
+        "shopping_mall",
+        "gas_station",
+        "car_wash",
+        "auto_repair",
+        "hospital",
+        "pharmacy",
+      ];
+
+      const promises = placeTypes.map((type) =>
+        axios.get(
+          "https://maps.googleapis.com/maps/api/place/textsearch/json",
+          {
+            params: {
+              query: location,
+              type: type,
+              key: API_KEY,
+            },
+          }
+        )
+      );
+
+      const responses = await Promise.all(promises);
+      const allPlaces = responses.flatMap((response) => response.data.results);
+
+      const uniquePlaces = Array.from(
+        new Map(allPlaces.map((place) => [place.place_id, place])).values()
+      );
+
+      const placesWithImages = uniquePlaces.map((place) => {
+        let imageUrl = null;
+        if (place.photos && place.photos.length > 0) {
+          imageUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${place.photos[0].photo_reference}&key=${API_KEY}`;
+        }
+        return {
+          ...place,
+          imageUrl: imageUrl || "https://via.placeholder.com/400",
+        };
+      });
+
+      setPlacesData(placesWithImages);
+      setLoading(false);
+    } catch (error) {
+      console.error("Failed to fetch places:", error);
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = (text) => {
+    setSearchText(text);
+    if (text.length > 2) {
+      // Perform search on input
+      fetchPlaces(text);
+    } else if (text.length === 0) {
+      // Reset to original places when the search text is cleared
+      fetchPlaces("Metro Manila");
+    }
+  };
+
+  const clearSearch = () => {
+    setSearchText("");
+    fetchPlaces("Metro Manila");
+  };
+
+  const categorizedPlaces = (places) => {
+    const categories = {
+      Attractions: [],
+      Accommodations: [],
+      Dining: [],
+      Shopping: [],
+      "Vehicle Services": [],
+      "Health & Safety": [],
+    };
+
+    places.forEach((place) => {
+      if (
+        place.types.includes("tourist_attraction") ||
+        place.types.includes("museum") ||
+        place.types.includes("amusement_park")
+      ) {
+        categories.Attractions.push(place);
+      } else if (
+        place.types.includes("lodging") ||
+        place.types.includes("hotel") ||
+        place.types.includes("vacation_rental")
+      ) {
+        categories.Accommodations.push(place);
+      } else if (
+        place.types.includes("restaurant") ||
+        place.types.includes("cafe")
+      ) {
+        categories.Dining.push(place);
+      } else if (
+        place.types.includes("shopping_mall") ||
+        place.types.includes("convenience_store")
+      ) {
+        categories.Shopping.push(place);
+      } else if (
+        place.types.includes("gas_station") ||
+        place.types.includes("car_wash") ||
+        place.types.includes("auto_repair")
+      ) {
+        categories["Vehicle Services"].push(place);
+      } else if (
+        place.types.includes("hospital") ||
+        place.types.includes("pharmacy")
+      ) {
+        categories["Health & Safety"].push(place);
+      }
+    });
+
+    return categories;
+  };
+
+  const groupedPlaces = categorizedPlaces(placesData);
+
+  const handleSeeMore = (category) => {
+    setExpandedCategories((prev) => ({
+      ...prev,
+      [category]: (prev[category] || 3) + 5,
+    }));
+  };
 
   return (
     <CustomModal
