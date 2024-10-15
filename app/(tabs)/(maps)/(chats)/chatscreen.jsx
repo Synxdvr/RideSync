@@ -1,6 +1,7 @@
 import React from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 
 const Messages = [
   {
@@ -27,8 +28,11 @@ const Messages = [
 ];
 
 const Chatscreen = () => {
+  const navigation = useNavigation();
   const handleCardClick = (userName) => {
-    router.push(`/(chats)/${userName}`);
+    navigation.navigate("chatpage", {
+      userName: userName,
+    });
   };
 
   return (
