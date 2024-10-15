@@ -3,10 +3,11 @@ import {
   Modal,
   SafeAreaView,
   FlatList,
-  TouchableOpacity,
+  TouchableHighlight,
   View,
   Text,
   KeyboardAvoidingView,
+  TouchableOpacity,
 } from "react-native";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -62,6 +63,15 @@ const SearchModal = ({
       );
     } catch (error) {
       console.error("Failed to save recent search", error);
+    }
+  };
+
+  const clearRecentSearches = async () => {
+    try {
+      await AsyncStorage.removeItem(RECENT_SEARCHES_KEY);
+      setRecentSearches([]);
+    } catch (error) {
+      console.error("Failed to clear recent searches", error);
     }
   };
 
@@ -174,14 +184,16 @@ const SearchModal = ({
                 item.structured_formatting?.secondary_text || "";
 
               return (
-                <TouchableOpacity
+                <TouchableHighlight
                   onPress={() =>
                     search === ""
                       ? handleRecentSearchSelectWithDetails(item)
                       : handlePlaceSelectWithSave(item)
                   }
+                  underlayColor="#d3d3d3"
+                  className="rounded-lg border-b border-gray-300"
                 >
-                  <View className="flex-1 p-2 border-b border-gray-300">
+                  <View className="flex-1 p-2">
                     <Text className="font-sbold text-lg text-black">
                       {main_text}
                     </Text>
@@ -189,12 +201,23 @@ const SearchModal = ({
                       {secondary_text}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </TouchableHighlight>
               );
             }}
             ListHeaderComponent={() =>
               search === "" ? (
-                <Text className="font-sbold text-lg mb-2">Recent Searches</Text>
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="font-sbold text-lg">Recent Searches</Text>
+                  <TouchableOpacity
+                    onPress={clearRecentSearches}
+                    underlayColor="#d3d3d3"
+                    className="p-2"
+                  >
+                    <Text className="font-sregular text-sm text-red-500">
+                      Clear
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               ) : null
             }
             ListEmptyComponent={() =>
