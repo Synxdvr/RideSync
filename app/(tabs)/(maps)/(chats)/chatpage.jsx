@@ -4,6 +4,8 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  ScrollView,
+  SafeAreaView,
   FlatList,
   Image,
 } from "react-native";
@@ -19,7 +21,8 @@ const ChatPage = () => {
       text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
       time: "09:25 AM",
       type: "received",
-      avatar: require("../../../../assets/images/exampleimage/1.png"),
+      avatar:
+        "https://cdn.britannica.com/86/182086-050-5FB81069/singer-Taylor-swift-2013.jpg?w=300",
     },
     {
       id: "2",
@@ -27,7 +30,8 @@ const ChatPage = () => {
       text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
       time: "09:25 AM",
       type: "sent",
-      avatar: require("../../../../assets/images/exampleimage/1.png"),
+      avatar:
+        "https://static.wikia.nocookie.net/cartoons/images/e/ed/Profile_-_SpongeBob_SquarePants.png/revision/latest?cb=20240420115914",
     },
     {
       id: "3",
@@ -35,7 +39,26 @@ const ChatPage = () => {
       text: "Edi Wow",
       time: "09:25 AM",
       type: "received",
-      avatar: require("../../../../assets/images/exampleimage/1.png"),
+      avatar:
+        "https://cdn.britannica.com/86/182086-050-5FB81069/singer-Taylor-swift-2013.jpg?w=300",
+    },
+    {
+      id: "4",
+      sender: userName,
+      text: "Tra gala",
+      time: "1:00 PM",
+      type: "received",
+      avatar:
+        "https://cdn.britannica.com/86/182086-050-5FB81069/singer-Taylor-swift-2013.jpg?w=300",
+    },
+    {
+      id: "5",
+      sender: userName,
+      text: "Ayoko, katamad.",
+      time: "1:05 PM",
+      type: "sent",
+      avatar:
+        "https://cdn.britannica.com/86/182086-050-5FB81069/singer-Taylor-swift-2013.jpg?w=300",
     },
   ]);
 
@@ -46,34 +69,42 @@ const ChatPage = () => {
       }`}
     >
       {item.type === "received" && (
-        <Image source={item.avatar} className="w-10 h-10 rounded-full mr-2" />
+        <Image
+          source={{ uri: item.avatar }}
+          className="w-10 h-10 rounded-full mr-2"
+        />
       )}
-      <View
-        className={`${
-          item.type === "sent" ? "bg-primary" : "bg-white"
-        } p-3 rounded-lg max-w-xs`}
-      >
-        <Text className="text-black font-sregular">{item.text}</Text>
-        <Text className="text-xs text-gray-600 mt-1 font-sregular">
-          {item.time}
+      <View>
+        <Text
+          className={`font-sbold mb-1 ${
+            item.type === "sent" ? "text-right text-primary" : "text-left"
+          }`}
+        >
+          {item.type === "sent" ? "You" : item.sender}
         </Text>
+        <View
+          className={`${
+            item.type === "sent" ? "bg-primary" : "bg-white"
+          } p-3 rounded-lg max-w-xs`}
+        >
+          <Text className="text-black font-sregular">{item.text}</Text>
+          <Text className="text-xs text-gray-600 mt-1 font-sregular">
+            {item.time}
+          </Text>
+        </View>
       </View>
     </View>
   );
 
   return (
-    <View className="flex-1 bg-gray-100">
-      <View className="bg-white p-4 shadow-md items-center">
-        <Text className="text-lg font-bold font-sbold ">
-          Chat with {userName}
-        </Text>
-      </View>
-
+    <SafeAreaView className="flex-1 bg-gray-100">
       <FlatList
         data={messages}
         renderItem={renderMessage}
         keyExtractor={(item) => item.id}
         className="flex-1 p-4 font-sregular"
+        ListFooterComponent={<View style={{ height: 20 }} />}
+        contentContainerStyle={{ paddingBottom: 20 }}
       />
 
       <View className="flex-row items-center p-4 bg-white">
@@ -90,7 +121,7 @@ const ChatPage = () => {
           <Ionicons name="send" size={24} color="white" />
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
