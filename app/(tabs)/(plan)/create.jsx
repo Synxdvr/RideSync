@@ -12,6 +12,7 @@ import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
 import firestore from "@react-native-firebase/firestore";
+import storage from "@react-native-firebase/storage"; // Import Firebase Storage
 
 const Create = () => {
   const [tripName, setTripName] = useState("");
@@ -33,8 +34,18 @@ const Create = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.uri);
+      setImage(result.assets[0].uri); // Adjusted to access the correct URI
     }
+  };
+
+  // Upload Image to Firebase Storage
+  const uploadImage = async (uri) => {
+    const fileName = uri.substring(uri.lastIndexOf("/") + 1); // Extract file name from URI
+    const reference = storage().ref(fileName); // Create a reference to the file in Firebase Storage
+
+    await reference.putFile(uri); // Upload the file to Firebase Storage
+    const url = await reference.getDownloadURL(); // Get the download URL
+    return url; // Return the download URL
   };
 
   // Date picker handlers
@@ -53,6 +64,14 @@ const Create = () => {
   // Create Trip in Firestore
   const createTrip = async () => {
     try {
+      let imageUrl = null; // Initialize the imageUrl
+
+      if (image) {
+        // Check if there's an image selected
+        imageUrl = await uploadImage(image); // Upload image and get the URL
+      }
+
+      // Add trip to Firestore with the image URL
       const tripRef = await firestore()
         .collection("trips")
         .add({
@@ -61,7 +80,7 @@ const Create = () => {
           endDate: endDate,
           isEvent: isEvent,
           description: isEvent ? description : "",
-          image: image || null,
+          image: imageUrl, // Use the image URL here
           createdAt: firestore.FieldValue.serverTimestamp(),
         });
 

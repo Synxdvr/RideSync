@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  SafeAreaView,
-  TouchableOpacity,
-  Keyboard,
-  ActivityIndicator,
-} from "react-native";
+import { SafeAreaView, TouchableOpacity, Keyboard } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Header,
@@ -31,7 +26,9 @@ const maps = () => {
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [distance, setDistance] = useState(0);
   const [placeSelected, setPlaceSelected] = useState(false);
+  const [initialCentered, setInitialCentered] = useState(false); // New state variable
   const mapRef = useRef(null);
+  const locationSubscription = useRef(null);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -55,36 +52,51 @@ const maps = () => {
   }, []);
 
   useEffect(() => {
-    (async () => {
-      try {
-        let { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== "granted") {
-          console.log("Permission to access location was denied");
-          setLoading(false);
-          router.push("home");
-          return;
-        }
-
-        let location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.BestForNavigation,
-        });
-
-        const initialRegion = {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-          latitudeDelta: 0.007,
-          longitudeDelta: 0.007,
-        };
-
-        setLocation(location.coords);
-        setRegion(initialRegion);
+    const requestLocationPermission = async () => {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        console.log("Permission to access location was denied");
         setLoading(false);
-      } catch (error) {
-        console.error("Error getting location:", error);
-        setLoading(false);
+        router.push("home");
+        return;
       }
-    })();
-  }, []);
+      watchLocation();
+    };
+
+    const watchLocation = async () => {
+      locationSubscription.current = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.BestForNavigation,
+          timeInterval: 0,
+          distanceInterval: 0,
+        },
+        (location) => {
+          setLocation(location.coords);
+          setLoading(false);
+
+          if (!initialCentered) {
+            const newRegion = {
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+              latitudeDelta: 0.007,
+              longitudeDelta: 0.007,
+            };
+            setRegion(newRegion);
+            mapRef.current.animateToRegion(newRegion, 1000);
+            setInitialCentered(true); // Set initial centering to true
+          }
+        }
+      );
+    };
+
+    requestLocationPermission();
+
+    return () => {
+      if (locationSubscription.current) {
+        locationSubscription.current.remove();
+      }
+    };
+  }, [initialCentered]);
 
   const handlePlaceSelect = (data, details) => {
     console.log("Place selected:", data, details);
@@ -112,7 +124,7 @@ const maps = () => {
         getDistance(
           { latitude: location.latitude, longitude: location.longitude },
           { latitude: lat, longitude: lng }
-        ) / 1000; // Convert to kilometers
+        ) / 1000;
       setDistance(distance);
       setPlaceSelected(true);
     }
@@ -137,7 +149,7 @@ const maps = () => {
       getDistance(
         { latitude: location.latitude, longitude: location.longitude },
         { latitude: lat, longitude: lng }
-      ) / 1000; // Convert to kilometers
+      ) / 1000;
     setDistance(distance);
     setPlaceSelected(true);
   };
@@ -176,7 +188,7 @@ const maps = () => {
           />
           <Header setModalVisible={setModalVisible} />
           <TouchableOpacity
-            className="absolute bottom-7 right-7 bg-white p-3 rounded-full shadow-lg border border-gray-300"
+            className="absolute p-3 bg-white border border-gray-300 rounded-full shadow-lg bottom-7 right-7"
             onPress={centerMapOnUser}
           >
             <Ionicons name="locate" size={30} color="black" />
