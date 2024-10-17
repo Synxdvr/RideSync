@@ -1,0 +1,174 @@
+import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
+import {
+  StyleSheet,
+  PermissionsAndroid,
+  Platform,
+  View,
+  Text,
+} from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import Geolocation from "@react-native-community/geolocation";
+import LottieView from "lottie-react-native";
+import MapViewDirections from "react-native-maps-directions";
+import animations from "../../constants/animations";
+import { NavDrawer } from "../../components";
+import { useRoute } from "@react-navigation/native";
+
+const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+
+const liveNavigation = () => {
+  const [region, setRegion] = useState(null);
+  const [heading, setHeading] = useState(0);
+  const [distance, setDistance] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [eta, setEta] = useState("");
+  const mapRef = useRef(null);
+
+  const route = useRoute();
+  const { destination } = route.params;
+
+  useEffect(() => {
+    const requestLocationPermission = async () => {
+      if (Platform.OS === "android") {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: "Location Permission",
+            message: "App needs access to your location",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
+        );
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          console.log("Location permission denied");
+          return;
+        }
+      }
+
+      Geolocation.getCurrentPosition(
+        (position) => {
+          const newRegion = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            latitudeDelta: 0.002,
+            longitudeDelta: 0.002,
+          };
+          setRegion(newRegion);
+          setHeading(position.coords.heading);
+          if (mapRef.current) {
+            mapRef.current.animateCamera(
+              {
+                center: newRegion,
+                pitch: 50,
+                heading: position.coords.heading,
+                altitude: 1000,
+                zoom: 20,
+              },
+              { duration: 1000 }
+            );
+          }
+        },
+        (error) => console.log("Geolocation error (initial):", error),
+        {
+          enableHighAccuracy: true,
+        }
+      );
+
+      Geolocation.watchPosition(
+        (position) => {
+          const newRegion = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            latitudeDelta: 0.002,
+            longitudeDelta: 0.002,
+          };
+          setRegion(newRegion);
+          setHeading(position.coords.heading);
+          if (mapRef.current) {
+            mapRef.current.animateCamera(
+              {
+                center: newRegion,
+                pitch: 50,
+                heading: position.coords.heading,
+                altitude: 1000,
+                zoom: 20,
+              },
+              { duration: 1000 }
+            );
+          }
+        },
+        (error) => console.log("Geolocation error (watch):", error),
+        {
+          enableHighAccuracy: true,
+          distanceFilter: 10,
+          interval: 5000,
+          fastestInterval: 2000,
+        }
+      );
+    };
+
+    requestLocationPermission();
+  }, []);
+
+  const calculateEta = (duration) => {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + duration);
+    return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+
+  const formatDuration = (duration) => {
+    const roundedDuration = Math.round(duration);
+    if (roundedDuration >= 60) {
+      const hours = Math.floor(roundedDuration / 60);
+      const minutes = roundedDuration % 60;
+      return `${hours} hr ${minutes} min`;
+    }
+    return `${roundedDuration} min`;
+  };
+
+  return (
+    <View style={{ flex: 1 }}>
+      {!region ? (
+        <LottieView
+          source={animations.mapsLoading}
+          autoPlay
+          loop
+          style={{ alignSelf: "center", width: "100%", height: "100%" }}
+        />
+      ) : (
+        <MapView
+          style={{ ...StyleSheet.absoluteFillObject }}
+          ref={mapRef}
+          provider={PROVIDER_GOOGLE}
+          initialRegion={region}
+          showsUserLocation={true}
+          showsMyLocationButton={false}
+          rotateEnabled={true}
+          showsCompass={false}
+          pitchEnabled={false}
+          heading={heading}
+        >
+          {destination.latitude && destination.longitude && (
+            <Marker coordinate={destination} title="Destination" />
+          )}
+          <MapViewDirections
+            origin={region}
+            destination={destination}
+            apikey={GOOGLE_MAPS_APIKEY}
+            strokeWidth={20}
+            strokeColor="#0883AA"
+            onReady={(result) => {
+              setDistance(Math.round(result.distance));
+              setDuration(formatDuration(result.duration));
+              setEta(calculateEta(result.duration));
+            }}
+          />
+        </MapView>
+      )}
+      <NavDrawer distance={distance} duration={duration} eta={eta} />
+    </View>
+  );
+};
+
+export default liveNavigation;

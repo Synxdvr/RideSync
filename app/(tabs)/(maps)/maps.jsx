@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { SafeAreaView, TouchableOpacity, Keyboard } from "react-native";
+import { SafeAreaView, TouchableHighlight, Keyboard } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   Header,
@@ -26,7 +26,7 @@ const maps = () => {
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [distance, setDistance] = useState(0);
   const [placeSelected, setPlaceSelected] = useState(false);
-  const [initialCentered, setInitialCentered] = useState(false); // New state variable
+  const [initialCentered, setInitialCentered] = useState(false);
   const mapRef = useRef(null);
   const locationSubscription = useRef(null);
 
@@ -83,7 +83,7 @@ const maps = () => {
             };
             setRegion(newRegion);
             mapRef.current.animateToRegion(newRegion, 1000);
-            setInitialCentered(true); // Set initial centering to true
+            setInitialCentered(true);
           }
         }
       );
@@ -187,12 +187,13 @@ const maps = () => {
             setPlaceSelected={setPlaceSelected}
           />
           <Header setModalVisible={setModalVisible} />
-          <TouchableOpacity
+          <TouchableHighlight
             className="absolute p-3 bg-white border border-gray-300 rounded-full shadow-lg bottom-7 right-7"
             onPress={centerMapOnUser}
+            underlayColor="#DDDDDD"
           >
             <Ionicons name="locate" size={30} color="black" />
-          </TouchableOpacity>
+          </TouchableHighlight>
           <SearchModal
             modalVisible={modalVisible}
             setModalVisible={setModalVisible}

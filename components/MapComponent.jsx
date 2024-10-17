@@ -34,8 +34,12 @@ const MapComponent = ({
       }}
       onPress={handleMapPress}
       style={{ ...StyleSheet.absoluteFillObject }}
+      showsUserLocation={true}
+      followsUserLocation={true}
+      showsBuildings={true}
+      showsMyLocationButton={false}
     >
-      <Circle
+      {/* <Circle
         center={{
           latitude: location.latitude,
           longitude: location.longitude,
@@ -59,7 +63,7 @@ const MapComponent = ({
         }}
         radius={innerRadius}
         fillColor="#0883AA"
-      />
+      /> */}
       {marker && <Marker coordinate={marker} />}
     </MapView>
   );

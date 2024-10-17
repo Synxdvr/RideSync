@@ -165,10 +165,10 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       onBackdropPress={toggleModal}
       style={{ justifyContent: "flex-end", margin: 0 }}
     >
-      <View className="bg-white rounded-t-lg p-4 h-3/5">
+      <View className="p-4 bg-white rounded-t-lg h-3/5">
         <SafeAreaView className="flex-1">
           {/* Search Bar */}
-          <View className="px-4 mb-4 flex-row items-center bg-gray-200 rounded-lg p-4">
+          <View className="flex-row items-center p-4 px-4 mb-4 bg-gray-200 rounded-lg">
             <TextInput
               placeholder="Search"
               value={searchText}
@@ -186,8 +186,8 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
             {/* Render categorized places */}
             {Object.entries(groupedPlaces).map(([category, places]) => (
               <View key={category} className="mb-6">
-                <View className="flex-row justify-between items-center mb-2">
-                  <Text className="font-sbold text-xl">{category}</Text>
+                <View className="flex-row items-center justify-between mb-2">
+                  <Text className="text-xl font-sbold">{category}</Text>
                   {places.length > 3 && (
                     <TouchableOpacity onPress={() => handleSeeMore(category)}>
                       <Text className="font-smedium text-[#0883AA]">
@@ -205,22 +205,22 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                       .map((place) => (
                         <View
                           key={place.place_id} // Use place_id for unique key
-                          className="w-50 mr-4 bg-white shadow-lg rounded-lg p-3"
+                          className="p-3 mr-4 bg-white rounded-lg shadow-lg w-50"
                           style={{ height: 260 }}
                         >
-                          <View className="w-full h-36 rounded-lg overflow-hidden mb-3">
+                          <View className="w-full mb-3 overflow-hidden rounded-lg h-36">
                             <Image
                               source={{ uri: place.imageUrl }}
                               className="w-full h-full"
                               resizeMode="cover"
                             />
                           </View>
-                          <Text className="font-smedium text-lg">
+                          <Text className="text-lg font-smedium">
                             {place.name.length > 20
                               ? `${place.name.substring(0, 17)}...`
                               : place.name}
                           </Text>
-                          <Text className="font-smedium text-gray-500">
+                          <Text className="text-gray-500 font-smedium">
                             {place.formatted_address.length > 30
                               ? `${place.formatted_address.substring(0, 27)}...`
                               : place.formatted_address}
@@ -236,7 +236,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                         </View>
                       ))
                   ) : (
-                    <Text className="font-smedium text-gray-500">
+                    <Text className="text-gray-500 font-smedium">
                       No places found.
                     </Text>
                   )}
