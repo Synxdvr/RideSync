@@ -1,7 +1,9 @@
 import React from "react";
 import { View, Text, TouchableHighlight } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
-const RouteDrawer = ({ eta, distance, onStartRoute, arrivalTime }) => {
+const RouteDrawer = ({ eta, distance, arrivalTime, origin, destination }) => {
+  const navigation = useNavigation();
   const roundedEta = Math.round(eta);
   const roundedDistance = Math.round(distance);
 
@@ -16,6 +18,16 @@ const RouteDrawer = ({ eta, distance, onStartRoute, arrivalTime }) => {
     return `${minutes} minute${minutes !== 1 ? "s" : ""}`;
   };
 
+  const handleStartRoute = () => {
+    navigation.navigate("liveNavigation", {
+      origin: { latitude: origin.latitude, longitude: origin.longitude },
+      destination: {
+        latitude: destination.latitude,
+        longitude: destination.longitude,
+      },
+    });
+  };
+
   return (
     <View className="absolute bottom-0 left-0 right-0 p-5 bg-white border-t border-l border-r rounded-t-2xl border-primary">
       <View className="flex-row items-center justify-between">
@@ -26,9 +38,12 @@ const RouteDrawer = ({ eta, distance, onStartRoute, arrivalTime }) => {
       </View>
       <Text className="text-base font-sregular">{arrivalTime}</Text>
       <TouchableHighlight
-        className="self-center p-3 px-20 mt-4 rounded-full bg-primary"
+        disabled={!origin || !destination}
+        className={`self-center p-3 px-20 mt-4 rounded-full ${
+          origin && destination ? "bg-primary" : "bg-gray-400"
+        }`}
         underlayColor="#066A88"
-        onPress={onStartRoute}
+        onPress={handleStartRoute}
       >
         <Text className="text-center text-white font-sbold">Start Route</Text>
       </TouchableHighlight>

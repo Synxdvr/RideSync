@@ -5,6 +5,7 @@ const NavLayout = () => {
   return (
     <Stack>
       <Stack.Screen name="route" options={{ headerShown: false }} />
+      <Stack.Screen name="liveNavigation" options={{ headerShown: false }} />
     </Stack>
   );
 };
