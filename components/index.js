@@ -4,6 +4,7 @@ import SearchModal from "./SearchModal";
 import PlaceDrawer from "./PlaceDrawer";
 import RouteDrawer from "./RouteDrawer";
 import NavDrawer from "./NavDrawer";
+import TurnDrawer from "./TurnDrawer";
 
 export {
   Header,
@@ -12,4 +13,5 @@ export {
   PlaceDrawer,
   RouteDrawer,
   NavDrawer,
+  TurnDrawer,
 };

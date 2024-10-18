@@ -1,0 +1,139 @@
+import React, { useState, useEffect } from "react";
+import { View, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import * as Location from "expo-location";
+import { getDistance } from "geolib";
+
+const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+
+const TurnDrawer = ({ origin, destination }) => {
+  const [steps, setSteps] = useState([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [userLocation, setUserLocation] = useState(null);
+
+  useEffect(() => {
+    if (origin && destination) {
+      fetchDirections();
+    }
+  }, [origin, destination]);
+
+  useEffect(() => {
+    const getLocation = async () => {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        console.error("Permission to access location was denied");
+        return;
+      }
+
+      let location = await Location.getCurrentPositionAsync({});
+      setUserLocation(location.coords);
+    };
+
+    getLocation();
+    const locationInterval = setInterval(getLocation, 5000); // Update location every 5 seconds
+
+    return () => clearInterval(locationInterval);
+  }, []);
+
+  useEffect(() => {
+    if (userLocation && steps.length > 0) {
+      let nextStepIndex = currentStepIndex + 1;
+      while (nextStepIndex < steps.length) {
+        const nextStep = steps[nextStepIndex];
+        const distanceToNextStep = getDistance(
+          {
+            latitude: userLocation.latitude,
+            longitude: userLocation.longitude,
+          },
+          {
+            latitude: nextStep.start_location.lat,
+            longitude: nextStep.start_location.lng,
+          }
+        );
+
+        if (distanceToNextStep < 1000) {
+          // If within 1 km of the next step
+          setCurrentStepIndex(nextStepIndex);
+          break;
+        } else {
+          nextStepIndex++;
+        }
+      }
+    }
+  }, [userLocation, steps]);
+
+  const fetchDirections = async () => {
+    const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin.latitude},${origin.longitude}&destination=${destination.latitude},${destination.longitude}&key=${GOOGLE_MAPS_APIKEY}`;
+    try {
+      const response = await fetch(url);
+      const result = await response.json();
+      if (result.routes.length > 0) {
+        const steps = result.routes[0].legs[0].steps;
+        console.log(steps);
+        setSteps(steps);
+        setCurrentStepIndex(0);
+      }
+    } catch (error) {
+      console.error("Error fetching directions:", error);
+    }
+  };
+
+  const getIconName = (maneuver) => {
+    switch (maneuver) {
+      case "turn-left":
+        return "turn-left";
+      case "turn-right":
+        return "turn-right";
+      case "turn-slight-left":
+        return "turn-slight-left";
+      case "turn-slight-right":
+        return "turn-slight-right";
+      case "uturn-left":
+        return "u-turn-left";
+      case "uturn-right":
+        return "u-turn-right";
+      case "straight":
+      default:
+        return "north";
+    }
+  };
+
+  const formatDistance = (distance) => {
+    if (distance.value < 1000) {
+      return `${distance.value} m`;
+    }
+    return distance.text;
+  };
+
+  const setInstruction = (instruction, partsCount = 4) => {
+    const parts = instruction.split(/<[^>]+>/g).filter(Boolean);
+    return parts.slice(0, partsCount).join("");
+  };
+
+  const currentStep = steps[currentStepIndex];
+
+  return (
+    <SafeAreaView className="absolute left-0 right-0 p-5 bg-white border-b border-l border-r rounded-b-2xl border-primary">
+      {currentStep && (
+        <View className="flex-row items-center mb-2">
+          <MaterialIcons
+            name={getIconName(currentStep.maneuver)}
+            size={50}
+            color="black"
+          />
+          <View className="ml-2">
+            <Text className="text-xl font-bold">
+              {setInstruction(currentStep.html_instructions, 4)}
+            </Text>
+            <Text className="text-base text-gray-500">
+              {formatDistance(currentStep.distance)}
+            </Text>
+          </View>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+};
+
+export default TurnDrawer;
