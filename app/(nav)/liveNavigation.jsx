@@ -1,17 +1,11 @@
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
-import {
-  StyleSheet,
-  PermissionsAndroid,
-  Platform,
-  View,
-  Text,
-} from "react-native";
+import { StyleSheet, PermissionsAndroid, Platform, View } from "react-native";
 import React, { useState, useEffect, useRef } from "react";
 import Geolocation from "@react-native-community/geolocation";
 import LottieView from "lottie-react-native";
 import MapViewDirections from "react-native-maps-directions";
 import animations from "../../constants/animations";
-import { NavDrawer } from "../../components";
+import { NavDrawer, TurnDrawer } from "../../components";
 import { useRoute } from "@react-navigation/native";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
@@ -167,6 +161,7 @@ const liveNavigation = () => {
         </MapView>
       )}
       <NavDrawer distance={distance} duration={duration} eta={eta} />
+      <TurnDrawer origin={region} destination={destination} />
     </View>
   );
 };
