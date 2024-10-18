@@ -97,7 +97,9 @@ const eventDetails = () => {
             </View>
           )}
         </View>
-        <Text className="text-gray-500 mt-2 font-sregular">Event place</Text>
+        <Text className="text-gray-500 mt-2 font-sregular">
+          {eventData.place}
+        </Text>
       </View>
 
       <View className="h-28 mt-4 items-center">
