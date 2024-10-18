@@ -7,18 +7,25 @@ import {
   SafeAreaView,
   TextInput,
   Image,
+  ActivityIndicator,
 } from "react-native";
 import CustomModal from "react-native-modal";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
+import firestore from "@react-native-firebase/firestore";
+import { useRoute, useNavigation } from "@react-navigation/native";
 
 const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const [searchText, setSearchText] = useState("");
   const [placesData, setPlacesData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState({});
+  const [error, setError] = useState(null);
 
   const API_KEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+  const route = useRoute();
+  const { tripId, dayId } = route.params;
+  const navigation = useNavigation();
 
   useEffect(() => {
     fetchPlaces("Metro Manila");
@@ -27,6 +34,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const fetchPlaces = async (location) => {
     try {
       setLoading(true);
+      setError(null);
 
       const placeTypes = [
         "tourist_attraction",
@@ -77,9 +85,10 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       });
 
       setPlacesData(placesWithImages);
-      setLoading(false);
     } catch (error) {
+      setError("Failed to fetch places. Please try again later.");
       console.error("Failed to fetch places:", error);
+    } finally {
       setLoading(false);
     }
   };
@@ -87,10 +96,8 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const handleSearch = (text) => {
     setSearchText(text);
     if (text.length > 2) {
-      // Perform search on input
       fetchPlaces(text);
     } else if (text.length === 0) {
-      // Reset to original places when the search text is cleared
       fetchPlaces("Metro Manila");
     }
   };
@@ -159,6 +166,30 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
     }));
   };
 
+  const handleAddAttraction = async (place) => {
+    try {
+      const placeData = {
+        placeName: place.name,
+        placeImage: place.imageUrl,
+        placeAddress: place.formatted_address,
+      };
+
+      await firestore()
+        .collection("trips")
+        .doc(tripId)
+        .collection("days")
+        .doc(dayId)
+        .collection("attractions")
+        .add(placeData);
+
+      // Pass the selected place data back to Details
+      toggleModal();
+      handleNextPress(placeData); // Pass the entire place object, not just the placeData
+    } catch (error) {
+      console.error("Error adding attraction:", error);
+    }
+  };
+
   return (
     <CustomModal
       isVisible={isModalVisible}
@@ -183,76 +214,79 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
           </View>
 
           <ScrollView className="p-4">
-            {/* Render categorized places */}
-            {Object.entries(groupedPlaces).map(([category, places]) => (
-              <View key={category} className="mb-6">
-                <View className="flex-row items-center justify-between mb-2">
-                  <Text className="text-xl font-sbold">{category}</Text>
-                  {places.length > 3 && (
-                    <TouchableOpacity onPress={() => handleSeeMore(category)}>
-                      <Text className="font-smedium text-[#0883AA]">
-                        See More
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  {loading ? (
-                    <Text>Loading places...</Text>
-                  ) : places.length > 0 ? (
-                    places
-                      .slice(0, expandedCategories[category] || 3)
-                      .map((place) => (
-                        <View
-                          key={place.place_id} // Use place_id for unique key
-                          className="p-3 mr-4 bg-white rounded-lg shadow-lg w-50"
-                          style={{ height: 260 }}
-                        >
-                          <View className="w-full mb-3 overflow-hidden rounded-lg h-36">
-                            <Image
-                              source={{ uri: place.imageUrl }}
-                              className="w-full h-full"
-                              resizeMode="cover"
-                            />
-                          </View>
-                          <Text className="text-lg font-smedium">
-                            {place.name.length > 20
-                              ? `${place.name.substring(0, 17)}...`
-                              : place.name}
-                          </Text>
-                          <Text className="text-gray-500 font-smedium">
-                            {place.formatted_address.length > 30
-                              ? `${place.formatted_address.substring(0, 27)}...`
-                              : place.formatted_address}
-                          </Text>
-                          <TouchableOpacity
-                            className="bg-[#0883AA] p-2 rounded-lg mt-2 items-center"
-                            onPress={() => handleNextPress(place)}
+            {error ? (
+              <Text className="font-smedium text-red-500">{error}</Text>
+            ) : loading ? (
+              <ActivityIndicator size="large" color="#0883AA" />
+            ) : (
+              Object.entries(groupedPlaces).map(([category, places]) => (
+                <View key={category} className="mb-6">
+                  <View className="flex-row justify-between items-center mb-2">
+                    <Text className="font-sbold text-xl">{category}</Text>
+                    {places.length > 3 && (
+                      <TouchableOpacity onPress={() => handleSeeMore(category)}>
+                        <Text className="font-smedium text-[#0883AA]">
+                          See More
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    {places.length > 0 ? (
+                      places
+                        .slice(0, expandedCategories[category] || 3)
+                        .map((place) => (
+                          <View
+                            key={place.place_id}
+                            className="w-50 mr-4 bg-white shadow-lg rounded-lg p-3"
+                            style={{ height: 260 }}
                           >
-                            <Text className="text-white font-sbold">
-                              Add to trip
+                            <View className="w-full h-36 rounded-lg overflow-hidden mb-3">
+                              <Image
+                                source={{ uri: place.imageUrl }}
+                                className="w-full h-full"
+                                resizeMode="cover"
+                              />
+                            </View>
+                            <Text className="font-smedium text-lg">
+                              {place.name.length > 20
+                                ? `${place.name.substring(0, 17)}...`
+                                : place.name}
                             </Text>
-                          </TouchableOpacity>
-                        </View>
-                      ))
-                  ) : (
-                    <Text className="text-gray-500 font-smedium">
-                      No places found.
-                    </Text>
-                  )}
-                </ScrollView>
-              </View>
-            ))}
+                            <Text className="font-smedium text-gray-500">
+                              {place.formatted_address.length > 30
+                                ? `${place.formatted_address.substring(
+                                    0,
+                                    27
+                                  )}...`
+                                : place.formatted_address}
+                            </Text>
+                            <TouchableOpacity
+                              className="bg-[#0883AA] p-2 rounded-lg mt-2 items-center"
+                              onPress={() => handleAddAttraction(place)}
+                            >
+                              <Text className="text-white font-sbold">
+                                Add to Trip
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        ))
+                    ) : (
+                      <Text className="font-smedium text-gray-500">
+                        No places found.
+                      </Text>
+                    )}
+                  </ScrollView>
+                </View>
+              ))
+            )}
 
             <View className="items-center w-full mt-8 mb-6">
-              <TouchableOpacity className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center">
-                <Text className="text-white font-sbold">Next</Text>
-              </TouchableOpacity>
               <TouchableOpacity
-                className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
+                className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
                 onPress={toggleModal}
               >
-                <Text className="text-[#0883AA] font-sbold">Cancel</Text>
+                <Text className="text-white font-sbold">Close</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>

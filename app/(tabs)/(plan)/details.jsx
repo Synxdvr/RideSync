@@ -2,32 +2,36 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
-import CustomModal from "react-native-modal";
 import Places from "./places";
+import firestore from "@react-native-firebase/firestore";
 
-const details = () => {
-  const [isModalVisible, setModalVisible] = useState(false);
-  const [selectedPlace, setSelectedPlace] = useState(null);
+const Details = ({ tripId }) => {
+  const [isModalVisible, setModalVisible] = useState(false); // Modal visibility state
   const [days, setDays] = useState([
-    { day: 1, date: "14 Feb 2023", attractions: [1] },
-  ]);
+    { day: 1, date: "18 Oct 2024", attractions: [] },
+  ]); // Initialize Day 1 correctly
   const [currentDay, setCurrentDay] = useState(1);
 
-  const handleNextPress = (place) => {
-    setSelectedPlace(place);
-    setModalVisible(true);
-  };
-
+  // Function to toggle modal visibility
   const toggleModal = () => {
     setModalVisible(!isModalVisible);
   };
 
+  // Function to handle the next button press in Places modal
+  const handleNextPress = (place) => {
+    const updatedDays = [...days];
+    updatedDays[currentDay - 1].attractions.push(place.placeName); // Add only the place name to the current day's attractions
+    setDays(updatedDays);
+    toggleModal(); // Close the modal after adding the attraction
+  };
+
+  // Add new day handler
   const addNewDay = () => {
     if (days.length < 7) {
       const newDayNumber = days.length + 1;
       const newDay = {
         day: newDayNumber,
-        date: `Day ${newDayNumber} Date`,
+        date: `Day ${newDayNumber} Date`, // You might want to set a date based on your trip logic
         attractions: [],
       };
       setDays([...days, newDay]);
@@ -35,7 +39,14 @@ const details = () => {
     }
   };
 
-  const removeDay = (dayNumber) => {
+  // Remove day handler, preventing Day 1 from being removed
+  const removeDay = async (dayNumber) => {
+    if (dayNumber === 1) {
+      console.log("Day 1 cannot be removed.");
+      return;
+    }
+
+    // Update state on the frontend
     const updatedDays = days.filter((item) => item.day !== dayNumber);
     const reassignedDays = updatedDays.map((item, index) => ({
       ...item,
@@ -43,12 +54,31 @@ const details = () => {
       date: `Day ${index + 1} Date`,
     }));
     setDays(reassignedDays);
+
     if (reassignedDays.length > 0) {
-      setCurrentDay(reassignedDays[0].day);
+      setCurrentDay(reassignedDays[0].day); // Set the first available day as current
+    }
+
+    // Remove the day from Firestore
+    try {
+      const tripRef = firestore().collection("trips").doc(tripId);
+      const dayDoc = await tripRef
+        .collection("days")
+        .where("day", "==", dayNumber)
+        .get();
+
+      dayDoc.forEach((doc) => {
+        doc.ref.delete();
+      });
+
+      console.log(`Day ${dayNumber} removed from Firestore`);
+    } catch (error) {
+      console.error("Error removing day:", error);
     }
   };
 
   const addMoreAttraction = () => {
+    // You might not need this if attractions are added via the modal
     if (days[currentDay - 1].attractions.length < 10) {
       const updatedDays = [...days];
       updatedDays[currentDay - 1].attractions.push(
@@ -100,12 +130,7 @@ const details = () => {
                   alignItems: "center",
                 }}
               >
-                <Text
-                  className="text-white text-xs font-bold"
-                  style={{ color: "#ffff", textAlign: "center" }}
-                >
-                  x
-                </Text>
+                <Text className="text-white text-xs font-bold">x</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -131,7 +156,7 @@ const details = () => {
 
       {/* Attraction Cards */}
       <View className="flex items-end">
-        {days[currentDay - 1].attractions.map((_, index) => (
+        {days[currentDay - 1].attractions.map((attraction, index) => (
           <View key={index} className="flex-row">
             <View className="flex items-center justify-center">
               <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 my-1 rounded-full">
@@ -152,12 +177,7 @@ const details = () => {
                 className="rounded-lg p-6 mb-3 shadow-2xl"
                 onPress={toggleModal}
               >
-                <View className="flex items-center justify-center">
-                  <FontAwesome6 name="plus" size={30} color="gray" />
-                  <Text className="text-gray-600 font-smedium">
-                    Add New Attractions
-                  </Text>
-                </View>
+                <Text className="font-smedium">{attraction}</Text>
               </TouchableOpacity>
 
               {/* Trash icon to remove the card */}
@@ -211,4 +231,4 @@ const details = () => {
   );
 };
 
-export default details;
+export default Details;

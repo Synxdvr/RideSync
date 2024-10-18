@@ -122,7 +122,7 @@ const liveNavigation = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className="flex-1">
       {!region ? (
         <LottieView
           source={animations.mapsLoading}
@@ -131,37 +131,39 @@ const liveNavigation = () => {
           style={{ alignSelf: "center", width: "100%", height: "100%" }}
         />
       ) : (
-        <MapView
-          style={{ ...StyleSheet.absoluteFillObject }}
-          ref={mapRef}
-          provider={PROVIDER_GOOGLE}
-          initialRegion={region}
-          showsUserLocation={true}
-          showsMyLocationButton={false}
-          rotateEnabled={true}
-          showsCompass={false}
-          pitchEnabled={false}
-          heading={heading}
-        >
-          {destination.latitude && destination.longitude && (
-            <Marker coordinate={destination} title="Destination" />
-          )}
-          <MapViewDirections
-            origin={region}
-            destination={destination}
-            apikey={GOOGLE_MAPS_APIKEY}
-            strokeWidth={20}
-            strokeColor="#0883AA"
-            onReady={(result) => {
-              setDistance(Math.round(result.distance));
-              setDuration(formatDuration(result.duration));
-              setEta(calculateEta(result.duration));
-            }}
-          />
-        </MapView>
+        <>
+          <MapView
+            style={{ ...StyleSheet.absoluteFillObject }}
+            ref={mapRef}
+            provider={PROVIDER_GOOGLE}
+            initialRegion={region}
+            showsUserLocation={true}
+            showsMyLocationButton={false}
+            rotateEnabled={true}
+            showsCompass={false}
+            pitchEnabled={false}
+            heading={heading}
+          >
+            {destination.latitude && destination.longitude && (
+              <Marker coordinate={destination} title="Destination" />
+            )}
+            <MapViewDirections
+              origin={region}
+              destination={destination}
+              apikey={GOOGLE_MAPS_APIKEY}
+              strokeWidth={20}
+              strokeColor="#0883AA"
+              onReady={(result) => {
+                setDistance(Math.round(result.distance));
+                setDuration(formatDuration(result.duration));
+                setEta(calculateEta(result.duration));
+              }}
+            />
+          </MapView>
+          <NavDrawer distance={distance} duration={duration} eta={eta} />
+          <TurnDrawer origin={region} destination={destination} />
+        </>
       )}
-      <NavDrawer distance={distance} duration={duration} eta={eta} />
-      <TurnDrawer origin={region} destination={destination} />
     </View>
   );
 };
