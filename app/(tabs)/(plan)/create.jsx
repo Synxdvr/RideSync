@@ -7,12 +7,12 @@ import {
   ScrollView,
   TextInput,
 } from "react-native";
-import { router } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
 import firestore from "@react-native-firebase/firestore";
-import storage from "@react-native-firebase/storage"; // Import Firebase Storage
+import storage from "@react-native-firebase/storage"; // Firebase Storage import
 
 const Create = () => {
   const [tripName, setTripName] = useState("");
@@ -23,6 +23,7 @@ const Create = () => {
   const [image, setImage] = useState(null);
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const navigation = useNavigation();
 
   // Handle Image Upload
   const pickImage = async () => {
@@ -34,18 +35,18 @@ const Create = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri); // Adjusted to access the correct URI
+      setImage(result.assets[0].uri); // Corrected image URI access
     }
   };
 
   // Upload Image to Firebase Storage
   const uploadImage = async (uri) => {
     const fileName = uri.substring(uri.lastIndexOf("/") + 1); // Extract file name from URI
-    const reference = storage().ref(fileName); // Create a reference to the file in Firebase Storage
+    const reference = storage().ref(fileName); // Create a reference to Firebase Storage
 
-    await reference.putFile(uri); // Upload the file to Firebase Storage
-    const url = await reference.getDownloadURL(); // Get the download URL
-    return url; // Return the download URL
+    await reference.putFile(uri); // Upload image to Firebase Storage
+    const url = await reference.getDownloadURL(); // Get download URL for the uploaded image
+    return url;
   };
 
   // Date picker handlers
@@ -61,31 +62,43 @@ const Create = () => {
     setEndDate(currentDate);
   };
 
-  // Create Trip in Firestore
+  // Create Trip with days in Firestore
   const createTrip = async () => {
     try {
-      let imageUrl = null; // Initialize the imageUrl
-
+      let imageUrl = null;
       if (image) {
-        // Check if there's an image selected
-        imageUrl = await uploadImage(image); // Upload image and get the URL
+        imageUrl = await uploadImage(image);
       }
 
-      // Add trip to Firestore with the image URL
-      const tripRef = await firestore()
-        .collection("trips")
-        .add({
-          tripName: tripName,
-          startDate: startDate,
-          endDate: endDate,
-          isEvent: isEvent,
-          description: isEvent ? description : "",
-          image: imageUrl, // Use the image URL here
-          createdAt: firestore.FieldValue.serverTimestamp(),
-        });
+      const tripData = {
+        tripName,
+        startDate: startDate,
+        endDate: endDate,
+        isEvent,
+        description: isEvent ? description : "",
+        image: imageUrl,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+      };
 
-      // Navigate to the details page with trip ID
-      router.push(`/details?tripId=${tripRef.id}`);
+      const tripRef = await firestore().collection("trips").add(tripData);
+
+      // Create days subcollection and add days between start and end dates
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      let dayCounter = 1;
+
+      while (start <= end) {
+        const dayRef = tripRef.collection("days").doc();
+        await dayRef.set({
+          dayDate: start,
+          createdAt: firestore.FieldValue.serverTimestamp(),
+          [`day_${dayCounter}`]: true,
+        });
+        start.setDate(start.getDate() + 1); // Increment to next day
+        dayCounter++;
+      }
+
+      navigation.navigate("details", { tripId: tripRef.id });
     } catch (error) {
       console.error("Error creating trip:", error);
     }
@@ -181,7 +194,7 @@ const Create = () => {
           </TouchableOpacity>
           <TouchableOpacity
             className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
-            onPress={() => router.push("/plan")}
+            onPress={() => navigation.navigate("plan")}
           >
             <Text className="font-sbold text-[#0883AA]">Cancel</Text>
           </TouchableOpacity>
