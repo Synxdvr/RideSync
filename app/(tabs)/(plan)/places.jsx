@@ -286,7 +286,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                 className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
                 onPress={toggleModal}
               >
-                <Text className="text-white font-sbold">Close</Text>
+                <Text className="text-white font-sbold text-lg">Done</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
