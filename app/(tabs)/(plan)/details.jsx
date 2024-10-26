@@ -6,47 +6,50 @@ import Places from "./places";
 import firestore from "@react-native-firebase/firestore";
 
 const Details = ({ tripId }) => {
-  const [isModalVisible, setModalVisible] = useState(false); // Modal visibility state
+  const [isModalVisible, setModalVisible] = useState(false);
   const [days, setDays] = useState([
     { day: 1, date: "18 Oct 2024", attractions: [] },
-  ]); // Initialize Day 1 correctly
+  ]);
   const [currentDay, setCurrentDay] = useState(1);
+  const [selectedAttractionIndex, setSelectedAttractionIndex] = useState(null);
 
-  // Function to toggle modal visibility
   const toggleModal = () => {
     setModalVisible(!isModalVisible);
   };
 
-  // Function to handle the next button press in Places modal
   const handleNextPress = (place) => {
     const updatedDays = [...days];
-    updatedDays[currentDay - 1].attractions.push(place.placeName); // Add only the place name to the current day's attractions
+    const dayIndex = currentDay - 1;
+
+    if (selectedAttractionIndex !== null) {
+      // Replace or add attraction at the specific index
+      updatedDays[dayIndex].attractions[selectedAttractionIndex] =
+        place.placeName;
+    } else {
+      // Add as new attraction if no specific index is selected
+      updatedDays[dayIndex].attractions.push(place.placeName);
+    }
+
     setDays(updatedDays);
-    toggleModal(); // Close the modal after adding the attraction
+    setSelectedAttractionIndex(null); // Reset after update
+    toggleModal();
   };
 
-  // Add new day handler
   const addNewDay = () => {
     if (days.length < 7) {
-      const newDayNumber = days.length + 1;
       const newDay = {
-        day: newDayNumber,
-        date: `Day ${newDayNumber} Date`, // You might want to set a date based on your trip logic
+        day: days.length + 1,
+        date: `Day ${days.length + 1} Date`,
         attractions: [],
       };
       setDays([...days, newDay]);
-      setCurrentDay(newDayNumber);
+      setCurrentDay(newDay.day);
     }
   };
 
-  // Remove day handler, preventing Day 1 from being removed
   const removeDay = async (dayNumber) => {
-    if (dayNumber === 1) {
-      console.log("Day 1 cannot be removed.");
-      return;
-    }
+    if (dayNumber === 1) return;
 
-    // Update state on the frontend
     const updatedDays = days.filter((item) => item.day !== dayNumber);
     const reassignedDays = updatedDays.map((item, index) => ({
       ...item,
@@ -55,55 +58,32 @@ const Details = ({ tripId }) => {
     }));
     setDays(reassignedDays);
 
-    if (reassignedDays.length > 0) {
-      setCurrentDay(reassignedDays[0].day); // Set the first available day as current
-    }
-
-    // Remove the day from Firestore
-    try {
-      const tripRef = firestore().collection("trips").doc(tripId);
-      const dayDoc = await tripRef
-        .collection("days")
-        .where("day", "==", dayNumber)
-        .get();
-
-      dayDoc.forEach((doc) => {
-        doc.ref.delete();
-      });
-
-      console.log(`Day ${dayNumber} removed from Firestore`);
-    } catch (error) {
-      console.error("Error removing day:", error);
-    }
+    const tripRef = firestore().collection("trips").doc(tripId);
+    const dayDoc = await tripRef
+      .collection("days")
+      .where("day", "==", dayNumber)
+      .get();
+    dayDoc.forEach((doc) => doc.ref.delete());
   };
 
   const addMoreAttraction = () => {
-    // You might not need this if attractions are added via the modal
-    if (days[currentDay - 1].attractions.length < 10) {
-      const updatedDays = [...days];
-      updatedDays[currentDay - 1].attractions.push(
-        updatedDays[currentDay - 1].attractions.length + 1
-      );
-      setDays(updatedDays);
-    }
+    const updatedDays = [...days];
+    updatedDays[currentDay - 1].attractions.push("");
+    setDays(updatedDays);
+    setSelectedAttractionIndex(null);
   };
 
   const removeAttraction = (index) => {
     const updatedDays = [...days];
-    if (updatedDays[currentDay - 1].attractions.length > 1) {
-      updatedDays[currentDay - 1].attractions = updatedDays[
-        currentDay - 1
-      ].attractions.filter((_, i) => i !== index);
-      setDays(updatedDays);
-    }
+    updatedDays[currentDay - 1].attractions.splice(index, 1);
+    setDays(updatedDays);
   };
 
   return (
     <ScrollView className="flex-1 bg-white px-4">
-      {/* Day Selector */}
       <ScrollView horizontal className="flex-row mb-4">
-        {days.map((item, index) => (
-          <View key={index} className="flex-row items-center">
+        {days.map((item) => (
+          <View key={item.day} className="flex-row items-center">
             <TouchableOpacity
               className={`items-center border-b-[3px] ${
                 currentDay === item.day
@@ -117,8 +97,6 @@ const Details = ({ tripId }) => {
                 {item.date}
               </Text>
             </TouchableOpacity>
-
-            {/* X button */}
             {item.day !== 1 && (
               <TouchableOpacity
                 onPress={() => removeDay(item.day)}
@@ -135,8 +113,6 @@ const Details = ({ tripId }) => {
             )}
           </View>
         ))}
-
-        {/* Plus Icon to Add New Day */}
         <TouchableOpacity
           className="p-2 bg-gray-200 rounded-full ml-2"
           onPress={addNewDay}
@@ -154,7 +130,6 @@ const Details = ({ tripId }) => {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Attraction Cards */}
       <View className="flex items-end">
         {days[currentDay - 1].attractions.map((attraction, index) => (
           <View key={index} className="flex-row">
@@ -172,15 +147,15 @@ const Details = ({ tripId }) => {
               />
             </View>
             <View className="flex-1 mx-4 py-4">
-              {/* Card content */}
               <TouchableOpacity
                 className="rounded-lg p-6 mb-3 shadow-2xl"
-                onPress={toggleModal}
+                onPress={() => {
+                  setSelectedAttractionIndex(index); // Set index for specific attraction
+                  toggleModal();
+                }}
               >
                 <Text className="font-smedium">{attraction}</Text>
               </TouchableOpacity>
-
-              {/* Trash icon to remove the card */}
               <TouchableOpacity
                 onPress={() => removeAttraction(index)}
                 style={{
@@ -188,7 +163,7 @@ const Details = ({ tripId }) => {
                   top: 10,
                   right: 10,
                   opacity:
-                    days[currentDay - 1].attractions.length === 1 ? 0 : 1, // Show icon only if more than 1 card
+                    days[currentDay - 1].attractions.length === 1 ? 0 : 1,
                 }}
               >
                 <FontAwesome6 name="trash" size={20} color="gray" />
@@ -196,8 +171,6 @@ const Details = ({ tripId }) => {
             </View>
           </View>
         ))}
-
-        {/* Add More / Max Limit Notice */}
         <View className="flex justify-center items-center w-11/12 mb-16">
           {days[currentDay - 1].attractions.length < 10 ? (
             <TouchableOpacity
@@ -221,7 +194,6 @@ const Details = ({ tripId }) => {
         </View>
       </View>
 
-      {/* Render the modal */}
       <Places
         isModalVisible={isModalVisible}
         toggleModal={toggleModal}
