@@ -23,10 +23,12 @@ const login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [verifyError, setVerifyError] = useState("");
 
   const handleLogin = async () => {
     setEmailError("");
     setPasswordError("");
+    setVerifyError("");
 
     if (!email || !password) {
       if (!email) setEmailError("Email is required");
@@ -35,7 +37,21 @@ const login = () => {
     }
 
     try {
-      await auth().signInWithEmailAndPassword(email, password);
+      // Attempt sign in with email and password
+      const userCredential = await auth().signInWithEmailAndPassword(
+        email,
+        password
+      );
+      const user = userCredential.user;
+      //Check if Email is verified
+      await user.reload(); // Refresh user to get updated verification status
+      if (!user.emailVerified) {
+        setVerifyError(
+          "Email not verified. Please check your email to verify your account."
+        );
+        return;
+      }
+      //login successful
       console.log("Login successful");
       setIsLogged(true);
 
@@ -81,6 +97,9 @@ const login = () => {
             />
             {emailError ? (
               <Text className="text-red-500 text-sm">{emailError}</Text>
+            ) : null}
+            {verifyError ? (
+              <Text className="text-red-500 text-sm">{verifyError}</Text>
             ) : null}
             <View className="relative w-full">
               <TextInput

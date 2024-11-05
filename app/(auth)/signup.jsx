@@ -35,7 +35,7 @@ const signup = () => {
     setEmailError("");
     setPasswordError("");
     setConfirmPasswordError("");
-    setSignupError(""); // Reset any previous signup error
+    setSignupError("");
 
     const validatePassword = (password) => {
       const passwordRegex =
@@ -62,7 +62,6 @@ const signup = () => {
     }
 
     try {
-      // Create the user and send verification email without Firestore interaction
       const userCredential = await auth().createUserWithEmailAndPassword(
         email,
         password
@@ -78,10 +77,9 @@ const signup = () => {
 
       setIsVerified(false); // Reset verification status to false initially
     } catch (error) {
-      console.error("Error during verification email process:", error); // Improved logging for exact error
+      console.error("Error during verification email process:", error);
       setSignupError("An error occurred. Please try again later.");
 
-      // Specific error handling based on error codes
       if (error.code === "auth/email-already-in-use") {
         setEmailError("Email is already in use.");
       } else if (error.code === "auth/invalid-email") {
@@ -98,7 +96,7 @@ const signup = () => {
       }
     }
   };
-
+  //Resend Verification Email
   const handleResendVerificationEmail = async () => {
     const user = auth().currentUser;
     if (user) {
@@ -110,7 +108,7 @@ const signup = () => {
       }
     }
   };
-
+  //Checks if Verified
   const handleCheckVerification = async () => {
     const user = auth().currentUser;
     await user.reload(); // Reload user to get the updated verification status
@@ -124,8 +122,13 @@ const signup = () => {
       );
     }
   };
-
+  //Handles SignUp
   const handleSignUp = async () => {
+    setError("");
+    if (!firstName || !lastName) {
+      setError("All fields are required.");
+      return;
+    }
     if (!isVerified) {
       Alert.alert(
         "Verification Required",
@@ -143,11 +146,12 @@ const signup = () => {
         email: email,
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
-      router.push("/login"); // Redirect to the next page after successful sign-up
+      router.push("/login");
     } catch (error) {
       setSignupError("An error occurred. Please try again.");
     }
   };
+
   return (
     <KeyboardAvoidingView
       className="flex-1"
@@ -180,6 +184,7 @@ const signup = () => {
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Email"
               value={email}
+              editable={isVerified ? false : true}
               onChangeText={setEmail}
               keyboardType="email-address"
             />
@@ -192,6 +197,7 @@ const signup = () => {
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
                 placeholder="Password"
                 value={password}
+                editable={isVerified ? false : true}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
               />
@@ -217,6 +223,7 @@ const signup = () => {
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
                 placeholder="Confirm Password"
                 value={confirmPassword}
+                editable={isVerified ? false : true}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showConfirmPassword}
               />
