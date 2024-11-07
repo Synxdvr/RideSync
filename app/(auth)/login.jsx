@@ -47,8 +47,9 @@ const login = () => {
       await user.reload(); // Refresh user to get updated verification status
       if (!user.emailVerified) {
         setVerifyError(
-          "Email not verified. Please check your email to verify your account."
+          "Email not verified. Redirecting to email verification..."
         );
+        router.replace("/emailverification");
         return;
       }
       //login successful
