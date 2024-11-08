@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   Text,
@@ -13,9 +13,11 @@ import { router } from "expo-router";
 import auth from "@react-native-firebase/auth";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import firestore from "@react-native-firebase/firestore";
+import { DarkModeContext } from "../../../context/Darkmode";
+import { StatusBar } from "react-native";
 
 const Profile = () => {
-  const [darkMode, setDarkMode] = useState(false);
+  const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
   const [userData, setUserData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const { setIsLogged, setUser } = useGlobalContext();
@@ -41,10 +43,6 @@ const Profile = () => {
     fetchUserData();
   }, []);
 
-  const handleToggleDarkMode = () => {
-    setDarkMode(!darkMode);
-  };
-
   const handleLogout = async () => {
     try {
       await auth().signOut();
@@ -64,21 +62,31 @@ const Profile = () => {
 
   return (
     <ScrollView
-      className="flex-1 bg-white"
+      className={`flex-1 transition-colors duration-1000 ease-in-out ${
+        darkMode ? "bg-black" : "bg-white"
+      }`}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
       {/* Profile Header */}
-      <View className="items-center mt-10">
+      <View className="items-center mt-10 transition-colors duration-1000 ease-in-out">
         <Image
           source={{ uri: "https://your-image-url.jpg" }}
           className="w-24 h-24 rounded-full"
         />
         {userData && (
           <>
-            <Text className="text-lg font-sbold mt-4">{`${userData.firstName} ${userData.lastName}`}</Text>
-            <Text className="text-sm font-sregular text-gray-500">
+            <Text
+              className={`mt-4 text-lg font-sbold transition-colors duration-1000 ease-in-out ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >{`${userData.firstName} ${userData.lastName}`}</Text>
+            <Text
+              className={`text-sm font-sregular transition-colors duration-1000 ease-in-out ${
+                darkMode ? "text-gray-400" : "text-gray-500"
+              }`}
+            >
               {userData.email}
             </Text>
           </>
@@ -86,57 +94,128 @@ const Profile = () => {
       </View>
 
       {/* Settings List */}
-      <View className="mt-10 px-5">
+      <View className="px-5 mt-10 transition-colors duration-1000 ease-in-out">
         <TouchableOpacity
-          className="flex-row justify-between items-center py-4"
+          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
           onPress={() => router.push("editprofile")}
         >
-          <Text className="text-lg font-smedium">Edit Profile</Text>
-          <AntDesign name="right" size={20} color="gray" />
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Edit Profile
+          </Text>
+          <AntDesign
+            name="right"
+            size={20}
+            color={darkMode ? "white" : "gray"}
+          />
         </TouchableOpacity>
 
-        <View className="flex-row justify-between items-center py-4">
-          <Text className="text-lg font-smedium">Dark Mode</Text>
-          <Switch value={darkMode} onValueChange={handleToggleDarkMode} />
+        <View className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Dark Mode
+          </Text>
+          <Switch
+            value={darkMode}
+            onValueChange={toggleDarkMode}
+            trackColor={{ false: "violet", true: "#352555" }}
+            thumbColor={darkMode ? "purple" : "#352555"}
+          />
         </View>
 
         <TouchableOpacity
-          className="flex-row justify-between items-center py-4"
+          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
           onPress={() => router.push("emailsettings")}
         >
-          <Text className="text-lg font-smedium">Email Settings</Text>
-          <AntDesign name="right" size={20} color="gray" />
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Email Settings
+          </Text>
+          <AntDesign
+            name="right"
+            size={20}
+            color={darkMode ? "white" : "gray"}
+          />
         </TouchableOpacity>
 
-        <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg font-smedium">Phone Settings</Text>
-          <AntDesign name="right" size={20} color="gray" />
+        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Phone Settings
+          </Text>
+          <AntDesign
+            name="right"
+            size={20}
+            color={darkMode ? "white" : "gray"}
+          />
         </TouchableOpacity>
 
-        <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg font-smedium">Settings</Text>
-          <AntDesign name="right" size={20} color="gray" />
+        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Settings
+          </Text>
+          <AntDesign
+            name="right"
+            size={20}
+            color={darkMode ? "white" : "gray"}
+          />
         </TouchableOpacity>
 
         {/* Additional Settings */}
-        <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg font-smedium">Terms of Service</Text>
-          <AntDesign name="infocirlceo" size={20} color="gray" />
+        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Terms of Service
+          </Text>
+          <AntDesign
+            name="infocirlceo"
+            size={20}
+            color={darkMode ? "white" : "gray"}
+          />
         </TouchableOpacity>
 
-        <TouchableOpacity className="flex-row justify-between items-center py-4">
-          <Text className="text-lg font-smedium">Privacy Policy</Text>
-          <AntDesign name="lock" size={20} color="gray" />
+        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+          <Text
+            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Privacy Policy
+          </Text>
+          <AntDesign
+            name="lock"
+            size={20}
+            color={darkMode ? "white" : "gray"}
+          />
         </TouchableOpacity>
       </View>
 
       {/* Logout Button */}
-      <View className="items-center mt-10">
+      <View className="items-center mt-10 transition-colors duration-1000 ease-in-out">
         <TouchableOpacity
-          className="bg-red-500 py-4 px-10 rounded-full"
+          className="px-10 py-4 transition-colors duration-1000 ease-in-out bg-red-500 rounded-full"
           onPress={handleLogout}
         >
-          <Text className="text-lg font-sbold text-white">Logout</Text>
+          <Text className="text-lg text-white font-sbold">Logout</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

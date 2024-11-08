@@ -1,19 +1,50 @@
 import { router } from "expo-router";
-import React from "react";
+import React, { useContext } from "react";
 import { View, Text, TouchableHighlight } from "react-native";
+import { DarkModeContext } from "../context/Darkmode";
 
 const handleEndRoute = () => {
   router.push("maps");
 };
 
 const NavDrawer = ({ distance, duration, eta }) => {
+  const { darkMode } = useContext(DarkModeContext);
+
   return (
-    <View className="absolute bottom-0 w-full p-5 bg-white border-t border-l border-r shadow-lg rounded-t-2xl border-primary">
-      <Text className="mb-2 text-3xl font-sblack">{distance} km</Text>
+    <View
+      className={`absolute bottom-0 w-full p-5 border-t border-l border-r shadow-lg rounded-t-2xl border-primary ${
+        darkMode ? "bg-darkmode-lightgray" : "bg-white"
+      }`}
+    >
+      <Text
+        className={`mb-2 text-3xl font-sblack ${
+          darkMode ? "text-white" : "text-black"
+        }`}
+      >
+        {distance} km
+      </Text>
       <View className="flex-row items-center">
-        <Text className="text-lg font-smedium">{duration}</Text>
-        <Text className="mx-2 text-lg font-smedium">•</Text>
-        <Text className="text-lg font-smedium">{eta}</Text>
+        <Text
+          className={`text-lg font-smedium ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          {duration}
+        </Text>
+        <Text
+          className={`mx-2 text-lg font-smedium ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          •
+        </Text>
+        <Text
+          className={`text-lg font-smedium ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          {eta}
+        </Text>
       </View>
       <TouchableHighlight
         className="self-center p-3 px-20 mt-4 rounded-full bg-primary"

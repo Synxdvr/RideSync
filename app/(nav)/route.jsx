@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import MapViewDirections from "react-native-maps-directions";
@@ -8,10 +8,13 @@ import animations from "../../constants/animations";
 import { useRoute } from "@react-navigation/native";
 import { RouteDrawer } from "../../components";
 import { router } from "expo-router";
+import { DarkModeContext } from "../../context/Darkmode";
+import darkModeMapStyle from "../../constants/darkModeMap";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
 const Route = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [origin, setOrigin] = useState(null);
   const [eta, setEta] = useState(null);
   const [distance, setDistance] = useState(null);
@@ -94,7 +97,7 @@ const Route = () => {
         source={animations.mapsLoading}
         autoPlay
         loop
-        className="flex-1"
+        className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
       />
     );
   }
@@ -103,6 +106,7 @@ const Route = () => {
     <View className="flex-1">
       <MapView
         className="flex-1 mb-32"
+        customMapStyle={darkMode ? darkModeMapStyle : []}
         initialRegion={{
           latitude: (origin.latitude + destination.latitude) / 2,
           longitude: (origin.longitude + destination.longitude) / 2,

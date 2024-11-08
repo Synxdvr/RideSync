@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { useNavigation } from "@react-navigation/native";
+import { DarkModeContext } from "../../../../context/Darkmode";
 
 const Messages = [
   {
@@ -28,6 +29,7 @@ const Messages = [
 ];
 
 const Chatscreen = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const navigation = useNavigation();
   const handleCardClick = (userName) => {
     navigation.navigate("chatpage", {
@@ -36,23 +38,40 @@ const Chatscreen = () => {
   };
 
   return (
-    <View className="flex-1 p-5">
+    <View className={`flex-1 p-5 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       {Messages.map((item) => (
         <TouchableOpacity
           key={item.id}
-          className="flex-row bg-white p-2 mb-2 rounded-lg shadow-md"
+          className={`flex-row p-2 mb-2 rounded-lg shadow-md ${
+            darkMode ? "bg-darkmode" : "bg-white"
+          }`}
           onPress={() => handleCardClick(item.userName)}
         >
           <Image
             source={item.userImg}
-            className="w-12 h-12 rounded-full mr-3"
+            className="w-12 h-12 mr-3 rounded-full"
           />
           <View className="flex-1">
-            <Text className="font-sbold text-lg">{item.userName}</Text>
-            <Text className="text-gray-500 font-sregular text-xs">
+            <Text
+              className={`text-lg font-sbold ${
+                darkMode ? "text-darkmode-lightgreen" : "text-black"
+              }`}
+            >
+              {item.userName}
+            </Text>
+            <Text
+              className={`text-xs font-sregular ${
+                darkMode ? "text-gray-400" : "text-gray-600"
+              }`}
+            >
               {item.messageTime}
             </Text>
-            <Text className="font-smedium" numberOfLines={1}>
+            <Text
+              className={`font-smedium ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+              numberOfLines={1}
+            >
               {item.messageText}
             </Text>
           </View>

@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Location from "expo-location";
 import { getDistance } from "geolib";
+import { DarkModeContext } from "../context/Darkmode";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
 const TurnDrawer = ({ origin, destination }) => {
+  const { darkMode } = useContext(DarkModeContext);
   const [steps, setSteps] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [userLocation, setUserLocation] = useState(null);
@@ -114,19 +116,31 @@ const TurnDrawer = ({ origin, destination }) => {
   const currentStep = steps[currentStepIndex];
 
   return (
-    <SafeAreaView className="absolute left-0 right-0 p-5 bg-white border-b border-l border-r rounded-b-2xl border-primary">
+    <SafeAreaView
+      className={`absolute left-0 right-0 p-5 border-b border-l border-r rounded-b-2xl border-primary ${
+        darkMode ? "bg-darkmode-lightgray" : "bg-white"
+      }`}
+    >
       {currentStep && (
         <View className="flex-row items-center mb-2">
           <MaterialIcons
             name={getIconName(currentStep.maneuver)}
             size={50}
-            color="black"
+            color={darkMode ? "white" : "black"}
           />
           <View className="ml-2">
-            <Text className="text-xl font-bold">
+            <Text
+              className={`text-xl font-bold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
               {setInstruction(currentStep.html_instructions, 4)}
             </Text>
-            <Text className="text-base text-gray-500">
+            <Text
+              className={`text-base ${
+                darkMode ? "text-gray-400" : "text-gray-600"
+              }`}
+            >
               {formatDistance(currentStep.distance)}
             </Text>
           </View>

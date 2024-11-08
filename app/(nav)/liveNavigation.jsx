@@ -1,16 +1,19 @@
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import { StyleSheet, PermissionsAndroid, Platform, View } from "react-native";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import Geolocation from "@react-native-community/geolocation";
 import LottieView from "lottie-react-native";
 import MapViewDirections from "react-native-maps-directions";
 import animations from "../../constants/animations";
 import { NavDrawer, TurnDrawer } from "../../components";
 import { useRoute } from "@react-navigation/native";
+import { DarkModeContext } from "../../context/Darkmode";
+import darkModeMapStyle from "../../constants/darkModeMap";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
 const liveNavigation = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [region, setRegion] = useState(null);
   const [heading, setHeading] = useState(0);
   const [distance, setDistance] = useState(0);
@@ -122,13 +125,13 @@ const liveNavigation = () => {
   };
 
   return (
-    <View className="flex-1">
+    <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       {!region ? (
         <LottieView
           source={animations.mapsLoading}
           autoPlay
           loop
-          style={{ alignSelf: "center", width: "100%", height: "100%" }}
+          className="self-center w-full h-full"
         />
       ) : (
         <>
@@ -143,6 +146,7 @@ const liveNavigation = () => {
             showsCompass={false}
             pitchEnabled={false}
             heading={heading}
+            customMapStyle={darkMode ? darkModeMapStyle : []}
           >
             {destination.latitude && destination.longitude && (
               <Marker coordinate={destination} title="Destination" />
