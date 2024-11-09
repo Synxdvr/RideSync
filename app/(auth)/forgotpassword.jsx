@@ -6,16 +6,38 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
+  Alert,
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
-import { router } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
+import { auth } from "../../lib/firebase";
+import { sendPasswordResetEmail } from "@react-native-firebase/auth";
 
-const forgotpassword = () => {
+const ForgotPassword = () => {
   const [email, setEmail] = useState("");
+  const navigation = useNavigation();
 
-  const handleForgotPassword = () => {
-    router.push("/forgotpassword2");
+  const handleForgotPassword = async () => {
+    if (!email) {
+      Alert.alert("Error", "Please enter your email.");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth(), email.trim().toLowerCase(), {
+        handleCodeInApp: true,
+        url: "https://ridesync.page.link/resetpass?mode=resetPassword&oobCode=abc123", // Dynamic link URL
+      });
+      Alert.alert(
+        "Verification Email Sent",
+        `A verification email has been sent to ${email}. Please check your email and follow the instructions to reset your password.`
+      );
+      navigation.navigate("forgotpassword2", { email });
+    } catch (error) {
+      console.error("Error sending password reset email:", error);
+      Alert.alert("Error", error.message);
+    }
   };
 
   return (
@@ -27,7 +49,7 @@ const forgotpassword = () => {
         <View className="flex-1 items-center px-5 pt-24 bg-white">
           {/* Back Button */}
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => navigation.goBack()}
             className="absolute top-10 left-5"
           >
             <Icon name="arrow-back" size={30} color="#333" />
@@ -37,25 +59,23 @@ const forgotpassword = () => {
           <Text className="text-3xl font-sbold text-gray-800 mb-5 mt-10 text-left w-full">
             Forgot Password
           </Text>
-          <Text className="text-base font-smedium text-gray-600 mb-10 text-left w-full">
-            Don’t worry! It happens. Please enter the valid email address.
-          </Text>
 
-          {/* Email input */}
+          {/* Email Input */}
           <TextInput
-            className="w-full p-4 border border-secondary rounded-xl text-base font-sbold"
-            placeholder="Email"
+            placeholder="Enter your email"
+            className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium w-full mb-4"
             value={email}
             onChangeText={setEmail}
+            autoCapitalize="none"
             keyboardType="email-address"
           />
 
-          {/* Send button */}
+          {/* Submit Button */}
           <TouchableOpacity
-            className="w-full py-3 bg-primary rounded-full items-center my-11"
+            className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
             onPress={handleForgotPassword}
           >
-            <Text className="text-white text-base font-sbold">Send</Text>
+            <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -63,4 +83,4 @@ const forgotpassword = () => {
   );
 };
 
-export default forgotpassword;
+export default ForgotPassword;

@@ -1,26 +1,54 @@
+import React, { useState } from "react";
 import {
-  Text,
   View,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
+  Text,
   TextInput,
+  TouchableOpacity,
+  Alert,
+  Platform,
+  KeyboardAvoidingView,
+  ScrollView,
 } from "react-native";
-import { useState } from "react";
 import Icon from "react-native-vector-icons/Ionicons";
-import { router } from "expo-router";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { confirmPasswordReset, verifyPasswordResetCode } from "firebase/auth";
+import { auth } from "../../lib/firebase";
 
 const forgotpassword3 = () => {
+  const route = useRoute();
+  const { oobCode } = route.params;
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const navigation = useNavigation();
 
-  const handleChangePassword = () => {
-    if (newPassword === confirmPassword) {
-      console.log("Password updated successfully");
-      router.push("/login");
-    } else {
-      console.log("Passwords do not match");
+  const validatePassword = (password) => {
+    const regex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    return regex.test(password);
+  };
+
+  const handleChangePassword = async () => {
+    if (newPassword !== confirmPassword) {
+      Alert.alert("Error", "Passwords do not match.");
+      return;
+    }
+
+    if (!validatePassword(newPassword)) {
+      Alert.alert(
+        "Error",
+        "Password must be at least 8 characters long and include at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character."
+      );
+      return;
+    }
+
+    try {
+      await verifyPasswordResetCode(auth, oobCode);
+      await confirmPasswordReset(auth, oobCode, newPassword);
+      Alert.alert("Success", "Your password has been updated successfully!");
+      navigation.replace("Login");
+    } catch (error) {
+      console.error("Error updating password:", error);
+      Alert.alert("Error", error.message);
     }
   };
 
@@ -33,7 +61,7 @@ const forgotpassword3 = () => {
         <View className="flex-1 items-center p-5 pt-20">
           {/* Back button */}
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => navigation.goBack()}
             className="absolute top-10 left-5"
           >
             <Icon name="arrow-back" size={30} color="#000" />
@@ -67,12 +95,11 @@ const forgotpassword3 = () => {
             secureTextEntry
           />
 
-          {/* Submit button */}
           <TouchableOpacity
-            className="absolute bottom-10 right-5 w-16 h-16 rounded-full bg-primary justify-center items-center"
+            className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
             onPress={handleChangePassword}
           >
-            <Icon name="arrow-forward" size={25} color="#fff" />
+            <Text className="font-sbold text-black">Change Password</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
