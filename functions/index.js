@@ -6,16 +6,16 @@ const sgMail = require("@sendgrid/mail");
 admin.initializeApp();
 
 // Set up SendGrid API Key
-sgMail.setApiKey("YOUR_SENDGRID_API_KEY");
+sgMail.setApiKey(functions.config().sendgrid.key);
 
-// Function to send OTP email
-exports.sendOtpEmail = functions.https.onCall(async (data, context) => {
-  const email = data.email;
+// HTTP Function to send OTP email
+exports.sendOtpEmail = functions.https.onRequest(async (req, res) => {
+  const email = req.body.email;
   const otp = Math.floor(100000 + Math.random() * 900000);
 
   const msg = {
     to: email,
-    from: "your-email@example.com", // Replace with your verified sender email
+    from: "noreply@ridesync-f5397.firebaseapp.com", // Replace with your verified sender email
     subject: "Your OTP Code",
     text: `Your OTP code is ${otp}`,
   };
@@ -24,15 +24,15 @@ exports.sendOtpEmail = functions.https.onCall(async (data, context) => {
     // Send the OTP email using SendGrid
     await sgMail.send(msg);
 
-    // Save the OTP to Firestore or Realtime Database
+    // Save the OTP to Firestore
     await admin.firestore().collection("otps").doc(email).set({
       otp,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    return {message: "OTP sent successfully"};
+    res.status(200).json({ message: "OTP sent successfully" });
   } catch (error) {
     console.error("Error sending OTP:", error);
-    return {error: error.toString()};
+    res.status(500).json({ error: error.toString() });
   }
 });

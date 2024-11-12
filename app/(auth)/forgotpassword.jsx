@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import {
   Text,
   View,
@@ -10,32 +11,27 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
-import { useState } from "react";
-import { auth } from "../../lib/firebase";
-import { sendPasswordResetEmail } from "@react-native-firebase/auth";
+import { sendOTPEmail } from "../../lib/sendgrid"; // Import the function to send OTP email
 
-const ForgotPassword = () => {
+const forgotpassword = () => {
   const [email, setEmail] = useState("");
   const navigation = useNavigation();
 
-  const handleForgotPassword = async () => {
+  const handleSendOTP = async () => {
     if (!email) {
       Alert.alert("Error", "Please enter your email.");
       return;
     }
 
     try {
-      await sendPasswordResetEmail(auth(), email.trim().toLowerCase(), {
-        handleCodeInApp: true,
-        url: "https://ridesync.page.link/resetpass?mode=resetPassword&oobCode=abc123", // Dynamic link URL
-      });
+      await sendOTPEmail(email); // Send OTP email using SendGrid
       Alert.alert(
-        "Verification Email Sent",
-        `A verification email has been sent to ${email}. Please check your email and follow the instructions to reset your password.`
+        "OTP Sent",
+        `An OTP has been sent to ${email}. Please check your email and enter the OTP to verify.`
       );
       navigation.navigate("forgotpassword2", { email });
     } catch (error) {
-      console.error("Error sending password reset email:", error);
+      console.error("Error sending OTP email:", error);
       Alert.alert("Error", error.message);
     }
   };
@@ -70,10 +66,10 @@ const ForgotPassword = () => {
             keyboardType="email-address"
           />
 
-          {/* Submit Button */}
+          {/* Send OTP Button */}
           <TouchableOpacity
             className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
-            onPress={handleForgotPassword}
+            onPress={handleSendOTP}
           >
             <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
@@ -83,4 +79,4 @@ const ForgotPassword = () => {
   );
 };
 
-export default ForgotPassword;
+export default forgotpassword;
