@@ -11,9 +11,9 @@ import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
-import firestore from "@react-native-firebase/firestore";
-import storage from "@react-native-firebase/storage"; // Firebase Storage import
+import storage from "@react-native-firebase/storage";
 import { DarkModeContext } from "../../../context/Darkmode";
+import { router } from "expo-router";
 
 const Create = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -27,7 +27,6 @@ const Create = () => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const navigation = useNavigation();
 
-  // Handle Image Upload
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.All,
@@ -37,73 +36,50 @@ const Create = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri); // Corrected image URI access
+      setImage(result.assets[0].uri);
     }
   };
 
-  // Upload Image to Firebase Storage
   const uploadImage = async (uri) => {
-    const fileName = uri.substring(uri.lastIndexOf("/") + 1); // Extract file name from URI
-    const reference = storage().ref(fileName); // Create a reference to Firebase Storage
+    const fileName = uri.substring(uri.lastIndexOf("/") + 1);
+    const reference = storage().ref(fileName);
 
-    await reference.putFile(uri); // Upload image to Firebase Storage
-    const url = await reference.getDownloadURL(); // Get download URL for the uploaded image
+    await reference.putFile(uri);
+    const url = await reference.getDownloadURL();
     return url;
   };
 
-  // Date picker handlers
+  const prepareTripData = async () => {
+    let imageUrl = null;
+    if (image) {
+      imageUrl = await uploadImage(image);
+    }
+
+    const tripData = {
+      tripName,
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+      isEvent,
+      description: isEvent ? description : "",
+      image: imageUrl,
+    };
+
+    router.push({
+      pathname: "/details",
+      params: {
+        tripData: JSON.stringify(tripData),
+      },
+    });
+  };
+
   const onStartDateChange = (event, selectedDate) => {
-    const currentDate = selectedDate || startDate;
     setShowStartDatePicker(false);
-    setStartDate(currentDate);
+    if (selectedDate) setStartDate(selectedDate);
   };
 
   const onEndDateChange = (event, selectedDate) => {
-    const currentDate = selectedDate || endDate;
     setShowEndDatePicker(false);
-    setEndDate(currentDate);
-  };
-
-  // Create Trip with days in Firestore
-  const createTrip = async () => {
-    try {
-      let imageUrl = null;
-      if (image) {
-        imageUrl = await uploadImage(image);
-      }
-
-      const tripData = {
-        tripName,
-        startDate: startDate,
-        endDate: endDate,
-        isEvent,
-        description: isEvent ? description : "",
-        image: imageUrl,
-        createdAt: firestore.FieldValue.serverTimestamp(),
-      };
-
-      const tripRef = await firestore().collection("trips").add(tripData);
-
-      // Create days subcollection and add days between start and end dates
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      let dayCounter = 1;
-
-      while (start <= end) {
-        const dayRef = tripRef.collection("days").doc();
-        await dayRef.set({
-          dayDate: start,
-          createdAt: firestore.FieldValue.serverTimestamp(),
-          [`day_${dayCounter}`]: true,
-        });
-        start.setDate(start.getDate() + 1); // Increment to next day
-        dayCounter++;
-      }
-
-      navigation.navigate("details", { tripId: tripRef.id });
-    } catch (error) {
-      console.error("Error creating trip:", error);
-    }
+    if (selectedDate) setEndDate(selectedDate);
   };
 
   return (
@@ -141,7 +117,9 @@ const Create = () => {
           Trip Name
         </Text>
         <TextInput
-          className="h-10 px-3 mb-4 border border-gray-300 rounded-lg"
+          className={`h-10 px-3 mb-4 border border-gray-300 rounded-lg ${
+            darkMode ? " text-white" : "text-black"
+          }`}
           value={tripName}
           onChangeText={setTripName}
         />
@@ -157,7 +135,13 @@ const Create = () => {
           className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowStartDatePicker(true)}
         >
-          <Text className="font-sregular">{startDate.toDateString()}</Text>
+          <Text
+            className={`font-sregular ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            {startDate.toDateString()}
+          </Text>
         </TouchableOpacity>
         {showStartDatePicker && (
           <DateTimePicker
@@ -165,7 +149,6 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onStartDateChange}
-            className="font-sregular"
           />
         )}
         {/* End Date Input */}
@@ -180,7 +163,13 @@ const Create = () => {
           className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowEndDatePicker(true)}
         >
-          <Text className="font-sregular">{endDate.toDateString()}</Text>
+          <Text
+            className={`font-sregular ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            {endDate.toDateString()}
+          </Text>
         </TouchableOpacity>
         {showEndDatePicker && (
           <DateTimePicker
@@ -188,7 +177,6 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onEndDateChange}
-            className="font-sregular"
           />
         )}
         {/* Checkbox */}
@@ -227,16 +215,16 @@ const Create = () => {
             />
           </View>
         )}
-        {/* Buttons */}
-        <View className="items-center w-full">
+        {/* Next and Cancel Buttons */}
+        <View className="flex-row justify-between">
           <TouchableOpacity
-            className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
-            onPress={createTrip}
+            className="bg-[#0883AA] p-4 rounded-lg w-[45%] items-center"
+            onPress={prepareTripData}
           >
             <Text className="text-black font-sbold">Next</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
+            className="border border-[#0883AA] p-4 rounded-lg w-[45%] items-center"
             onPress={() => navigation.navigate("plan")}
           >
             <Text className="font-sbold text-[#0883AA]">Cancel</Text>
