@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -12,8 +12,10 @@ import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
 import storage from "@react-native-firebase/storage"; // Firebase Storage import
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const Create = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [tripName, setTripName] = useState("");
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
@@ -89,34 +91,54 @@ const Create = () => {
   };
 
   return (
-    <View className="flex-1 p-4">
+    <View className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <ScrollView className="flex-1">
         {/* Image Uploader */}
         <TouchableOpacity
           onPress={pickImage}
-          className="mb-5 items-center justify-center h-52 border border-gray-300 rounded-lg overflow-hidden"
+          className="items-center justify-center mb-5 overflow-hidden border border-gray-300 rounded-lg h-52"
         >
           {image ? (
             <Image source={{ uri: image }} className="w-full h-full" />
           ) : (
-            <View className="items-center justify-center h-full w-full bg-gray-200">
-              <Text className="font-smedium">Upload Image</Text>
+            <View
+              className={`items-center justify-center w-full h-full ${
+                darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+              }`}
+            >
+              <Text
+                className={`font-smedium ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
+              >
+                Upload Image
+              </Text>
             </View>
           )}
         </TouchableOpacity>
-
         {/* Trip Name Input */}
-        <Text className="font-smedium mb-2">Trip Name</Text>
+        <Text
+          className={`mb-2 font-smedium ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          Trip Name
+        </Text>
         <TextInput
-          className="h-10 border border-gray-300 rounded-lg px-3 mb-4"
+          className="h-10 px-3 mb-4 border border-gray-300 rounded-lg"
           value={tripName}
           onChangeText={setTripName}
         />
-
         {/* Start Date Input */}
-        <Text className="font-smedium mb-2">Start Date</Text>
+        <Text
+          className={`mb-2 font-smedium ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          Start Date
+        </Text>
         <TouchableOpacity
-          className="h-10 border border-gray-300 rounded-lg px-3 mb-4 justify-center font-sregular"
+          className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowStartDatePicker(true)}
         >
           <Text className="font-sregular">{startDate.toDateString()}</Text>
@@ -129,11 +151,16 @@ const Create = () => {
             onChange={onStartDateChange}
           />
         )}
-
         {/* End Date Input */}
-        <Text className="font-smedium mb-2">End Date</Text>
+        <Text
+          className={`mb-2 font-smedium ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          End Date
+        </Text>
         <TouchableOpacity
-          className="h-10 border border-gray-300 rounded-lg px-3 mb-4 justify-center font-sregular"
+          className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowEndDatePicker(true)}
         >
           <Text className="font-sregular">{endDate.toDateString()}</Text>
@@ -146,19 +173,36 @@ const Create = () => {
             onChange={onEndDateChange}
           />
         )}
-
         {/* Checkbox */}
         <View className="flex-row items-center mb-4">
-          <CheckBox value={isEvent} onValueChange={setIsEvent} />
-          <Text className="ml-2 font-smedium">Set as Event</Text>
+          <CheckBox
+            value={isEvent}
+            onValueChange={setIsEvent}
+            tintColors={{
+              true: darkMode ? "#fff" : "#000",
+              false: darkMode ? "#fff" : "#000",
+            }}
+          />
+          <Text
+            className={`ml-2 font-smedium ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Set as Event
+          </Text>
         </View>
-
         {/* Conditionally Show Description Input */}
         {isEvent && (
           <View>
-            <Text className="font-smedium mb-2">Description</Text>
+            <Text
+              className={`mb-2 font-smedium ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              Description
+            </Text>
             <TextInput
-              className="h-28 border border-gray-300 rounded-lg px-3 mb-4 text-top"
+              className="px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top"
               value={description}
               onChangeText={setDescription}
               multiline
@@ -172,7 +216,7 @@ const Create = () => {
             className="bg-[#0883AA] p-4 rounded-lg w-[45%] items-center"
             onPress={prepareTripData}
           >
-            <Text className="font-sbold text-black">Next</Text>
+            <Text className="text-black font-sbold">Next</Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="border border-[#0883AA] p-4 rounded-lg w-[45%] items-center"

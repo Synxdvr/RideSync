@@ -1,8 +1,10 @@
 import { router } from "expo-router";
-import React from "react";
+import React, { useContext } from "react";
 import { View, Text, TouchableHighlight } from "react-native";
+import { DarkModeContext } from "../context/Darkmode";
 
 const PlaceDrawer = ({ place, distance, visible }) => {
+  const { darkMode } = useContext(DarkModeContext);
   if (!visible || !place) return null;
 
   const { main_text, secondary_text } = place.structured_formatting || {};
@@ -40,20 +42,38 @@ const PlaceDrawer = ({ place, distance, visible }) => {
   };
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 bg-white p-5 rounded-t-2xl border-t border-l border-r border-primary">
-      <Text className="text-xl font-sblack">{main_text}</Text>
-      <Text className="text-sm font-sregular text-gray-500">
+    <View
+      className={`absolute bottom-0 left-0 right-0 p-5 rounded-t-2xl border-t border-l border-r border-primary ${
+        darkMode ? "bg-darkmode-lightgray" : "bg-white"
+      }`}
+    >
+      <Text
+        className={`text-xl font-sblack ${
+          darkMode ? "text-white" : "text-black"
+        }`}
+      >
+        {main_text}
+      </Text>
+      <Text
+        className={`text-sm font-sregular ${
+          darkMode ? "text-gray-400" : "text-gray-600"
+        }`}
+      >
         {secondary_text}
       </Text>
-      <Text className="text-sm mt-2 font-sbold border p-2 rounded-xl self-start">
+      <Text
+        className={`self-start p-2 mt-2 text-sm border font-sbold rounded-xl ${
+          darkMode ? "border-white text-white" : "border-black text-black"
+        }`}
+      >
         {distance.toFixed(2)}km away
       </Text>
       <TouchableHighlight
-        className="mt-4 bg-primary p-3 px-20 rounded-full self-center"
+        className="self-center p-3 px-20 mt-4 rounded-full bg-primary"
         underlayColor="#066A88"
         onPress={handlePress}
       >
-        <Text className="text-white text-center font-sbold">Get Direction</Text>
+        <Text className="text-center text-white font-sbold">Get Direction</Text>
       </TouchableHighlight>
     </View>
   );

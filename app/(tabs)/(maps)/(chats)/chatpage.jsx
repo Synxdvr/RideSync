@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -11,7 +11,10 @@ import {
 } from "react-native";
 import { useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
+import { DarkModeContext } from "../../../../context/Darkmode";
+
 const ChatPage = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const route = useRoute();
   const { userName } = route.params || {};
   const [messages, setMessages] = useState([
@@ -71,7 +74,7 @@ const ChatPage = () => {
       {item.type === "received" && (
         <Image
           source={{ uri: item.avatar }}
-          className="w-10 h-10 rounded-full mr-2"
+          className="w-10 h-10 mr-2 rounded-full"
         />
       )}
       <View>
@@ -88,7 +91,7 @@ const ChatPage = () => {
           } p-3 rounded-lg max-w-xs`}
         >
           <Text className="text-black font-sregular">{item.text}</Text>
-          <Text className="text-xs text-gray-600 mt-1 font-sregular">
+          <Text className="mt-1 text-xs text-gray-600 font-sregular">
             {item.time}
           </Text>
         </View>
@@ -108,7 +111,7 @@ const ChatPage = () => {
       />
 
       <View className="flex-row items-center p-4 bg-white">
-        <TouchableOpacity className="bg-primary p-4 rounded-full mr-3">
+        <TouchableOpacity className="p-4 mr-3 rounded-full bg-primary">
           <Ionicons name="mic" size={24} color="white" />
         </TouchableOpacity>
 
@@ -117,7 +120,7 @@ const ChatPage = () => {
           className="flex-1 p-3 bg-gray-200 rounded-full"
         />
 
-        <TouchableOpacity className="ml-3 p-2 bg-primary rounded-full">
+        <TouchableOpacity className="p-2 ml-3 rounded-full bg-primary">
           <Ionicons name="send" size={24} color="white" />
         </TouchableOpacity>
       </View>

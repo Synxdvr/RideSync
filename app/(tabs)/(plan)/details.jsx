@@ -115,7 +115,7 @@ const Details = ({ route, tripId }) => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-white px-4">
+    <ScrollView className="flex-1 px-4 bg-white">
       <ScrollView horizontal className="flex-row mb-4">
         {tempDays.map((item) => (
           <View key={item.day} className="flex-row items-center">
@@ -143,13 +143,13 @@ const Details = ({ route, tripId }) => {
                   alignItems: "center",
                 }}
               >
-                <Text className="text-white text-xs font-bold">x</Text>
+                <Text className="text-xs font-bold text-white">x</Text>
               </TouchableOpacity>
             )}
           </View>
         ))}
         <TouchableOpacity
-          className="p-2 bg-gray-200 rounded-full ml-2"
+          className="p-2 ml-2 bg-gray-200 rounded-full"
           onPress={addNewDay}
           disabled={
             tempDays.length >= 7 ||
@@ -169,58 +169,57 @@ const Details = ({ route, tripId }) => {
       </ScrollView>
 
       <View className="flex items-end">
-        {currentDay <= tempDays.length &&
-          tempDays[currentDay - 1]?.attractions.map((attraction, index) => (
-            <View key={index} className="flex-row">
-              <View className="flex items-center justify-center">
-                <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 my-1 rounded-full">
-                  {index + 1}
-                </Text>
-                <View
-                  style={{
-                    borderRightWidth: 2,
-                    borderRightColor: "#d1d5db",
-                    borderStyle: "dashed",
-                    flex: 1,
-                  }}
-                />
-              </View>
-              <View className="flex-1 mx-4 py-4">
-                <TouchableOpacity
-                  className="rounded-lg p-6 mb-3 shadow-2xl"
-                  onPress={() => {
-                    setSelectedAttractionIndex(index);
-                    toggleModal();
-                  }}
-                >
-                  <Text className="font-smedium">{attraction}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => removeAttraction(index)}
-                  style={{
-                    position: "absolute",
-                    top: 10,
-                    right: 10,
-                    opacity:
-                      tempDays[currentDay - 1].attractions.length === 1 ? 0 : 1,
-                  }}
-                >
-                  <FontAwesome6 name="trash" size={20} color="gray" />
-                </TouchableOpacity>
-              </View>
+        {days[currentDay - 1].attractions.map((attraction, index) => (
+          <View key={index} className="flex-row">
+            <View className="flex items-center justify-center">
+              <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 my-1 rounded-full">
+                {index + 1}
+              </Text>
+              <View
+                style={{
+                  borderRightWidth: 2,
+                  borderRightColor: "#d1d5db",
+                  borderStyle: "dashed",
+                  flex: 1,
+                }}
+              />
             </View>
-          ))}
+            <View className="flex-1 mx-4 py-4">
+              <TouchableOpacity
+                className="rounded-lg p-6 mb-3 shadow-2xl"
+                onPress={() => {
+                  setSelectedAttractionIndex(index); // Set index for specific attraction
+                  toggleModal();
+                }}
+              >
+                <Text className="font-smedium">{attraction}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => removeAttraction(index)}
+                style={{
+                  position: "absolute",
+                  top: 10,
+                  right: 10,
+                  opacity:
+                    days[currentDay - 1].attractions.length === 1 ? 0 : 1,
+                }}
+              >
+                <FontAwesome6 name="trash" size={20} color="gray" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
         <View className="flex justify-center items-center w-11/12 mb-16">
-          {tempDays[currentDay - 1]?.attractions.length < 10 ? (
+          {days[currentDay - 1].attractions.length < 10 ? (
             <TouchableOpacity
               className="flex items-center gap-2 bg-primary py-5 px-[125px] mt-3 rounded-lg"
               onPress={addAttractionCard}
             >
               <FontAwesome6 name="plus" size={30} color="white" />
-              <Text className="font-smedium text-white">Add More</Text>
+              <Text className="text-white font-smedium">Add More</Text>
             </TouchableOpacity>
           ) : (
-            <Text className="text-gray-500 font-smedium mt-3">
+            <Text className="mt-3 text-gray-500 font-smedium">
               Max limit of 10 attractions reached!
             </Text>
           )}

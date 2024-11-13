@@ -1,8 +1,23 @@
 import { Stack } from "expo-router";
+import { useContext } from "react";
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const ProfileLayout = () => {
+  const { darkMode } = useContext(DarkModeContext);
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: darkMode ? "black" : "white",
+        },
+        headerTintColor: darkMode ? "white" : "black",
+        headerTitleStyle: {
+          color: darkMode ? "lightblue" : "black",
+          fontFamily: "Satoshi-Bold",
+          fontSize: 24,
+        },
+      }}
+    >
       <Stack.Screen name="profile" options={{ headerShown: false }} initial />
       <Stack.Screen
         name="editprofile"
