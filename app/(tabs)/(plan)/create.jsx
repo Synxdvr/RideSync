@@ -11,7 +11,6 @@ import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
-import firestore from "@react-native-firebase/firestore";
 import storage from "@react-native-firebase/storage"; // Firebase Storage import
 
 const Create = () => {
@@ -25,7 +24,6 @@ const Create = () => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const navigation = useNavigation();
 
-  // Handle Image Upload
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.All,
@@ -35,73 +33,59 @@ const Create = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri); // Corrected image URI access
+      setImage(result.assets[0].uri);
     }
   };
 
-  // Upload Image to Firebase Storage
   const uploadImage = async (uri) => {
-    const fileName = uri.substring(uri.lastIndexOf("/") + 1); // Extract file name from URI
-    const reference = storage().ref(fileName); // Create a reference to Firebase Storage
+    const fileName = uri.substring(uri.lastIndexOf("/") + 1);
+    const reference = storage().ref(fileName);
 
-    await reference.putFile(uri); // Upload image to Firebase Storage
-    const url = await reference.getDownloadURL(); // Get download URL for the uploaded image
+    await reference.putFile(uri);
+    const url = await reference.getDownloadURL();
     return url;
   };
 
-  // Date picker handlers
-  const onStartDateChange = (event, selectedDate) => {
-    const currentDate = selectedDate || startDate;
-    setShowStartDatePicker(false);
-    setStartDate(currentDate);
-  };
+  const prepareTripData = async () => {
+    console.log("Start Date before navigating:", startDate);
+    console.log("End Date before navigating:", endDate);
 
-  const onEndDateChange = (event, selectedDate) => {
-    const currentDate = selectedDate || endDate;
-    setShowEndDatePicker(false);
-    setEndDate(currentDate);
-  };
+    let imageUrl = null;
+    if (image) {
+      imageUrl = await uploadImage(image);
+    }
 
-  // Create Trip with days in Firestore
-  const createTrip = async () => {
-    try {
-      let imageUrl = null;
-      if (image) {
-        imageUrl = await uploadImage(image);
-      }
+    const tripData = {
+      tripName,
+      startDate: startDate.toISOString(), // Convert to ISO string
+      endDate: endDate.toISOString(),
+      isEvent,
+      description: isEvent ? description : "",
+      image: imageUrl,
+    };
 
-      const tripData = {
+    console.log("Navigating with tripData:", tripData); // Log the data being sent
+
+    navigation.navigate("details", {
+      tripData: {
         tripName,
-        startDate: startDate,
-        endDate: endDate,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
         isEvent,
         description: isEvent ? description : "",
         image: imageUrl,
-        createdAt: firestore.FieldValue.serverTimestamp(),
-      };
+      },
+    });
+  };
 
-      const tripRef = await firestore().collection("trips").add(tripData);
+  const onStartDateChange = (event, selectedDate) => {
+    setShowStartDatePicker(false);
+    if (selectedDate) setStartDate(selectedDate);
+  };
 
-      // Create days subcollection and add days between start and end dates
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      let dayCounter = 1;
-
-      while (start <= end) {
-        const dayRef = tripRef.collection("days").doc();
-        await dayRef.set({
-          dayDate: start,
-          createdAt: firestore.FieldValue.serverTimestamp(),
-          [`day_${dayCounter}`]: true,
-        });
-        start.setDate(start.getDate() + 1); // Increment to next day
-        dayCounter++;
-      }
-
-      navigation.navigate("details", { tripId: tripRef.id });
-    } catch (error) {
-      console.error("Error creating trip:", error);
-    }
+  const onEndDateChange = (event, selectedDate) => {
+    setShowEndDatePicker(false);
+    if (selectedDate) setEndDate(selectedDate);
   };
 
   return (
@@ -143,7 +127,6 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onStartDateChange}
-            className="font-sregular"
           />
         )}
 
@@ -161,7 +144,6 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onEndDateChange}
-            className="font-sregular"
           />
         )}
 
@@ -184,16 +166,16 @@ const Create = () => {
           </View>
         )}
 
-        {/* Buttons */}
-        <View className="items-center w-full">
+        {/* Next and Cancel Buttons */}
+        <View className="flex-row justify-between">
           <TouchableOpacity
-            className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
-            onPress={createTrip}
+            className="bg-[#0883AA] p-4 rounded-lg w-[45%] items-center"
+            onPress={prepareTripData}
           >
             <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
+            className="border border-[#0883AA] p-4 rounded-lg w-[45%] items-center"
             onPress={() => navigation.navigate("plan")}
           >
             <Text className="font-sbold text-[#0883AA]">Cancel</Text>
