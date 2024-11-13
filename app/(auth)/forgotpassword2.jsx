@@ -1,43 +1,29 @@
-import React, { useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, Alert } from "react-native";
+import React from "react";
+import { View, Text, TouchableOpacity, Alert } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { sendOTPEmail } from "../../lib/sendgrid"; // Import the function to send OTP email
+import { auth } from "../../lib/firebase"; // Import Firebase's auth
 
-const forgotpassword2 = () => {
+const ForgotPassword2 = () => {
   const route = useRoute();
   const { email } = route.params; // Correctly access the email parameter
   const navigation = useNavigation();
-  const [otp, setOtp] = useState("");
-  const [sentOtp, setSentOtp] = useState(null);
 
-  const handleResendOTP = async () => {
+  const handleResendEmail = async () => {
     try {
-      const response = await sendOTPEmail(email); // Send OTP email using SendGrid
-      setSentOtp(response.otp);
+      await auth.sendPasswordResetEmail(email);
       Alert.alert(
-        "OTP Sent",
-        `A new OTP has been sent to ${email}. Please check your email and enter the OTP to verify.`
+        "Email Sent",
+        `A password reset email has been sent to ${email}. Please check your email to reset your password.`
       );
     } catch (error) {
-      console.error("Error resending OTP email:", error);
+      console.error("Error resending email:", error);
       Alert.alert("Error", error.message);
     }
   };
 
-  const handleProceedToReset = async () => {
-    try {
-      const doc = await admin.firestore().collection("otps").doc(email).get();
-      if (doc.exists && doc.data().otp === otp) {
-        Alert.alert("Success", "OTP verified successfully!");
-        navigation.navigate("forgotpassword3", { email });
-      } else {
-        Alert.alert("Error", "Invalid OTP. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error verifying OTP:", error);
-      Alert.alert("Error", error.message);
-    }
+  const handleBackToLogin = () => {
+    navigation.navigate("login");
   };
 
   return (
@@ -52,30 +38,23 @@ const forgotpassword2 = () => {
         Check Your Email
       </Text>
       <Text className="text-base font-smedium text-gray-600 mb-10 text-left w-full">
-        We have sent an OTP to {email}. Please check your email and enter the
-        OTP to verify.
+        We sent an email! Please follow the steps in the email to reset your
+        password.
       </Text>
-      <TextInput
-        placeholder="Enter OTP"
-        className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium w-full mb-4"
-        value={otp}
-        onChangeText={setOtp}
-        keyboardType="numeric"
-      />
       <TouchableOpacity
         className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
-        onPress={handleResendOTP}
+        onPress={handleResendEmail}
       >
-        <Text className="font-sbold text-black">Resend OTP</Text>
+        <Text className="font-sbold text-black">Resend Email</Text>
       </TouchableOpacity>
       <TouchableOpacity
         className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
-        onPress={handleProceedToReset}
+        onPress={handleBackToLogin}
       >
-        <Text className="font-sbold text-black">Proceed to Reset Password</Text>
+        <Text className="font-sbold text-black">Back to login</Text>
       </TouchableOpacity>
     </View>
   );
 };
 
-export default forgotpassword2;
+export default ForgotPassword2;

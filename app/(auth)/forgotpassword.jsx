@@ -11,27 +11,28 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
-import { sendOTPEmail } from "../../lib/sendgrid"; // Import the function to send OTP email
+import { auth } from "../../lib/firebase"; // Import Firebase's auth
+import { sendPasswordResetEmail } from "@react-native-firebase/auth";
 
 const forgotpassword = () => {
   const [email, setEmail] = useState("");
   const navigation = useNavigation();
 
-  const handleSendOTP = async () => {
+  const handleForgotPassword = async () => {
     if (!email) {
       Alert.alert("Error", "Please enter your email.");
       return;
     }
 
     try {
-      await sendOTPEmail(email); // Send OTP email using SendGrid
+      await sendPasswordResetEmail(auth(), email.trim().toLowerCase());
       Alert.alert(
-        "OTP Sent",
-        `An OTP has been sent to ${email}. Please check your email and enter the OTP to verify.`
+        "Verification Email Sent",
+        `A verification email has been sent to ${email}. Please check your email and follow the instructions to reset your password.`
       );
       navigation.navigate("forgotpassword2", { email });
     } catch (error) {
-      console.error("Error sending OTP email:", error);
+      console.error("Error sending password reset email:", error);
       Alert.alert("Error", error.message);
     }
   };
@@ -55,6 +56,9 @@ const forgotpassword = () => {
           <Text className="text-3xl font-sbold text-gray-800 mb-5 mt-10 text-left w-full">
             Forgot Password
           </Text>
+          <Text className="text-base font-smedium text-gray-600 mb-10 text-left w-full">
+            Don’t worry! It happens. Please enter the valid email address.
+          </Text>
 
           {/* Email Input */}
           <TextInput
@@ -66,10 +70,10 @@ const forgotpassword = () => {
             keyboardType="email-address"
           />
 
-          {/* Send OTP Button */}
+          {/* Submit Button */}
           <TouchableOpacity
             className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
-            onPress={handleSendOTP}
+            onPress={handleForgotPassword}
           >
             <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
