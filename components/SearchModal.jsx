@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useContext } from "react";
 import {
   Modal,
   SafeAreaView,
@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { DarkModeContext } from "../context/Darkmode";
 
 const RECENT_SEARCHES_KEY = "recent_searches";
 
@@ -21,6 +22,7 @@ const SearchModal = ({
   searchHistory,
   handleRecentSearchSelect,
 }) => {
+  const { darkMode } = useContext(DarkModeContext);
   const googlePlacesRef = useRef(null);
   const textInputRef = useRef(null);
   const [search, setSearch] = useState("");
@@ -104,10 +106,13 @@ const SearchModal = ({
       onShow={() => textInputRef.current?.focus()}
     >
       <KeyboardAvoidingView behavior="height" className="flex-1">
-        <SafeAreaView className="flex-1 bg-white p-5">
+        <SafeAreaView
+          className={`flex-1 p-5 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+        >
           <GooglePlacesAutocomplete
             ref={googlePlacesRef}
             placeholder="Search"
+            placeholderTextColor={darkMode ? "white" : "gray"}
             onPress={(data, details = null) => {
               handlePlaceSelectWithSave(data, details);
             }}
@@ -119,7 +124,7 @@ const SearchModal = ({
             }}
             styles={{
               textInputContainer: {
-                backgroundColor: "white",
+                backgroundColor: darkMode ? "gray" : "white",
                 borderRadius: 50,
                 shadowColor: "#000",
                 shadowOffset: { width: 0, height: 2 },
@@ -133,16 +138,20 @@ const SearchModal = ({
                 alignItems: "center",
               },
               textInput: {
-                backgroundColor: "white",
+                backgroundColor: darkMode ? "gray" : "white",
                 borderRadius: 50,
                 height: 30,
                 fontSize: 16,
                 fontFamily: "smedium",
+                color: darkMode ? "white" : "black",
               },
               listView: {
-                backgroundColor: "white",
+                backgroundColor: darkMode ? "#0D0D0D" : "white",
                 borderRadius: 10,
                 fontFamily: "sregular",
+              },
+              row: {
+                backgroundColor: darkMode ? "#0D0D0D" : "white",
               },
             }}
             onFail={(error) => console.error(error)}
@@ -153,18 +162,29 @@ const SearchModal = ({
             renderRow={(item) => {
               const { main_text, secondary_text } = item.structured_formatting;
               return (
-                <View className="flex-1 border-b border-gray-300">
-                  <Text className="font-sbold text-lg text-black">
+                <View
+                  className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+                >
+                  <Text
+                    className={`text-lg font-sbold ${
+                      darkMode ? "text-white" : "text-black"
+                    }`}
+                  >
                     {main_text}
                   </Text>
-                  <Text className="font-sregular text-sm" numberOfLines={1}>
+                  <Text
+                    className={`text-sm font-sregular ${
+                      darkMode ? "text-gray-400" : "text-gray-600"
+                    }`}
+                    numberOfLines={1}
+                  >
                     {secondary_text}
                   </Text>
                 </View>
               );
             }}
             listEmptyComponent={
-              <Text className="font-sregular text-sm text-gray-500">
+              <Text className="text-sm text-gray-500 font-sregular">
                 No results found
               </Text>
             }
@@ -191,13 +211,21 @@ const SearchModal = ({
                       : handlePlaceSelectWithSave(item)
                   }
                   underlayColor="#d3d3d3"
-                  className="rounded-lg border-b border-gray-300"
+                  className="border-b border-gray-300 rounded-lg"
                 >
                   <View className="flex-1 p-2">
-                    <Text className="font-sbold text-lg text-black">
+                    <Text
+                      className={`text-lg font-sbold ${
+                        darkMode ? "text-white" : "text-black"
+                      }`}
+                    >
                       {main_text}
                     </Text>
-                    <Text className="font-sregular text-sm">
+                    <Text
+                      className={`text-sm font-sregular ${
+                        darkMode ? "text-gray-400" : "text-gray-600"
+                      }`}
+                    >
                       {secondary_text}
                     </Text>
                   </View>
@@ -206,14 +234,20 @@ const SearchModal = ({
             }}
             ListHeaderComponent={() =>
               search === "" ? (
-                <View className="flex-row justify-between items-center mb-2">
-                  <Text className="font-sbold text-lg">Recent Searches</Text>
+                <View className="flex-row items-center justify-between mb-2">
+                  <Text
+                    className={`text-lg font-sbold ${
+                      darkMode ? "text-white" : "text-black"
+                    }`}
+                  >
+                    Recent Searches
+                  </Text>
                   <TouchableOpacity
                     onPress={clearRecentSearches}
                     underlayColor="#d3d3d3"
                     className="p-2"
                   >
-                    <Text className="font-sregular text-sm text-red-500">
+                    <Text className="text-sm text-red-500 font-sregular">
                       Clear
                     </Text>
                   </TouchableOpacity>
@@ -222,12 +256,12 @@ const SearchModal = ({
             }
             ListEmptyComponent={() =>
               combinedData.length === 0 ? (
-                <Text className="font-sregular text-sm text-gray-500">
+                <Text className="text-sm text-gray-500 font-sregular">
                   {search === "" ? "No recent searches found." : null}
                 </Text>
               ) : null
             }
-            className="absolute top-20 w-full left-5 z-10"
+            className="absolute z-10 w-full top-20 left-5"
             keyboardShouldPersistTaps="always"
           />
         </SafeAreaView>

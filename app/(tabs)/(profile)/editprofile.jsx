@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -13,8 +13,11 @@ import {
 import auth from "@react-native-firebase/auth";
 import firestore from "@react-native-firebase/firestore";
 import { launchImageLibrary } from "react-native-image-picker";
+import { DarkModeContext } from "../../../context/Darkmode";
+import Feather from "@expo/vector-icons/Feather";
 
 const EditProfile = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [editName, setEditName] = useState(false);
@@ -117,7 +120,7 @@ const EditProfile = () => {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
     >
-      <ScrollView className="flex-1 bg-white">
+      <ScrollView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
         <View className="px-6 py-8">
           <View className="items-center mb-6">
             <TouchableOpacity
@@ -141,14 +144,19 @@ const EditProfile = () => {
           </View>
 
           {/* Full Name */}
-          <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-xl font-sbold">Full Name</Text>
+          <View className="flex-row items-center justify-between mb-4">
+            <Text
+              className={`text-xl font-sbold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              Full Name
+            </Text>
             <TouchableOpacity onPress={() => setEditName(!editName)}>
-              <Image
-                source={{
-                  uri: "https://img.icons8.com/ios/50/000000/edit.png",
-                }}
-                className="w-6 h-6"
+              <Feather
+                name="edit"
+                size={24}
+                color={`${darkMode ? "white" : "black"}`}
               />
             </TouchableOpacity>
           </View>
@@ -159,26 +167,35 @@ const EditProfile = () => {
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="First Name"
-                className="flex-1 mr-2 p-2 border border-gray-300 rounded font-sregular"
+                className={`flex-1 p-2 mr-2 border border-gray-300 rounded font-sregular ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
               />
               <TextInput
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder="Last Name"
-                className="flex-1 p-2 border border-gray-300 rounded font-sregular"
+                className={`flex-1 p-2 border border-gray-300 rounded font-sregular ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
               />
             </View>
           )}
 
           {/* Password */}
-          <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-xl font-sbold">Password</Text>
+          <View className="flex-row items-center justify-between mb-4">
+            <Text
+              className={`text-xl font-sbold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              Password
+            </Text>
             <TouchableOpacity onPress={() => setEditPassword(!editPassword)}>
-              <Image
-                source={{
-                  uri: "https://img.icons8.com/ios/50/000000/edit.png",
-                }}
-                className="w-6 h-6"
+              <Feather
+                name="edit"
+                size={24}
+                color={`${darkMode ? "white" : "black"}`}
               />
             </TouchableOpacity>
           </View>
@@ -189,37 +206,42 @@ const EditProfile = () => {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Current Password"
+                placeholderTextColor={darkMode ? "white" : "black"}
                 secureTextEntry
-                className="mb-4 p-2 border border-gray-300 rounded font-sregular"
+                className={`p-2 mb-4 border border-gray-300 rounded font-sregular ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
               />
               <TextInput
                 value={newPassword}
                 onChangeText={setNewPassword}
                 placeholder="New Password"
+                placeholderTextColor={darkMode ? "white" : "black"}
                 secureTextEntry
-                className="mb-4 p-2 border border-gray-300 rounded font-sregular"
+                className="p-2 mb-4 border border-gray-300 rounded font-sregular"
               />
               <TextInput
                 value={confirmNewPassword}
                 onChangeText={setConfirmNewPassword}
                 placeholder="Confirm New Password"
+                placeholderTextColor={darkMode ? "white" : "black"}
                 secureTextEntry
-                className="mb-4 p-2 border border-gray-300 rounded font-sregular"
+                className="p-2 mb-4 border border-gray-300 rounded font-sregular"
               />
             </>
           )}
 
           {/* Error message */}
           {error ? (
-            <Text className="text-red-500 mb-4 font-sregular">{error}</Text>
+            <Text className="mb-4 text-red-500 font-sregular">{error}</Text>
           ) : null}
 
           {/* Submit Button */}
           <TouchableOpacity
             onPress={handleProfileUpdate}
-            className="bg-primary py-3 rounded"
+            className="py-3 rounded bg-primary"
           >
-            <Text className="text-white text-center font-sbold">
+            <Text className="text-center text-white font-sbold">
               Save Changes
             </Text>
           </TouchableOpacity>

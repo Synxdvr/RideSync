@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import { SafeAreaView, TouchableHighlight, Keyboard } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
@@ -12,8 +12,10 @@ import * as Location from "expo-location";
 import LottieView from "lottie-react-native";
 import { router } from "expo-router";
 import { getDistance } from "geolib";
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const maps = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [location, setLocation] = useState(null);
   const [region, setRegion] = useState(null);
   const [marker, setMarker] = useState(null);
@@ -170,7 +172,7 @@ const maps = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       {location ? (
         <>
           <MapComponent
@@ -188,11 +190,17 @@ const maps = () => {
           />
           <Header setModalVisible={setModalVisible} />
           <TouchableHighlight
-            className="absolute p-3 bg-white border border-gray-300 rounded-full shadow-lg bottom-7 right-7"
+            className={`absolute p-3 ${
+              darkMode ? "bg-darkmode-lightgray" : "bg-white"
+            } border border-gray-300 rounded-full shadow-lg bottom-7 right-7`}
             onPress={centerMapOnUser}
             underlayColor="#DDDDDD"
           >
-            <Ionicons name="locate" size={30} color="black" />
+            <Ionicons
+              name="locate"
+              size={30}
+              color={darkMode ? "white" : "black"}
+            />
           </TouchableHighlight>
           <SearchModal
             modalVisible={modalVisible}

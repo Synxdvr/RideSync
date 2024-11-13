@@ -1,4 +1,3 @@
-import { Text } from "react-native";
 import {
   Feather,
   FontAwesome5,
@@ -6,9 +5,13 @@ import {
   MaterialCommunityIcons,
   AntDesign,
 } from "@expo/vector-icons";
+import { useContext } from "react";
+import { Text } from "react-native";
 import { Tabs } from "expo-router";
+import { DarkModeContext } from "../../context/Darkmode";
 
 const TabsLayout = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const getIcon = (name, color, size) => {
     switch (name) {
       case "home":
@@ -44,18 +47,22 @@ const TabsLayout = () => {
     <Tabs
       screenOptions={({ route }) => ({
         tabBarActiveTintColor: "#0883AA",
-        tabBarInactiveTintColor: "#00000099",
+        tabBarInactiveTintColor: darkMode ? "#929292" : "#00000099",
         tabBarStyle: {
           height: 70,
           paddingBottom: 5,
-          backgroundColor: "#A9C2E4",
+          backgroundColor: darkMode ? "#292E2E" : "#A9C2E4",
         },
         tabBarHideOnKeyboard: true,
         tabBarIcon: ({ focused, color }) =>
           getIcon(route.name, color, focused ? 30 : 25),
         tabBarLabel: ({ focused }) =>
           focused ? (
-            <Text className="font-sbold text-sm">
+            <Text
+              className={`text-sm font-sbold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
               {screens.find((screen) => screen.name === route.name)?.label}
             </Text>
           ) : null,

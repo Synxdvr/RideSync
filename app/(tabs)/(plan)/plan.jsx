@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -10,10 +10,12 @@ import {
 import { router } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const { height } = Dimensions.get("window");
 
 const Plan = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [showButtons, setShowButtons] = useState(false);
   const [selectedTrip, setSelectedTrip] = useState("ongoing");
 

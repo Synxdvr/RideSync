@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import images from "../../../constants/images";
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const Notification = () => {
   // Example notifications
+  const { darkMode } = useContext(DarkModeContext);
   const [notifications, setNotifications] = useState([
     {
       id: 1,
@@ -78,13 +80,19 @@ const Notification = () => {
   }, {});
 
   return (
-    <View className="flex-1 p-4">
+    <View className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       {/* Notifications List */}
       <ScrollView className="flex-1">
         {Object.keys(groupedNotifications).map((date) => (
           <View key={date}>
             {/* Date header */}
-            <Text className="text-lg font-bold mb-2 font-sbold">{date}</Text>
+            <Text
+              className={`mb-2 text-lg font-sbold ${
+                darkMode ? "text-darkmode-lightgreen" : "text-black"
+              }`}
+            >
+              {date}
+            </Text>
 
             {groupedNotifications[date].map((notification) => (
               <TouchableOpacity
@@ -94,16 +102,24 @@ const Notification = () => {
                 {/* Notification Left Side (Image) */}
                 <Image
                   source={notification.image}
-                  className="rounded-3xl mr-3 w-12 h-12"
+                  className="w-12 h-12 mr-3 rounded-3xl"
                   resizeMode="cover"
                 />
 
                 {/* Notification Text Details */}
                 <View className="flex-1">
-                  <Text className="text-lg font-sbold">
+                  <Text
+                    className={`text-lg font-sbold ${
+                      darkMode ? "text-darkmode-lightblue" : "text-black"
+                    }`}
+                  >
                     {notification.name}
                   </Text>
-                  <Text className="text-lg font-smedium">
+                  <Text
+                    className={`text-lg font-smedium ${
+                      darkMode ? "text-white" : "text-black"
+                    }`}
+                  >
                     {notification.message}
                   </Text>
                   <Text className="text-sm text-gray-500 font-sregular">
@@ -115,21 +131,25 @@ const Notification = () => {
                 </View>
 
                 {/* Right Side Arrow Icon */}
-                <Ionicons name="chevron-forward" size={24} color="#000" />
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={`${darkMode ? "white" : "black"}`}
+                />
               </TouchableOpacity>
             ))}
           </View>
         ))}
 
         {notifications.length === 0 && (
-          <View className="flex-1 justify-center items-center mt-5">
+          <View className="items-center justify-center flex-1 mt-5">
             {/* No notifications image */}
             <Image
               source={images.nonotif}
-              className="w-full aspect-square mx-5"
+              className="w-full mx-5 aspect-square"
               resizeMode="contain"
             />
-            <Text className="text-lg text-gray-500 text-center font-sbold">
+            <Text className="text-lg text-center text-gray-500 font-sbold">
               You have no notifications
             </Text>
           </View>
