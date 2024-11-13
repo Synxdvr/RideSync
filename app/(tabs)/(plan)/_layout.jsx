@@ -25,14 +25,25 @@ const PlanLayout = () => {
         options={{
           headerTitle: () => (
             <View className="flex items-center py-3">
-              <Text className="text-lg font-sbold">Trip Details Plan</Text>
-              <Text className="font-sregular">Batch Trip</Text>
+              <Text
+                className={`text-lg font-sbold ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
+              >
+                Trip Details Plan
+              </Text>
+              <Text
+                className={`font-sregular ${
+                  darkMode ? "text-gray-400" : "text-gray-600"
+                }`}
+              >
+                Batch Trip
+              </Text>
             </View>
           ),
           headerTitleAlign: "center",
         }}
       />
-      <Stack.Screen name="places" options={{ title: "Places" }} initial />
       <Stack.Screen name="suggest" options={{ headerShown: false }} initial />
     </Stack>
   );

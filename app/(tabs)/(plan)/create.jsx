@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,11 +11,10 @@ import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
+import firestore from "@react-native-firebase/firestore";
 import storage from "@react-native-firebase/storage"; // Firebase Storage import
-import { DarkModeContext } from "../../../context/Darkmode";
 
 const Create = () => {
-  const { darkMode } = useContext(DarkModeContext);
   const [tripName, setTripName] = useState("");
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
@@ -26,6 +25,7 @@ const Create = () => {
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const navigation = useNavigation();
 
+  // Handle Image Upload
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.All,
@@ -35,110 +35,104 @@ const Create = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri);
+      setImage(result.assets[0].uri); // Corrected image URI access
     }
   };
 
+  // Upload Image to Firebase Storage
   const uploadImage = async (uri) => {
-    const fileName = uri.substring(uri.lastIndexOf("/") + 1);
-    const reference = storage().ref(fileName);
+    const fileName = uri.substring(uri.lastIndexOf("/") + 1); // Extract file name from URI
+    const reference = storage().ref(fileName); // Create a reference to Firebase Storage
 
-    await reference.putFile(uri);
-    const url = await reference.getDownloadURL();
+    await reference.putFile(uri); // Upload image to Firebase Storage
+    const url = await reference.getDownloadURL(); // Get download URL for the uploaded image
     return url;
   };
 
-  const prepareTripData = async () => {
-    console.log("Start Date before navigating:", startDate);
-    console.log("End Date before navigating:", endDate);
-
-    let imageUrl = null;
-    if (image) {
-      imageUrl = await uploadImage(image);
-    }
-
-    const tripData = {
-      tripName,
-      startDate: startDate.toISOString(), // Convert to ISO string
-      endDate: endDate.toISOString(),
-      isEvent,
-      description: isEvent ? description : "",
-      image: imageUrl,
-    };
-
-    console.log("Navigating with tripData:", tripData); // Log the data being sent
-
-    navigation.navigate("details", {
-      tripData: {
-        tripName,
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
-        isEvent,
-        description: isEvent ? description : "",
-        image: imageUrl,
-      },
-    });
-  };
-
+  // Date picker handlers
   const onStartDateChange = (event, selectedDate) => {
+    const currentDate = selectedDate || startDate;
     setShowStartDatePicker(false);
-    if (selectedDate) setStartDate(selectedDate);
+    setStartDate(currentDate);
   };
 
   const onEndDateChange = (event, selectedDate) => {
+    const currentDate = selectedDate || endDate;
     setShowEndDatePicker(false);
-    if (selectedDate) setEndDate(selectedDate);
+    setEndDate(currentDate);
+  };
+
+  // Create Trip with days in Firestore
+  const createTrip = async () => {
+    try {
+      let imageUrl = null;
+      if (image) {
+        imageUrl = await uploadImage(image);
+      }
+
+      const tripData = {
+        tripName,
+        startDate: startDate,
+        endDate: endDate,
+        isEvent,
+        description: isEvent ? description : "",
+        image: imageUrl,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+      };
+
+      const tripRef = await firestore().collection("trips").add(tripData);
+
+      // Create days subcollection and add days between start and end dates
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      let dayCounter = 1;
+
+      while (start <= end) {
+        const dayRef = tripRef.collection("days").doc();
+        await dayRef.set({
+          dayDate: start,
+          createdAt: firestore.FieldValue.serverTimestamp(),
+          [`day_${dayCounter}`]: true,
+        });
+        start.setDate(start.getDate() + 1); // Increment to next day
+        dayCounter++;
+      }
+
+      navigation.navigate("details", { tripId: tripRef.id });
+    } catch (error) {
+      console.error("Error creating trip:", error);
+    }
   };
 
   return (
-    <View className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+    <View className="flex-1 p-4">
       <ScrollView className="flex-1">
         {/* Image Uploader */}
         <TouchableOpacity
           onPress={pickImage}
-          className="items-center justify-center mb-5 overflow-hidden border border-gray-300 rounded-lg h-52"
+          className="mb-5 items-center justify-center h-52 border border-gray-300 rounded-lg overflow-hidden"
         >
           {image ? (
             <Image source={{ uri: image }} className="w-full h-full" />
           ) : (
-            <View
-              className={`items-center justify-center w-full h-full ${
-                darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
-              }`}
-            >
-              <Text
-                className={`font-smedium ${
-                  darkMode ? "text-white" : "text-black"
-                }`}
-              >
-                Upload Image
-              </Text>
+            <View className="items-center justify-center h-full w-full bg-gray-200">
+              <Text className="font-smedium">Upload Image</Text>
             </View>
           )}
         </TouchableOpacity>
+
         {/* Trip Name Input */}
-        <Text
-          className={`mb-2 font-smedium ${
-            darkMode ? "text-white" : "text-black"
-          }`}
-        >
-          Trip Name
-        </Text>
+        <Text className="font-smedium mb-2">Trip Name</Text>
         <TextInput
-          className="h-10 px-3 mb-4 border border-gray-300 rounded-lg"
+          className="h-10 border border-gray-300 rounded-lg px-3 mb-4"
           value={tripName}
           onChangeText={setTripName}
         />
+
         {/* Start Date Input */}
-        <Text
-          className={`mb-2 font-smedium ${
-            darkMode ? "text-white" : "text-black"
-          }`}
-        >
-          Start Date
-        </Text>
+        <Text className="font-smedium mb-2">Start Date</Text>
         <TouchableOpacity
-          className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
+          className="h-10 border border-gray-300 rounded-lg px-3 mb-4 justify-center font-sregular"
           onPress={() => setShowStartDatePicker(true)}
         >
           <Text className="font-sregular">{startDate.toDateString()}</Text>
@@ -149,18 +143,14 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onStartDateChange}
+            className="font-sregular"
           />
         )}
+
         {/* End Date Input */}
-        <Text
-          className={`mb-2 font-smedium ${
-            darkMode ? "text-white" : "text-black"
-          }`}
-        >
-          End Date
-        </Text>
+        <Text className="font-smedium mb-2">End Date</Text>
         <TouchableOpacity
-          className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
+          className="h-10 border border-gray-300 rounded-lg px-3 mb-4 justify-center font-sregular"
           onPress={() => setShowEndDatePicker(true)}
         >
           <Text className="font-sregular">{endDate.toDateString()}</Text>
@@ -171,38 +161,22 @@ const Create = () => {
             mode="date"
             display="default"
             onChange={onEndDateChange}
+            className="font-sregular"
           />
         )}
+
         {/* Checkbox */}
         <View className="flex-row items-center mb-4">
-          <CheckBox
-            value={isEvent}
-            onValueChange={setIsEvent}
-            tintColors={{
-              true: darkMode ? "#fff" : "#000",
-              false: darkMode ? "#fff" : "#000",
-            }}
-          />
-          <Text
-            className={`ml-2 font-smedium ${
-              darkMode ? "text-white" : "text-black"
-            }`}
-          >
-            Set as Event
-          </Text>
+          <CheckBox value={isEvent} onValueChange={setIsEvent} />
+          <Text className="ml-2 font-smedium">Set as Event</Text>
         </View>
+
         {/* Conditionally Show Description Input */}
         {isEvent && (
           <View>
-            <Text
-              className={`mb-2 font-smedium ${
-                darkMode ? "text-white" : "text-black"
-              }`}
-            >
-              Description
-            </Text>
+            <Text className="font-smedium mb-2">Description</Text>
             <TextInput
-              className="px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top"
+              className="h-28 border border-gray-300 rounded-lg px-3 mb-4 text-top"
               value={description}
               onChangeText={setDescription}
               multiline
@@ -213,13 +187,13 @@ const Create = () => {
         {/* Next and Cancel Buttons */}
         <View className="flex-row justify-between">
           <TouchableOpacity
-            className="bg-[#0883AA] p-4 rounded-lg w-[45%] items-center"
-            onPress={prepareTripData}
+            className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
+            onPress={createTrip}
           >
-            <Text className="text-black font-sbold">Next</Text>
+            <Text className="font-sbold text-black">Next</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="border border-[#0883AA] p-4 rounded-lg w-[45%] items-center"
+            className="border border-[#0883AA] p-4 rounded-lg w-[90%] items-center"
             onPress={() => navigation.navigate("plan")}
           >
             <Text className="font-sbold text-[#0883AA]">Cancel</Text>

@@ -1,14 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import Places from "./places";
+import { Places } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
+import { useLocalSearchParams } from "expo-router";
+import { DarkModeContext } from "../../../context/Darkmode";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 
-const Details = ({ route, tripId }) => {
-  const { tripData } = route.params;
-  console.log("Received tripData:", tripData);
+const Details = ({ tripId }) => {
+  const { tripData } = useLocalSearchParams();
 
-  let startDate, endDate;
+  if (!tripData) {
+    console.error("Route or tripData is missing");
+    return null;
+  }
+
+  let parsedTripData;
+  try {
+    parsedTripData = JSON.parse(tripData);
+  } catch (error) {
+    return null;
+  }
+
+  const startDate = parsedTripData.startDate
+    ? new Date(parsedTripData.startDate)
+    : undefined;
+  const endDate = parsedTripData.endDate
+    ? new Date(parsedTripData.endDate)
+    : undefined;
+
+  if (!startDate || !endDate || isNaN(startDate) || isNaN(endDate)) {
+    console.error("Invalid startDate or endDate");
+    return null;
+  }
 
   const totalDays =
     Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
@@ -25,6 +49,7 @@ const Details = ({ route, tripId }) => {
     return initialDays;
   });
 
+  const { darkMode } = useContext(DarkModeContext);
   const [currentDay, setCurrentDay] = useState(1);
   const [isModalVisible, setModalVisible] = useState(false);
   const [selectedAttractionIndex, setSelectedAttractionIndex] = useState(null);
@@ -115,7 +140,9 @@ const Details = ({ route, tripId }) => {
   };
 
   return (
-    <ScrollView className="flex-1 px-4 bg-white">
+    <ScrollView
+      className={`flex-1 px-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+    >
       <ScrollView horizontal className="flex-row mb-4">
         {tempDays.map((item) => (
           <View key={item.day} className="flex-row items-center">
@@ -127,23 +154,25 @@ const Details = ({ route, tripId }) => {
               } px-4 py-2`}
               onPress={() => setCurrentDay(item.day)}
             >
-              <Text className="text-lg font-sbold">{`Day ${item.day}`}</Text>
-              <Text className="text-gray-500 font-sregular text-xs">
+              <Text
+                className={`text-lg font-sbold ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
+              >{`Day ${item.day}`}</Text>
+              <Text
+                className={`text-xs font-sregular ${
+                  darkMode ? "text-gray-400" : "text-gray-600"
+                }`}
+              >
                 {item.date.toDateString()}
               </Text>
             </TouchableOpacity>
             {item.day !== 1 && (
               <TouchableOpacity
                 onPress={() => removeDay(item.day)}
-                className="ml-2 rounded-full bg-[#0883AA] p-1"
-                style={{
-                  width: 20,
-                  height: 20,
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
+                className="ml-2 w-5 h-5 justify-center items-center rounded-full bg-[#0883AA]"
               >
-                <Text className="text-xs font-bold text-white">x</Text>
+                <FontAwesome name="close" size={15} color="white" />
               </TouchableOpacity>
             )}
           </View>
@@ -169,24 +198,50 @@ const Details = ({ route, tripId }) => {
       </ScrollView>
 
       <View className="flex items-end">
-        {days[currentDay - 1].attractions.map((attraction, index) => (
-          <View key={index} className="flex-row">
-            <View className="flex items-center justify-center">
-              <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 my-1 rounded-full">
-                {index + 1}
-              </Text>
-              <View
-                style={{
-                  borderRightWidth: 2,
-                  borderRightColor: "#d1d5db",
-                  borderStyle: "dashed",
-                  flex: 1,
-                }}
-              />
+        {currentDay <= tempDays.length &&
+          tempDays[currentDay - 1]?.attractions.map((attraction, index) => (
+            <View key={index} className="flex-row">
+              <View className="flex items-center justify-center">
+                <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 my-1 rounded-full">
+                  {index + 1}
+                </Text>
+                <View
+                  style={{
+                    borderRightWidth: 2,
+                    borderRightColor: "#d1d5db",
+                    borderStyle: "dashed",
+                    flex: 1,
+                  }}
+                />
+              </View>
+              <View className="flex-1 mx-4 py-4">
+                <TouchableOpacity
+                  className="rounded-lg p-6 mb-3 shadow-2xl"
+                  onPress={() => {
+                    setSelectedAttractionIndex(index);
+                    toggleModal();
+                  }}
+                >
+                  <Text className="font-smedium">{attraction}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => removeAttraction(index)}
+                  style={{
+                    position: "absolute",
+                    top: 10,
+                    right: 10,
+                    opacity:
+                      tempDays[currentDay - 1].attractions.length === 1 ? 0 : 1,
+                  }}
+                >
+                  <FontAwesome6 name="trash" size={20} color="gray" />
+                </TouchableOpacity>
+              </View>
             </View>
-            <View className="flex-1 mx-4 py-4">
+<<<<<<<<< Temporary merge branch 1
+            <View className="flex-1 py-4 mx-4">
               <TouchableOpacity
-                className="rounded-lg p-6 mb-3 shadow-2xl"
+                className="p-6 mb-3 rounded-lg shadow-2xl"
                 onPress={() => {
                   setSelectedAttractionIndex(index); // Set index for specific attraction
                   toggleModal();
@@ -209,8 +264,13 @@ const Details = ({ route, tripId }) => {
             </View>
           </View>
         ))}
-        <View className="flex justify-center items-center w-11/12 mb-16">
+        <View className="flex items-center justify-center w-11/12 mb-16">
           {days[currentDay - 1].attractions.length < 10 ? (
+=========
+          ))}
+        <View className="flex justify-center items-center w-11/12 mb-16">
+          {tempDays[currentDay - 1]?.attractions.length < 10 ? (
+>>>>>>>>> Temporary merge branch 2
             <TouchableOpacity
               className="flex items-center gap-2 bg-primary py-5 px-[125px] mt-3 rounded-lg"
               onPress={addAttractionCard}
