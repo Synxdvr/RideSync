@@ -1,14 +1,38 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
-import Places from "./places";
+import { Places } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
+import { useLocalSearchParams } from "expo-router";
+import { DarkModeContext } from "../../../context/Darkmode";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 
-const Details = ({ route, tripId }) => {
-  const { tripData } = route.params;
-  console.log("Received tripData:", tripData);
+const Details = ({ tripId }) => {
+  const { tripData } = useLocalSearchParams();
 
-  let startDate, endDate;
+  if (!tripData) {
+    console.error("Route or tripData is missing");
+    return null;
+  }
+
+  let parsedTripData;
+  try {
+    parsedTripData = JSON.parse(tripData);
+  } catch (error) {
+    return null;
+  }
+
+  const startDate = parsedTripData.startDate
+    ? new Date(parsedTripData.startDate)
+    : undefined;
+  const endDate = parsedTripData.endDate
+    ? new Date(parsedTripData.endDate)
+    : undefined;
+
+  if (!startDate || !endDate || isNaN(startDate) || isNaN(endDate)) {
+    console.error("Invalid startDate or endDate");
+    return null;
+  }
 
   const totalDays =
     Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
@@ -25,6 +49,7 @@ const Details = ({ route, tripId }) => {
     return initialDays;
   });
 
+  const { darkMode } = useContext(DarkModeContext);
   const [currentDay, setCurrentDay] = useState(1);
   const [isModalVisible, setModalVisible] = useState(false);
   const [selectedAttractionIndex, setSelectedAttractionIndex] = useState(null);
@@ -115,7 +140,9 @@ const Details = ({ route, tripId }) => {
   };
 
   return (
-    <ScrollView className="flex-1 px-4 bg-white">
+    <ScrollView
+      className={`flex-1 px-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+    >
       <ScrollView horizontal className="flex-row mb-4">
         {tempDays.map((item) => (
           <View key={item.day} className="flex-row items-center">
@@ -127,23 +154,25 @@ const Details = ({ route, tripId }) => {
               } px-4 py-2`}
               onPress={() => setCurrentDay(item.day)}
             >
-              <Text className="text-lg font-sbold">{`Day ${item.day}`}</Text>
-              <Text className="text-xs text-gray-500 font-sregular">
+              <Text
+                className={`text-lg font-sbold ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
+              >{`Day ${item.day}`}</Text>
+              <Text
+                className={`text-xs font-sregular ${
+                  darkMode ? "text-gray-400" : "text-gray-600"
+                }`}
+              >
                 {item.date.toDateString()}
               </Text>
             </TouchableOpacity>
             {item.day !== 1 && (
               <TouchableOpacity
                 onPress={() => removeDay(item.day)}
-                className="ml-2 rounded-full bg-[#0883AA] p-1"
-                style={{
-                  width: 20,
-                  height: 20,
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
+                className="ml-2 w-5 h-5 justify-center items-center rounded-full bg-[#0883AA]"
               >
-                <Text className="text-xs font-bold text-white">x</Text>
+                <FontAwesome name="close" size={15} color="white" />
               </TouchableOpacity>
             )}
           </View>
@@ -193,7 +222,13 @@ const Details = ({ route, tripId }) => {
                     toggleModal();
                   }}
                 >
-                  <Text className="font-smedium">{attraction}</Text>
+                  <Text
+                    className={`font-smedium ${
+                      darkMode ? "text-white" : "text-black"
+                    }`}
+                  >
+                    {attraction}
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => removeAttraction(index)}

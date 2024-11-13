@@ -5,6 +5,7 @@ import PlaceDrawer from "./PlaceDrawer";
 import RouteDrawer from "./RouteDrawer";
 import NavDrawer from "./NavDrawer";
 import TurnDrawer from "./TurnDrawer";
+import Places from "./places";
 
 export {
   Header,
@@ -14,4 +15,5 @@ export {
   RouteDrawer,
   NavDrawer,
   TurnDrawer,
+  Places,
 };

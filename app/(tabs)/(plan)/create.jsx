@@ -11,8 +11,9 @@ import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
-import storage from "@react-native-firebase/storage"; // Firebase Storage import
+import storage from "@react-native-firebase/storage";
 import { DarkModeContext } from "../../../context/Darkmode";
+import { router } from "expo-router";
 
 const Create = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -49,9 +50,6 @@ const Create = () => {
   };
 
   const prepareTripData = async () => {
-    console.log("Start Date before navigating:", startDate);
-    console.log("End Date before navigating:", endDate);
-
     let imageUrl = null;
     if (image) {
       imageUrl = await uploadImage(image);
@@ -59,23 +57,17 @@ const Create = () => {
 
     const tripData = {
       tripName,
-      startDate: startDate.toISOString(), // Convert to ISO string
+      startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
       isEvent,
       description: isEvent ? description : "",
       image: imageUrl,
     };
 
-    console.log("Navigating with tripData:", tripData); // Log the data being sent
-
-    navigation.navigate("details", {
-      tripData: {
-        tripName,
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
-        isEvent,
-        description: isEvent ? description : "",
-        image: imageUrl,
+    router.push({
+      pathname: "/details",
+      params: {
+        tripData: JSON.stringify(tripData),
       },
     });
   };
@@ -125,7 +117,9 @@ const Create = () => {
           Trip Name
         </Text>
         <TextInput
-          className="h-10 px-3 mb-4 border border-gray-300 rounded-lg"
+          className={`h-10 px-3 mb-4 border border-gray-300 rounded-lg ${
+            darkMode ? " text-white" : "text-black"
+          }`}
           value={tripName}
           onChangeText={setTripName}
         />
@@ -141,7 +135,13 @@ const Create = () => {
           className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowStartDatePicker(true)}
         >
-          <Text className="font-sregular">{startDate.toDateString()}</Text>
+          <Text
+            className={`font-sregular ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            {startDate.toDateString()}
+          </Text>
         </TouchableOpacity>
         {showStartDatePicker && (
           <DateTimePicker
@@ -163,7 +163,13 @@ const Create = () => {
           className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowEndDatePicker(true)}
         >
-          <Text className="font-sregular">{endDate.toDateString()}</Text>
+          <Text
+            className={`font-sregular ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            {endDate.toDateString()}
+          </Text>
         </TouchableOpacity>
         {showEndDatePicker && (
           <DateTimePicker
