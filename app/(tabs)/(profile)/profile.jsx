@@ -157,22 +157,10 @@ const Profile = () => {
           />
         </TouchableOpacity>
 
-        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
-          <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
-              darkMode ? "text-white" : "text-black"
-            }`}
-          >
-            Phone Settings
-          </Text>
-          <AntDesign
-            name="right"
-            size={20}
-            color={darkMode ? "white" : "gray"}
-          />
-        </TouchableOpacity>
-
-        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+        <TouchableOpacity
+          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          onPress={() => router.push("settings")}
+        >
           <Text
             className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
               darkMode ? "text-white" : "text-black"

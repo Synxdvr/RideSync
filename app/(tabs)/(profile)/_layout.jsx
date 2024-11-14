@@ -27,6 +27,10 @@ const ProfileLayout = () => {
         name="emailsettings"
         options={{ title: "Email Settings", headerTitleAlign: "center" }}
       />
+      <Stack.Screen
+        name="settings"
+        options={{ title: "Settings", headerTitleAlign: "center" }}
+      />
     </Stack>
   );
 };
