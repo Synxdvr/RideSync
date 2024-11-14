@@ -1,89 +1,60 @@
-import {
-  Text,
-  View,
-  Platform,
-  KeyboardAvoidingView,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-} from "react-native";
-import { useState } from "react";
+import React from "react";
+import { View, Text, TouchableOpacity, Alert } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
-import { router } from "expo-router";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { auth } from "../../lib/firebase"; // Import Firebase's auth
 
-const forgotpassword2 = () => {
-  const [code, setCode] = useState(["", "", "", "", ""]);
-  const [timer, setTimer] = useState("1:00");
+const ForgotPassword2 = () => {
+  const route = useRoute();
+  const { email } = route.params; // Correctly access the email parameter
+  const navigation = useNavigation();
 
-  const handleCodeChange = (text, index) => {
-    const newCode = [...code];
-    newCode[index] = text;
-    setCode(newCode);
+  const handleResendEmail = async () => {
+    try {
+      await auth.sendPasswordResetEmail(email);
+      Alert.alert(
+        "Email Sent",
+        `A password reset email has been sent to ${email}. Please check your email to reset your password.`
+      );
+    } catch (error) {
+      console.error("Error resending email:", error);
+      Alert.alert("Error", error.message);
+    }
   };
 
-  const handleSubmit = () => {
-    console.log("Verification Code entered:", code.join(""));
-    router.push("/forgotpassword3");
-  };
-
-  const handleResendCode = () => {
-    console.log("Resend code clicked");
+  const handleBackToLogin = () => {
+    navigation.navigate("login");
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 items-center px-5 pt-24">
-          {/* Back button */}
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="absolute top-10 left-5"
-          >
-            <Icon name="arrow-back" size={30} color="#333" />
-          </TouchableOpacity>
-
-          <Text className="text-3xl font-sbold text-gray-800 my-10 text-left w-full">
-            Enter Verification Code
-          </Text>
-
-          <View className="flex-row justify-between w-4/5 mb-8">
-            {code.map((digit, index) => (
-              <TextInput
-                key={index}
-                className="w-12 h-12 border border-secondary rounded-md text-center text-lg font-sbold text-gray-800"
-                keyboardType="numeric"
-                maxLength={1}
-                value={digit}
-                onChangeText={(text) => handleCodeChange(text, index)}
-              />
-            ))}
-          </View>
-
-          <Text className="text-sm text-gray-600 mb-6">{timer}</Text>
-
-          <Text className="text-sm text-gray-600 mb-8">
-            If you didn’t receive the code,{" "}
-            <Text
-              className="text-red-500 font-sbold"
-              onPress={handleResendCode}
-            >
-              Resend
-            </Text>
-          </Text>
-
-          <TouchableOpacity
-            className="w-full py-3 bg-primary rounded-full items-center mb-4"
-            onPress={handleSubmit}
-          >
-            <Text className="text-white text-base font-sbold">Submit</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <View className="flex-1 items-center justify-center p-5 bg-white">
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        className="absolute top-10 left-5"
+      >
+        <Icon name="arrow-back" size={30} color="#333" />
+      </TouchableOpacity>
+      <Text className="text-3xl font-sbold text-gray-800 mb-5 mt-10 text-left w-full">
+        Check Your Email
+      </Text>
+      <Text className="text-base font-smedium text-gray-600 mb-10 text-left w-full">
+        We sent an email! Please follow the steps in the email to reset your
+        password.
+      </Text>
+      <TouchableOpacity
+        className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
+        onPress={handleResendEmail}
+      >
+        <Text className="font-sbold text-black">Resend Email</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
+        onPress={handleBackToLogin}
+      >
+        <Text className="font-sbold text-black">Back to login</Text>
+      </TouchableOpacity>
+    </View>
   );
 };
 
-export default forgotpassword2;
+export default ForgotPassword2;

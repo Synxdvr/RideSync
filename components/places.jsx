@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -14,8 +14,10 @@ import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
 import firestore from "@react-native-firebase/firestore";
 import { useRoute, useNavigation } from "@react-navigation/native";
+import { DarkModeContext } from "../context/Darkmode";
 
 const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
+  const { darkMode } = useContext(DarkModeContext);
   const [searchText, setSearchText] = useState("");
   const [placesData, setPlacesData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -182,9 +184,8 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
         .collection("attractions")
         .add(placeData);
 
-      // Pass the selected place data back to Details
       toggleModal();
-      handleNextPress(placeData); // Pass the entire place object, not just the placeData
+      handleNextPress(placeData);
     } catch (error) {
       console.error("Error adding attraction:", error);
     }
@@ -196,36 +197,55 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       onBackdropPress={toggleModal}
       style={{ justifyContent: "flex-end", margin: 0 }}
     >
-      <View className="p-4 bg-white rounded-t-lg h-3/5">
+      <View
+        className={`p-4 rounded-t-lg h-3/5 ${
+          darkMode ? "bg-darkmode" : "bg-white"
+        }`}
+      >
         <SafeAreaView className="flex-1">
           {/* Search Bar */}
-          <View className="flex-row items-center p-4 px-4 mb-4 bg-gray-200 rounded-lg">
+          <View
+            className={`flex-row items-center p-4 px-4 mb-4 rounded-lg ${
+              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+            }`}
+          >
             <TextInput
               placeholder="Search"
+              placeholderTextColor={darkMode ? "white" : "black"}
               value={searchText}
               onChangeText={handleSearch}
               className="flex-1 bg-transparent"
             />
             {searchText.length > 0 && (
               <TouchableOpacity onPress={clearSearch}>
-                <Ionicons name="close-circle" size={24} color="gray" />
+                <Ionicons
+                  name="close-circle"
+                  size={24}
+                  color={darkMode ? "white" : "gray"}
+                />
               </TouchableOpacity>
             )}
           </View>
 
           <ScrollView className="p-4">
             {error ? (
-              <Text className="font-smedium text-red-500">{error}</Text>
+              <Text className="text-red-500 font-smedium">{error}</Text>
             ) : loading ? (
               <ActivityIndicator size="large" color="#0883AA" />
             ) : (
               Object.entries(groupedPlaces).map(([category, places]) => (
                 <View key={category} className="mb-6">
-                  <View className="flex-row justify-between items-center mb-2">
-                    <Text className="font-sbold text-xl">{category}</Text>
+                  <View className="flex-row items-center justify-between mb-2">
+                    <Text
+                      className={`text-xl font-sbold ${
+                        darkMode ? "text-white" : "text-black"
+                      }`}
+                    >
+                      {category}
+                    </Text>
                     {places.length > 3 && (
                       <TouchableOpacity onPress={() => handleSeeMore(category)}>
-                        <Text className="font-smedium text-[#0883AA]">
+                        <Text className="font-smedium text-primary">
                           See More
                         </Text>
                       </TouchableOpacity>
@@ -238,22 +258,28 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                         .map((place) => (
                           <View
                             key={place.place_id}
-                            className="w-50 mr-4 bg-white shadow-lg rounded-lg p-3"
-                            style={{ height: 260 }}
+                            className={`p-3 mr-4 rounded-lg shadow-lg w-50" ${
+                              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+                            }`}
+                            style={{ height: 275 }}
                           >
-                            <View className="w-full h-36 rounded-lg overflow-hidden mb-3">
+                            <View className="w-full mb-3 overflow-hidden rounded-lg h-36">
                               <Image
                                 source={{ uri: place.imageUrl }}
                                 className="w-full h-full"
                                 resizeMode="cover"
                               />
                             </View>
-                            <Text className="font-smedium text-lg">
+                            <Text
+                              className={`text-lg font-smedium" ${
+                                darkMode ? "text-white" : "text-black"
+                              }`}
+                            >
                               {place.name.length > 20
                                 ? `${place.name.substring(0, 17)}...`
                                 : place.name}
                             </Text>
-                            <Text className="font-smedium text-gray-500">
+                            <Text className="text-gray-500 font-smedium">
                               {place.formatted_address.length > 30
                                 ? `${place.formatted_address.substring(
                                     0,
@@ -272,7 +298,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                           </View>
                         ))
                     ) : (
-                      <Text className="font-smedium text-gray-500">
+                      <Text className="text-gray-500 font-smedium">
                         No places found.
                       </Text>
                     )}
@@ -286,7 +312,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                 className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
                 onPress={toggleModal}
               >
-                <Text className="text-white font-sbold text-lg">Done</Text>
+                <Text className="text-lg text-white font-sbold">Done</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
