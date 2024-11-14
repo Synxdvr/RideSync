@@ -1,9 +1,20 @@
+import { useContext } from "react";
 import { Stack } from "expo-router";
 import { View, Text } from "react-native";
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const PlanLayout = () => {
+  const { darkMode } = useContext(DarkModeContext);
+
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: darkMode ? "#0D0D0D" : "white",
+        },
+        headerTintColor: darkMode ? "#fff" : "white",
+      }}
+    >
       <Stack.Screen name="plan" options={{ headerShown: false }} initial />
       <Stack.Screen
         name="create"
@@ -14,14 +25,25 @@ const PlanLayout = () => {
         options={{
           headerTitle: () => (
             <View className="flex items-center py-3">
-              <Text className="font-sbold text-lg">Trip Details Plan</Text>
-              <Text className="font-sregular">Batch Trip</Text>
+              <Text
+                className={`text-lg font-sbold ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
+              >
+                Trip Details Plan
+              </Text>
+              <Text
+                className={`font-sregular ${
+                  darkMode ? "text-gray-400" : "text-gray-600"
+                }`}
+              >
+                Batch Trip
+              </Text>
             </View>
           ),
           headerTitleAlign: "center",
         }}
       />
-      <Stack.Screen name="places" options={{ title: "Places" }} initial />
       <Stack.Screen name="suggest" options={{ headerShown: false }} initial />
     </Stack>
   );

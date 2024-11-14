@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useContext } from "react";
 import { View, Text, TouchableHighlight } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { DarkModeContext } from "../context/Darkmode";
 
 const RouteDrawer = ({ eta, distance, arrivalTime, origin, destination }) => {
+  const { darkMode } = useContext(DarkModeContext);
   const navigation = useNavigation();
   const roundedEta = Math.round(eta);
   const roundedDistance = Math.round(distance);
@@ -29,14 +31,34 @@ const RouteDrawer = ({ eta, distance, arrivalTime, origin, destination }) => {
   };
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 p-5 bg-white border-t border-l border-r rounded-t-2xl border-primary">
+    <View
+      className={`absolute bottom-0 left-0 right-0 p-5 border-primary border-t border-l border-r rounded-t-2xl ${
+        darkMode ? "bg-darkmode-lightgray" : "bg-white"
+      }`}
+    >
       <View className="flex-row items-center justify-between">
-        <Text className="text-xl font-sblack">{formatEta(roundedEta)}</Text>
-        <Text className="self-start p-2 mt-2 text-sm border font-sbold rounded-xl">
+        <Text
+          className={`text-xl font-sblack ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          {formatEta(roundedEta)}
+        </Text>
+        <Text
+          className={`self-start p-2 mt-2 text-sm border border-primary font-sbold rounded-xl ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
           {roundedDistance} km away
         </Text>
       </View>
-      <Text className="text-base font-sregular">{arrivalTime}</Text>
+      <Text
+        className={`text-base font-sregular ${
+          darkMode ? "text-gray-400" : "text-black"
+        }`}
+      >
+        {arrivalTime}
+      </Text>
       <TouchableHighlight
         disabled={!origin || !destination}
         className={`self-center p-3 px-20 mt-4 rounded-full ${

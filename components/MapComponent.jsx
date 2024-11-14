@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
+import darkModeMapStyle from "../constants/darkModeMap";
+import { DarkModeContext } from "../context/Darkmode";
 
 const MapComponent = ({
   location,
@@ -15,6 +17,7 @@ const MapComponent = ({
   placeSelected,
   setPlaceSelected,
 }) => {
+  const { darkMode } = useContext(DarkModeContext);
   const handleMapPress = () => {
     if (placeSelected) {
       setMarker(null);
@@ -38,6 +41,7 @@ const MapComponent = ({
       followsUserLocation={true}
       showsBuildings={true}
       showsMyLocationButton={false}
+      customMapStyle={darkMode ? darkModeMapStyle : []}
     >
       {/* <Circle
         center={{

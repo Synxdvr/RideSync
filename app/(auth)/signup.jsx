@@ -95,9 +95,12 @@ const signup = () => {
       className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 justify-center items-center">
-          <View className="flex-1 justify-center items-center">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="always"
+      >
+        <View className="items-center justify-center flex-1">
+          <View className="items-center justify-center flex-1">
             <Text className="text-3xl font-sbold text-primary">RideSync</Text>
           </View>
           <View className="flex-2 w-[85%]">
@@ -110,14 +113,14 @@ const signup = () => {
               value={firstName}
               onChangeText={setFirstName}
             />
-            {error && <Text className="text-red-500 text-xs">{error}</Text>}
+            {error && <Text className="text-xs text-red-500">{error}</Text>}
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Last Name"
               value={lastName}
               onChangeText={setLastName}
             />
-            {error && <Text className="text-red-500 text-xs">{error}</Text>}
+            {error && <Text className="text-xs text-red-500">{error}</Text>}
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Email"
@@ -125,9 +128,9 @@ const signup = () => {
               onChangeText={setEmail}
               keyboardType="email-address"
             />
-            {error && <Text className="text-red-500 text-xs">{error}</Text>}
+            {error && <Text className="text-xs text-red-500">{error}</Text>}
             {emailError && (
-              <Text className="text-red-500 text-xs">{emailError}</Text>
+              <Text className="text-xs text-red-500">{emailError}</Text>
             )}
             <View className="relative w-full">
               <TextInput
@@ -139,7 +142,7 @@ const signup = () => {
               />
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/4 p-3 -translate-y-2"
+                className="absolute p-3 -translate-y-2 right-3 top-1/4"
               >
                 <Text>
                   {showPassword ? (
@@ -150,9 +153,9 @@ const signup = () => {
                 </Text>
               </TouchableOpacity>
             </View>
-            {error && <Text className="text-red-500 text-xs">{error}</Text>}
+            {error && <Text className="text-xs text-red-500">{error}</Text>}
             {passwordError && (
-              <Text className="text-red-500 text-xs">{passwordError}</Text>
+              <Text className="text-xs text-red-500">{passwordError}</Text>
             )}
             <View className="relative w-full">
               <TextInput
@@ -162,10 +165,10 @@ const signup = () => {
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showConfirmPassword}
               />
-              {error && <Text className="text-red-500 text-xs">{error}</Text>}
+              {error && <Text className="text-xs text-red-500">{error}</Text>}
               <TouchableOpacity
                 onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/4 p-3 -translate-y-2"
+                className="absolute p-3 -translate-y-2 right-3 top-1/4"
               >
                 <Text>
                   {showConfirmPassword ? (
@@ -177,17 +180,17 @@ const signup = () => {
               </TouchableOpacity>
             </View>
             {confirmPasswordError && (
-              <Text className="text-red-500 text-xs">
+              <Text className="text-xs text-red-500">
                 {confirmPasswordError}
               </Text>
             )}
           </View>
-          <View className="flex-1 justify-center items-center">
+          <View className="items-center justify-center flex-1">
             <TouchableOpacity
               className="bg-primary items-center rounded-full py-[15] px-[150]"
               onPress={handleSignUp}
             >
-              <Text className="font-smedium text-base text-white">Sign Up</Text>
+              <Text className="text-base text-white font-smedium">Sign Up</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -80,13 +80,16 @@ const login = () => {
       className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 justify-center items-center">
-          <View className="flex-1 justify-center items-center">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="always"
+      >
+        <View className="items-center justify-center flex-1">
+          <View className="items-center justify-center flex-1">
             <Text className="text-3xl font-sbold text-primary">RideSync</Text>
           </View>
           <View className="flex-2 w-[85%]">
-            <Text className="text-2xl font-sbold text-primary mb-2">Login</Text>
+            <Text className="mb-2 text-2xl font-sbold text-primary">Login</Text>
             <TextInput
               className="w-full h-[60px] border border-secondary rounded-xl px-4 my-2 text-base font-sbold"
               placeholder="Email"
@@ -97,10 +100,10 @@ const login = () => {
               autoCorrect={false}
             />
             {emailError ? (
-              <Text className="text-red-500 text-sm">{emailError}</Text>
+              <Text className="text-sm text-red-500">{emailError}</Text>
             ) : null}
             {verifyError ? (
-              <Text className="text-red-500 text-sm">{verifyError}</Text>
+              <Text className="text-sm text-red-500">{verifyError}</Text>
             ) : null}
             <View className="relative w-full">
               <TextInput
@@ -113,7 +116,7 @@ const login = () => {
                 autoCorrect={false}
               />
               {passwordError ? (
-                <Text className="text-red-500 text-sm">{passwordError}</Text>
+                <Text className="text-sm text-red-500">{passwordError}</Text>
               ) : null}
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
@@ -129,7 +132,7 @@ const login = () => {
               </TouchableOpacity>
             </View>
             <TouchableOpacity onPress={() => router.push("/forgotpassword")}>
-              <Text className="font-smedium text-left">
+              <Text className="text-left font-smedium">
                 Forgot your password?
               </Text>
             </TouchableOpacity>
@@ -138,7 +141,7 @@ const login = () => {
               <Text className="mx-3 text-base text-border">or</Text>
               <View className="flex-1 h-[1px] bg-gray-700" />
             </View>
-            <View className="flex-row justify-center items-center">
+            <View className="flex-row items-center justify-center">
               <Image
                 source={images.google}
                 className="w-[40px] h-[40px] mx-[15px] my-[15px]"
@@ -148,23 +151,23 @@ const login = () => {
                 className="w-[40px] h-[40px] mx-[15px] my-[15px]"
               />
             </View>
-            <View className="flex-row justify-center items-center mt-5">
+            <View className="flex-row items-center justify-center mt-5">
               <Text className="text-base text-gray-700 font-sbold">
                 Don't have an account?
               </Text>
               <TouchableOpacity onPress={() => router.push("/signup")}>
-                <Text className="text-base text-primary font-sbold ml-1">
+                <Text className="ml-1 text-base text-primary font-sbold">
                   Sign Up
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
-          <View className="flex-1 justify-center items-center">
+          <View className="items-center justify-center flex-1">
             <TouchableOpacity
               className="bg-primary items-center rounded-full py-[15] px-[150]"
               onPress={handleLogin}
             >
-              <Text className="font-sbold text-base text-white">Login</Text>
+              <Text className="text-base text-white font-sbold">Login</Text>
             </TouchableOpacity>
           </View>
         </View>

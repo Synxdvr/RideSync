@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import MapView from "react-native-maps";
 import { FontAwesome } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
+import { DarkModeContext } from "../../../context/Darkmode";
 import firestore from "@react-native-firebase/firestore";
-
-// import eventImage from "../../../assets/images/exampleimage/1.png";
+import LottieView from "lottie-react-native";
+import animations from "../../../constants/animations";
 
 const eventDetails = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [eventData, setEventData] = useState(null);
   const [loading, setLoading] = useState(true);
   const route = useRoute();
@@ -57,52 +59,81 @@ const eventDetails = () => {
 
   if (loading) {
     return (
-      <SafeAreaView className="flex-1 bg-white-100 items-center justify-center">
-        <Text>Loading...</Text>
+      <SafeAreaView
+        className={`items-center justify-center flex-1 bg-white-100 ${
+          darkMode ? "bg-darkmode" : "bg-white"
+        }`}
+      >
+        <LottieView
+          source={animations.loading}
+          autoPlay
+          loop
+          className="self-center w-full h-full"
+        />
       </SafeAreaView>
     );
   }
 
   if (!eventData) {
     return (
-      <SafeAreaView className="flex-1 bg-white-100 items-center justify-center">
+      <SafeAreaView className="items-center justify-center flex-1 bg-white-100">
         <Text>No event found</Text>
       </SafeAreaView>
     );
   }
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <View className="w-full h-64 rounded-lg">
         <Image
           source={eventData.image}
-          className="w-full h-full object-cover"
+          className="object-cover w-full h-full"
         />
       </View>
 
       {/* Event Info Section */}
-      <View className="p-4 mt-7 mx-3">
-        <Text className="text-2xl font-sbold text-gray-900">
+      <View className="p-4 mx-3 mt-7">
+        <Text
+          className={`mt-4 text-2xl font-sbold ${
+            darkMode ? "text-darkmode-lightblue" : "text-black"
+          }`}
+        >
           {eventData.title}
         </Text>
         <View className="h-0.5 bg-gray-300 my-1" />
-        <Text className="text-gray-700 mt-1">{eventData.description}</Text>
+        <Text
+          className={`mt-1 font-sregular ${
+            darkMode ? "text-white" : "text-gray-700"
+          }`}
+        >
+          {eventData.description}
+        </Text>
         <View className="h-0.5 bg-gray-300 my-1" />
-        <View className="mt-1 flex-row items-center">
-          <Text className="text-primary font-sregular">{eventData.date}</Text>
+        <View className="flex-row items-center mt-1">
+          <Text
+            className={`font-sregular ${
+              darkMode ? "text-darkmode-lightgreen" : "text-primary"
+            }`}
+          >
+            {eventData.date}
+          </Text>
           {eventData.attending && (
-            <View className="ml-2 bg-gray-200 px-2 py-1 rounded-full flex-row items-center">
+            <View className="flex-row items-center px-2 py-1 ml-2 bg-gray-200 rounded-full">
               <FontAwesome name="check" size={16} color="green" />
               <Text className="ml-1 text-green-600">Attending</Text>
             </View>
           )}
         </View>
-        <Text className="text-gray-500 mt-2 font-sregular">
+        <Text
+          className={`mt-2 font-sregular ${
+            darkMode ? "text-white" : "text-gray-500"
+          }`}
+        >
           {eventData.place}
         </Text>
       </View>
 
-      <View className="h-28 mt-4 items-center">
+      <View className="items-center mt-4 h-28">
         <View className="w-[87%] border-2 border-primary rounded-lg overflow-hidden">
           <MapView
             style={{ width: "100%", height: "100%" }}
@@ -110,12 +141,12 @@ const eventDetails = () => {
           />
         </View>
       </View>
-      <View className="flex-row justify-around mt-10 mx-2">
+      <View className="flex-row justify-around mx-2 mt-10">
         <TouchableOpacity className="bg-primary px-16 py-0.5 rounded-full justify-center">
-          <Text className="text-white text-lg font-sbold">Join</Text>
+          <Text className="text-lg text-white font-sbold">Join</Text>
         </TouchableOpacity>
         <TouchableOpacity className="border border-primary px-11 py-0.5 rounded-full justify-center">
-          <Text className="text-primary text-lg font-sbold">Message</Text>
+          <Text className="text-lg text-primary font-sbold">Message</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
