@@ -145,7 +145,7 @@ const Home = () => {
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
           >
-            <SafeAreaView className="flex-1">
+            <SafeAreaView className="flex-1 mt-2">
               <View className="flex flex-col items-center px-4">
                 <Text
                   className={`mb-6 text-2xl text-center font-sbold ${

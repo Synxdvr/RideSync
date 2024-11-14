@@ -1,170 +1,179 @@
-import React, { useState, useContext } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-  ScrollView,
-} from "react-native";
-import { router } from "expo-router";
-import { FontAwesome } from "@expo/vector-icons";
+import { useContext, useState } from "react";
+import { View, TouchableOpacity, Text, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DarkModeContext } from "../../../context/Darkmode";
-
-const { height } = Dimensions.get("window");
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { router } from "expo-router";
+import xample from "../../../assets/images/exampleimage/xample.jpeg";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
-  const [showButtons, setShowButtons] = useState(false);
-  const [selectedTrip, setSelectedTrip] = useState("ongoing");
-
-  const handleTripSelect = (tripType) => {
-    setSelectedTrip(tripType);
-    if (tripType === "ongoing") {
-      setShowButtons(showButtons); // Maintain the current state of showButtons
-    } else {
-      setShowButtons(false); // Hide options when not "On-going Trip"
-    }
-  };
-
-  const handleShowButtonPress = () => {
-    if (selectedTrip === "ongoing") {
-      setShowButtons(!showButtons); // Toggle options visibility if "On-going Trip" is selected
-    }
-  };
+  const [selectedTab, setSelectedTab] = useState("ongoing");
+  const [isClick, setIsClick] = useState(false);
+  const [isBookmark, setIsBookmark] = useState(false);
+  const [isDownload, setIsDownload] = useState(false);
 
   return (
-    <SafeAreaView className="flex-1">
-      <ScrollView contentContainerStyle={styles.container}>
-        {/* Slider Container */}
-        <View style={styles.sliderContainer}>
-          <TouchableOpacity
-            style={[
-              styles.tripButton,
-              selectedTrip === "ongoing"
-                ? styles.activeButton
-                : styles.inactiveButton,
-            ]}
-            onPress={() => handleTripSelect("ongoing")}
+    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+      <View className="flex-row mx-6 my-4">
+        <TouchableOpacity
+          className={`flex-1 items-center py-4 rounded-l-xl ${
+            selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
+          }`}
+          onPress={() => setSelectedTab("ongoing")}
+        >
+          <Text
+            className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
+              selectedTab === "ongoing" ? "text-white" : "text-black"
+            }`}
           >
-            <Text style={styles.buttonText}>On-going Trip</Text>
+            Ongoing Trips
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className={`flex-1 items-center py-4 rounded-r-xl ${
+            selectedTab === "past" ? "bg-primary" : "bg-gray-300"
+          }`}
+          onPress={() => setSelectedTab("past")}
+        >
+          <Text
+            className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
+              selectedTab === "past" ? "text-white" : "text-black"
+            }`}
+          >
+            Past Trips
+          </Text>
+        </TouchableOpacity>
+      </View>
+      <View className="flex-1 px-6">
+        {selectedTab === "ongoing" ? (
+          // Ongoing Trips
+          <TouchableOpacity
+            className={`rounded-xl ${
+              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+            }`}
+          >
+            <Image source={xample} className="w-full h-32 rounded-t-xl" />
+            <View className="flex-row items-center justify-between">
+              <View className="left-0 p-3">
+                <Text
+                  className={`text-lg font-sbold ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                >
+                  Ongoing Trip Name
+                </Text>
+                <Text
+                  className={`font-smedium ${
+                    darkMode ? "text-gray-400" : "text-gray-600"
+                  }`}
+                >
+                  Ongoing Trip Date
+                </Text>
+              </View>
+              <View className="right-0 flex-row gap-4 p-3">
+                <TouchableOpacity onPress={() => setIsDownload(!isDownload)}>
+                  <MaterialCommunityIcons
+                    name={
+                      isDownload ? "download-circle" : "download-circle-outline"
+                    }
+                    size={30}
+                    color="#0883AA"
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setIsBookmark(!isBookmark)}>
+                  <FontAwesome
+                    name={isBookmark ? "bookmark" : "bookmark-o"}
+                    size={30}
+                    color="#0883AA"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          // Past Trips
+          <TouchableOpacity
+            className={`rounded-xl ${
+              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+            }`}
+          >
+            <Image source={xample} className="w-full h-32 rounded-t-xl" />
+            <View className="flex-row items-center justify-between">
+              <View className="left-0 p-3">
+                <Text
+                  className={`text-lg font-sbold ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                >
+                  Past Trip Name
+                </Text>
+                <Text
+                  className={`font-smedium ${
+                    darkMode ? "text-gray-400" : "text-gray-600"
+                  }`}
+                >
+                  Past Trip Date
+                </Text>
+              </View>
+              <View className="right-0 flex-row gap-4 p-3">
+                <TouchableOpacity onPress={() => setIsDownload(!isDownload)}>
+                  <MaterialCommunityIcons
+                    name={
+                      isDownload ? "download-circle" : "download-circle-outline"
+                    }
+                    size={30}
+                    color="#0883AA"
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setIsBookmark(!isBookmark)}>
+                  <FontAwesome
+                    name={isBookmark ? "bookmark" : "bookmark-o"}
+                    size={30}
+                    color="#0883AA"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
+      </View>
+      {isClick && (
+        <View className="absolute right-0 p-2 bottom-20">
+          <TouchableOpacity
+            className="flex-row items-center gap-5 px-4 py-2"
+            onPress={() => router.push("suggest")}
+          >
+            <Text className="text-primary font-sregular">Get Suggestions</Text>
+            <View className="items-center justify-center w-10 h-10 rounded-full bg-primary">
+              <Text className="text-white font-sblack">AI</Text>
+            </View>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[
-              styles.tripButton,
-              selectedTrip === "past"
-                ? styles.activeButton
-                : styles.inactiveButton,
-            ]}
-            onPress={() => handleTripSelect("past")}
+            className="flex-row items-center gap-5 px-4 py-2"
+            onPress={() => router.push("create")}
           >
-            <Text style={styles.buttonText}>Past Trip</Text>
+            <Text className="text-primary font-sregular">Create New Trip</Text>
+            <View className="items-center justify-center w-10 h-10 rounded-full bg-primary">
+              <FontAwesome5 name="plus" size={16} color="white" />
+            </View>
           </TouchableOpacity>
         </View>
-
-        {/* Show/Hide Button */}
-        <TouchableOpacity
-          style={styles.showButton}
-          onPress={handleShowButtonPress}
-        >
-          <FontAwesome
-            name={showButtons ? "close" : "plus"}
-            size={24}
-            color="white"
-          />
-        </TouchableOpacity>
-
-        {/* Options Buttons */}
-        {selectedTrip === "ongoing" && showButtons && (
-          <View style={styles.optionsContainer}>
-            <TouchableOpacity
-              style={[styles.circleButton, styles.getSuggestButton]}
-            >
-              <Text
-                style={styles.buttonText}
-                onPress={() => router.push("/suggest")}
-              >
-                Get Suggest
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.circleButton, styles.createTripButton]}
-              onPress={() => router.push("/create")}
-            >
-              <Text style={styles.buttonText}>Create New Trip</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
+      )}
+      <TouchableOpacity
+        className="absolute items-center justify-center rounded-full bottom-4 right-4 bg-primary w-14 h-14"
+        onPress={() => setIsClick(!isClick)}
+      >
+        <FontAwesome5
+          name={isClick ? "times" : "plus"}
+          size={24}
+          color="white"
+        />
+      </TouchableOpacity>
     </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: 20,
-    position: "relative", // Ensure positioning works for absolute elements
-  },
-  sliderContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: height * 0.5, // Adjust for space at the top
-    borderRadius: 10,
-    overflow: "hidden",
-    height: 50,
-  },
-  tripButton: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  activeButton: {
-    backgroundColor: "#0883AA",
-  },
-  inactiveButton: {
-    backgroundColor: "#6c757d",
-  },
-  buttonText: {
-    color: "white",
-    fontSize: 13,
-    fontWeight: "bold",
-  },
-  optionsContainer: {
-    flexDirection: "column",
-    position: "absolute",
-    bottom: height * 0.12, // Position above the + button
-    right: 24,
-    alignItems: "center", // Center the buttons horizontally
-  },
-  circleButton: {
-    width: 60, // Smaller circle size
-    height: 60, // Smaller circle size
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-    marginVertical: 10, // Space between the buttons
-  },
-  getSuggestButton: {
-    backgroundColor: "#0883AA",
-  },
-  createTripButton: {
-    backgroundColor: "#0883AA",
-  },
-  showButton: {
-    backgroundColor: "#0883AA",
-    width: 75,
-    height: 75,
-    borderRadius: 40,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "absolute",
-    bottom: height * 0.03, // 5 inches from the bottom
-    right: 20,
-  },
-});
-
 export default Plan;
-
-//comment

@@ -12,7 +12,7 @@ const PlanLayout = () => {
         headerStyle: {
           backgroundColor: darkMode ? "#0D0D0D" : "white",
         },
-        headerTintColor: darkMode ? "#fff" : "white",
+        headerTintColor: darkMode ? "#fff" : "black",
       }}
     >
       <Stack.Screen name="plan" options={{ headerShown: false }} initial />

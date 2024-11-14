@@ -103,7 +103,7 @@ const Route = () => {
   }
 
   return (
-    <View className="flex-1">
+    <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <MapView
         className="flex-1 mb-32"
         customMapStyle={darkMode ? darkModeMapStyle : []}
