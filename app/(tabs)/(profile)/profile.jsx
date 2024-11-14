@@ -21,17 +21,20 @@ const Profile = () => {
   const [userData, setUserData] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const { setIsLogged, setUser } = useGlobalContext();
+  const [profileImage, setProfileImage] = useState(null);
 
   const fetchUserData = async () => {
     try {
-      const user = auth().currentUser;
-      if (user) {
+      const currentUser = auth().currentUser;
+      if (currentUser) {
         const userDoc = await firestore()
           .collection("users")
-          .doc(user.uid)
+          .doc(currentUser.uid)
           .get();
         if (userDoc.exists) {
-          setUserData(userDoc.data());
+          const userData = userDoc.data();
+          setUserData(userData);
+          setProfileImage(userData.profileImage); // Set the profile image URL
         }
       }
     } catch (error) {
@@ -71,10 +74,17 @@ const Profile = () => {
     >
       {/* Profile Header */}
       <View className="items-center mt-10 transition-colors duration-1000 ease-in-out">
-        <Image
-          source={{ uri: "https://your-image-url.jpg" }}
-          className="w-24 h-24 rounded-full"
-        />
+        {profileImage ? (
+          <Image
+            source={{ uri: profileImage }}
+            className="w-24 h-24 rounded-full"
+          />
+        ) : (
+          <Image
+            source={{ uri: "https://your-default-image-url.jpg" }}
+            className="w-24 h-24 rounded-full"
+          />
+        )}
         {userData && (
           <>
             <Text
