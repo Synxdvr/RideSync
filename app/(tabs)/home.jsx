@@ -40,10 +40,22 @@ const Home = () => {
         .collection("posts")
         .orderBy("createdAt", "desc")
         .get();
-      const postsData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
+      const postsData = await Promise.all(
+        snapshot.docs.map(async (doc) => {
+          const postData = doc.data();
+          const userDoc = await firestore()
+            .collection("users")
+            .doc(postData.userId)
+            .get();
+          if (userDoc.exists) {
+            const userData = userDoc.data();
+            postData.firstName = userData.firstName;
+            postData.lastName = userData.lastName;
+            postData.profileImage = userData.profileImage; // Add profile image URL to post data
+          }
+          return { id: doc.id, ...postData };
+        })
+      );
       setPosts(postsData);
     } catch (error) {
       console.error("Error fetching posts: ", error);
@@ -58,6 +70,7 @@ const Home = () => {
       setCurrentUser({
         firstName: userData.firstName,
         lastName: userData.lastName,
+        profileImage: userData.profileImage,
       });
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -76,11 +89,11 @@ const Home = () => {
   //new post
   const createPost = async (firstName, lastName, content, location) => {
     try {
+      const userId = auth().currentUser.uid;
       await firestore()
         .collection("posts")
         .add({
-          firstName,
-          lastName,
+          userId,
           content,
           location: location || "",
           likes: 0,
@@ -167,7 +180,11 @@ const Home = () => {
                   >
                     <View className="flex flex-row items-start space-x-3">
                       <Image
-                        source={{ uri: "https://via.placeholder.com/50" }}
+                        source={{
+                          uri:
+                            post.profileImage ||
+                            "https://via.placeholder.com/50",
+                        }}
                         className="w-12 h-12 rounded-full"
                       />
                       <View className="flex-1">
@@ -259,7 +276,11 @@ const Home = () => {
               >
                 <View className="flex items-center">
                   <Image
-                    source={{ uri: "https://via.placeholder.com/50" }}
+                    source={{
+                      uri:
+                        currentUser.profileImage ||
+                        "https://via.placeholder.com/50",
+                    }}
                     className="w-12 h-12 rounded-full"
                   />
                   <Text
