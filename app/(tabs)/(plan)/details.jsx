@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { Places } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
@@ -62,11 +62,21 @@ const Details = ({ tripId }) => {
     const updatedDays = [...tempDays];
     const dayIndex = currentDay - 1;
 
+    // Filter out placeholder cards before adding a new place
+    updatedDays[dayIndex].attractions = updatedDays[
+      dayIndex
+    ].attractions.filter((attraction) => !attraction.isPlaceholder);
+
     if (selectedAttractionIndex !== null) {
-      updatedDays[dayIndex].attractions[selectedAttractionIndex] =
-        place.placeName;
+      updatedDays[dayIndex].attractions[selectedAttractionIndex] = {
+        name: place.placeName,
+        image: place.placeImage,
+      };
     } else {
-      updatedDays[dayIndex].attractions.push(place.placeName);
+      updatedDays[dayIndex].attractions.push({
+        name: place.placeName,
+        image: place.placeImage,
+      });
     }
 
     setTempDays(updatedDays);
@@ -98,7 +108,10 @@ const Details = ({ tripId }) => {
     const dayIndex = currentDay - 1;
 
     if (updatedDays[dayIndex].attractions.length < 10) {
-      updatedDays[dayIndex].attractions.push("Add New Attraction");
+      updatedDays[dayIndex].attractions.push({
+        name: "Add New Attractions",
+        isPlaceholder: true,
+      });
       setTempDays(updatedDays);
     }
   };
@@ -200,9 +213,9 @@ const Details = ({ tripId }) => {
       <View className="flex items-end">
         {currentDay <= tempDays.length &&
           tempDays[currentDay - 1]?.attractions.map((attraction, index) => (
-            <View key={index} className="flex-row">
-              <View className="flex items-center justify-center">
-                <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 my-1 rounded-full">
+            <View key={index} className="flex-row mb-4">
+              <View className="flex items-center justify-center mr-2">
+                <Text className="font-sbold text-white bg-gray-500 p-1 px-2.5 rounded-full">
                   {index + 1}
                 </Text>
                 <View
@@ -214,22 +227,49 @@ const Details = ({ tripId }) => {
                   }}
                 />
               </View>
-              <View className="flex-1 py-4 mx-4">
-                <TouchableOpacity
-                  className="p-6 mb-3 rounded-lg shadow-2xl"
-                  onPress={() => {
-                    setSelectedAttractionIndex(index);
-                    toggleModal();
-                  }}
-                >
-                  <Text
-                    className={`font-smedium ${
-                      darkMode ? "text-white" : "text-black"
-                    }`}
+              <View className="flex-1">
+                {attraction.isPlaceholder ? (
+                  <TouchableOpacity
+                    className="rounded-lg p-6 mb-3 shadow-2xl"
+                    onPress={toggleModal}
                   >
-                    {attraction}
-                  </Text>
-                </TouchableOpacity>
+                    <View className="flex items-center justify-center">
+                      <FontAwesome6 name="plus" size={30} color="gray" />
+                      <Text className="text-gray-600 font-smedium">
+                        Add New Attractions
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    className="rounded-lg overflow-hidden shadow-md"
+                    onPress={() => {
+                      setSelectedAttractionIndex(index);
+                      toggleModal();
+                    }}
+                  >
+                    {attraction.image && (
+                      <Image
+                        source={{ uri: attraction.image }}
+                        style={{ width: "100%", height: 115 }}
+                        className="rounded-t-lg"
+                      />
+                    )}
+                    <View
+                      className={`bg-white p-3 rounded-b-lg ${
+                        darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+                      }`}
+                    >
+                      <Text
+                        className={`text-lg font-sbold ${
+                          darkMode ? "text-white" : "text-black"
+                        }`}
+                      >
+                        {attraction.name}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   onPress={() => removeAttraction(index)}
                   style={{
@@ -240,11 +280,16 @@ const Details = ({ tripId }) => {
                       tempDays[currentDay - 1].attractions.length === 1 ? 0 : 1,
                   }}
                 >
-                  <FontAwesome6 name="trash" size={20} color="gray" />
+                  <FontAwesome6
+                    name="trash"
+                    size={20}
+                    color={darkMode ? "white" : "black"}
+                  />
                 </TouchableOpacity>
               </View>
             </View>
           ))}
+
         <View className="flex items-center justify-center w-11/12 mb-16">
           {tempDays[currentDay - 1]?.attractions.length < 10 ? (
             <TouchableOpacity

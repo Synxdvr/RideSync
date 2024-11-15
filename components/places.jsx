@@ -198,7 +198,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       style={{ justifyContent: "flex-end", margin: 0 }}
     >
       <View
-        className={`p-4 rounded-t-lg h-3/5 ${
+        className={`p-4 rounded-t-lg h-4/5 ${
           darkMode ? "bg-darkmode" : "bg-white"
         }`}
       >
