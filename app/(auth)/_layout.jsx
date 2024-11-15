@@ -1,5 +1,8 @@
 import { Text, View } from "react-native";
+import React, { useState, useEffect } from "react";
 import { Stack } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
+import { auth } from "../../lib/firebase"; // Correctly import the auth instance
 
 const AuthLayout = () => {
   return (
