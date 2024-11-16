@@ -15,6 +15,7 @@ import firestore from "@react-native-firebase/firestore";
 import { launchImageLibrary } from "react-native-image-picker";
 import { DarkModeContext } from "../../../context/Darkmode";
 import Feather from "@expo/vector-icons/Feather";
+import storage from "@react-native-firebase/storage";
 
 const EditProfile = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -52,9 +53,24 @@ const EditProfile = () => {
         mediaType: "photo",
         quality: 1,
       },
-      (response) => {
+      async (response) => {
         if (!response.didCancel && !response.error) {
-          setProfileImage(response.assets[0].uri);
+          const uri = response.assets[0].uri;
+          setProfileImage(uri);
+
+          // Upload the image to Firebase Storage
+          const uploadUri = uri.replace("file://", "");
+          const storageRef = storage().ref(`profileImages/${currentUser.uid}`);
+          await storageRef.putFile(uploadUri);
+
+          // Get the download URL
+          const downloadUrl = await storageRef.getDownloadURL();
+
+          // Save the download URL in Firestore
+          await firestore()
+            .collection("users")
+            .doc(currentUser.uid)
+            .update({ profileImage: downloadUrl });
         }
       }
     );
