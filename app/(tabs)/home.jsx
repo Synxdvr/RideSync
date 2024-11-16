@@ -149,7 +149,7 @@ const Home = () => {
           className="bg-center bg-cover"
         >
           <ScrollView
-            className={`flex-1 min-h-screen ${
+            className={`flex-1 ${
               darkMode
                 ? "bg-gradient-to-t from-gray-800 to-gray-900"
                 : "bg-gradient-to-t from-blue-100 to-white"
