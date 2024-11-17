@@ -2,6 +2,7 @@ import React, { useEffect, useContext, useState } from "react";
 import { Stack, SplashScreen } from "expo-router";
 import GlobalProvider from "../context/GlobalProvider";
 import { DarkModeProvider, DarkModeContext } from "../context/Darkmode";
+import { Menu, MenuProvider } from "react-native-popup-menu";
 import { useFonts } from "expo-font";
 import { StatusBar, Appearance } from "react-native";
 import "@react-native-firebase/app";
@@ -9,7 +10,7 @@ import "@react-native-firebase/auth";
 
 const RootLayout = () => {
   const [fontsLoaded] = useFonts({
-    Satoshi: require("../assets/fonts/Satoshi.otf"),
+    "Satoshi": require("../assets/fonts/Satoshi.otf"),
     "Satoshi-Bold": require("../assets/fonts/Satoshi-Bold.otf"),
     "Satoshi-Medium": require("../assets/fonts/Satoshi-Medium.otf"),
     "Satoshi-Black": require("../assets/fonts/Satoshi-Black.otf"),
@@ -28,7 +29,9 @@ const RootLayout = () => {
   return (
     <GlobalProvider>
       <DarkModeProvider>
-        <RootLayoutContent />
+        <MenuProvider>
+          <RootLayoutContent />
+        </MenuProvider>
       </DarkModeProvider>
     </GlobalProvider>
   );
