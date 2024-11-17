@@ -1,57 +1,72 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import images from "../../../constants/images";
 import { DarkModeContext } from "../../../context/Darkmode";
+import firestore from "@react-native-firebase/firestore"; // Import Firestore
+import auth from "@react-native-firebase/auth"; // Import Auth
+import { useNavigation } from "@react-navigation/native"; // Use navigation
 
 const Notification = () => {
   // Example notifications
   const { darkMode } = useContext(DarkModeContext);
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      name: "Aiah Desirido",
-      message: "Event Creator has messaged you",
-      time: new Date(),
-      image: require("../../../assets/images/exampleimage/1.png"),
-    },
-    {
-      id: 2,
-      name: "Event Reminder",
-      message: "Event something something will start sometime tomorrow",
-      time: new Date(),
-      image: require("../../../assets/images/exampleimage/1.png"),
-    },
-    {
-      id: 3,
-      name: "Unread Message",
-      message: "asdasd sent you a message",
-      time: new Date(Date.now() - 24 * 60 * 60 * 1000), // Yesterday
-      image: require("../../../assets/images/exampleimage/1.png"),
-    },
-    {
-      id: 4,
-      name: "Bogart Bogatum",
-      message: "Hhahahahah baliw",
-      time: new Date(Date.now() - 24 * 60 * 60 * 1000), // Yesterday
-      image: require("../../../assets/images/exampleimage/1.png"),
-    },
-    {
-      id: 5,
-      name: "Aiah Desirido",
-      message: "katamad beh",
-      time: new Date(Date.now() - 48 * 60 * 60 * 1000), // 2 days ago
-      image: require("../../../assets/images/exampleimage/1.png"),
-    },
-    {
-      id: 6,
-      name: "Alert!",
-      message: "Hala ka, mahahack ka na!",
-      time: new Date(Date.now() - 48 * 60 * 60 * 1000), // 2 days ago
-      image: require("../../../assets/images/exampleimage/1.png"),
-    },
-  ]);
+  const [notifications, setNotifications] = useState([]);
+  const navigation = useNavigation(); // Initialize navigation
+
+  useEffect(() => {
+    fetchNotifications();
+
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity onPress={clearAllNotifications}>
+          <Text className="text-lg text-blue-500 underline font-sregular">
+            Clear All
+          </Text>
+        </TouchableOpacity>
+      ),
+    });
+  }, [notifications]); // Update when notifications change
+
+  const fetchNotifications = async () => {
+    const userId = auth().currentUser.uid;
+    const snapshot = await firestore()
+      .collection("notifications")
+      .where("userId", "==", userId)
+      .orderBy("createdAt", "desc")
+      .get();
+
+    const notificationsData = await Promise.all(
+      snapshot.docs.map(async (doc) => {
+        const notification = doc.data();
+
+        // Safely convert Firestore timestamp to Date or fallback to current date
+        notification.time = notification.time
+          ? notification.time.toDate()
+          : new Date();
+
+        if (notification.type === "like") {
+          const likerDoc = await firestore()
+            .collection("users")
+            .doc(notification.likedBy)
+            .get();
+
+          if (likerDoc.exists) {
+            const likerData = likerDoc.data();
+            notification.likerName = `${likerData.firstName} ${likerData.lastName}`;
+            notification.likerProfileImage = likerData.profileImage;
+
+            // Custom message for like notifications
+            notification.message = `${notification.likerName} likes your post!`;
+          }
+        }
+
+        return { id: doc.id, ...notification };
+      })
+    );
+
+    setNotifications(notificationsData);
+  };
 
   // Formatting date helper function
   const formatDate = (date) => {
@@ -64,9 +79,32 @@ const Notification = () => {
     return date.toLocaleDateString();
   };
 
-  // Clear all notifications handler
-  const clearAllNotifications = () => {
-    setNotifications([]);
+  const clearAllNotifications = async () => {
+    try {
+      const userId = auth().currentUser.uid;
+
+      // Get all notifications for the current user
+      const snapshot = await firestore()
+        .collection("notifications")
+        .where("userId", "==", userId)
+        .get();
+
+      if (!snapshot.empty) {
+        // Use a batch to delete multiple documents
+        const batch = firestore().batch();
+        snapshot.docs.forEach((doc) => {
+          batch.delete(doc.ref);
+        });
+
+        // Commit the batch
+        await batch.commit();
+      }
+
+      // Clear local notifications state
+      setNotifications([]);
+    } catch (error) {
+      console.error("Error clearing notifications:", error);
+    }
   };
 
   // Group notifications by date
@@ -101,7 +139,14 @@ const Notification = () => {
               >
                 {/* Notification Left Side (Image) */}
                 <Image
-                  source={notification.image}
+                  source={
+                    notification.type === "like" &&
+                    notification.likerProfileImage
+                      ? { uri: notification.likerProfileImage }
+                      : notification.image
+                        ? notification.image
+                        : { uri: "https://via.placeholder.com/50" }
+                  }
                   className="w-12 h-12 mr-3 rounded-3xl"
                   resizeMode="cover"
                 />
