@@ -1,5 +1,12 @@
-import React, { useState, useEffect, useContext } from "react";
-import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
+import React, { useState, useEffect, useContext, useCallback } from "react";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+  RefreshControl,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import firestore from "@react-native-firebase/firestore";
@@ -12,6 +19,7 @@ const Events = () => {
   const [likedEvents, setLikedEvents] = useState({});
   const [eventList, setEventList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const navigation = useNavigation();
 
   const toggleLike = (eventId) => {
@@ -29,32 +37,58 @@ const Events = () => {
     return "";
   };
 
-  useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const eventsCollection = await firestore().collection("events").get();
-        const eventsData = eventsCollection.docs.map((doc) => {
-          const eventData = doc.data();
-          return {
-            id: doc.id,
-            ...eventData,
-            date: formatDate(eventData.date),
-            image: eventData.image ? { uri: eventData.image } : eventImage,
-            profiles: Array.isArray(eventData.profiles)
-              ? eventData.profiles.map((profile) => ({ uri: profile }))
-              : [],
-          };
-        });
-        setEventList(eventsData);
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching events from Firestore:", error.message);
-        setLoading(false);
-      }
-    };
+  const fetchEvents = async () => {
+    try {
+      const eventsCollection = await firestore().collection("events").get();
+      const eventsData = eventsCollection.docs.map((doc) => {
+        const eventData = doc.data();
+        return {
+          id: doc.id,
+          ...eventData,
+          date: formatDate(eventData.date),
+          image: eventData.image ? { uri: eventData.image } : eventImage,
+          profiles: Array.isArray(eventData.profiles)
+            ? eventData.profiles.map((profile) => ({ uri: profile }))
+            : [],
+        };
+      });
+      setEventList(eventsData);
+    } catch (error) {
+      console.error("Error fetching events from Firestore:", error.message);
+    }
+  };
 
-    fetchEvents();
+  const fetchTrips = async () => {
+    try {
+      const tripsCollection = await firestore()
+        .collection("trips")
+        .where("isEvent", "==", true)
+        .get();
+      const tripsData = tripsCollection.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      console.log("Fetched trips with isEvent: true", tripsData);
+    } catch (error) {
+      console.error("Error fetching Trips from Firestore:", error.message);
+    }
+  };
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    await Promise.all([fetchEvents(), fetchTrips()]);
+    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  }, [loadData]);
 
   if (loading) {
     return (
@@ -86,7 +120,12 @@ const Events = () => {
           Events
         </Text>
       </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 16 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
         {eventList.map((event) => (
           <TouchableOpacity
             key={event.id}
