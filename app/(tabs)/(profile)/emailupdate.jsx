@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -10,8 +10,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import auth from "@react-native-firebase/auth"; // Import Firebase's auth from @react-native-firebase/auth
 import firestore from "@react-native-firebase/firestore"; // Import Firestore from @react-native-firebase/firestore
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const EmailUpdate = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [oldEmail, setOldEmail] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState(""); // Add a state for the password
@@ -55,15 +57,20 @@ const EmailUpdate = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
+    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+      <ScrollView>
         <View className="mb-6">
           {/* Old Email */}
           <View className="mb-4">
-            <Text className="font-smedium text-base mb-2">Old Email</Text>
+            <Text
+              className={`mb-2 text-base font-smedium ${darkMode ? "text-white" : "text-black"}`}
+            >
+              Old Email
+            </Text>
             <TextInput
               placeholder="Enter your old email"
-              className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium"
+              placeholderTextColor={darkMode ? "gray" : "black"}
+              className={`p-4 text-base rounded-lg font-smedium ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-white text-black"}`}
               value={oldEmail}
               onChangeText={setOldEmail}
               autoCapitalize="none"
@@ -73,10 +80,15 @@ const EmailUpdate = () => {
 
           {/* Password */}
           <View className="mb-4">
-            <Text className="font-smedium text-base mb-2">Password</Text>
+            <Text
+              className={`mb-2 text-base font-smedium ${darkMode ? "text-white" : "text-black"}`}
+            >
+              Password
+            </Text>
             <TextInput
               placeholder="Enter your password"
-              className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium"
+              placeholderTextColor={darkMode ? "gray" : "black"}
+              className={`p-4 text-base rounded-lg font-smedium ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-white text-black"}`}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -85,10 +97,15 @@ const EmailUpdate = () => {
 
           {/* New Email */}
           <View>
-            <Text className="font-smedium text-base mb-2">New Email</Text>
+            <Text
+              className={`mb-2 text-base font-smedium ${darkMode ? "text-white" : "text-black"}`}
+            >
+              New Email
+            </Text>
             <TextInput
               placeholder="Enter your new email"
-              className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium"
+              placeholderTextColor={darkMode ? "gray" : "black"}
+              className={`p-4 text-base rounded-lg font-smedium ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-white text-black"}`}
               value={newEmail}
               onChangeText={setNewEmail}
               autoCapitalize="none"
@@ -97,10 +114,14 @@ const EmailUpdate = () => {
           </View>
           <View className="items-center mt-6">
             <TouchableOpacity
-              className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
+              className="items-center w-full p-4 mb-4 rounded-lg bg-primary"
               onPress={handleUpdateEmail}
             >
-              <Text className="font-sbold text-black">Update Email</Text>
+              <Text
+                className={`font-sbold ${darkMode ? "text-white" : "text-black"}`}
+              >
+                Update Email
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
