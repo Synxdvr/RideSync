@@ -37,6 +37,7 @@ const MapsLayout = () => {
           ),
         }}
       />
+      <Stack.Screen name="mapsLiveLocation" options={{ headerShown: false }} />
     </Stack>
   );
 };
