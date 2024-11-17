@@ -1,13 +1,10 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { TouchableOpacity, Text } from "react-native";
 import { useContext } from "react";
 import { DarkModeContext } from "../../../context/Darkmode";
 
 const MapsLayout = () => {
   const { darkMode } = useContext(DarkModeContext);
-  const clearAllNotifications = () => {
-    setNotifications([]);
-  };
 
   return (
     <Stack
@@ -28,13 +25,6 @@ const MapsLayout = () => {
         options={{
           headerTitle: "Notification",
           headerTitleAlign: "center",
-          headerRight: () => (
-            <TouchableOpacity onPress={clearAllNotifications}>
-              <Text className="text-lg text-blue-500 underline font-sregular">
-                Clear All
-              </Text>
-            </TouchableOpacity>
-          ),
         }}
       />
       <Stack.Screen name="mapsLiveLocation" options={{ headerShown: false }} />

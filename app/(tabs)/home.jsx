@@ -124,6 +124,19 @@ const Home = () => {
         ? firestore.FieldValue.arrayRemove(userId)
         : firestore.FieldValue.arrayUnion(userId),
     });
+
+    // Store notification in Firestore
+    if (!isLiked) {
+      const notificationRef = firestore().collection("notifications").doc();
+      await notificationRef.set({
+        postId,
+        userId: postData.userId,
+        likedBy: userId,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+        type: "like",
+      });
+    }
+
     fetchPosts();
   };
 
