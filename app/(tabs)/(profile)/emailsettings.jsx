@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -11,8 +11,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import auth from "@react-native-firebase/auth"; // Firebase Auth import
 import firestore from "@react-native-firebase/firestore"; // Firestore import
 import { useNavigation } from "@react-navigation/native"; // Navigation import
+import { DarkModeContext } from "../../../context/Darkmode";
 
 const EmailSettings = () => {
+  const { darkMode } = useContext(DarkModeContext);
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState(""); // Password state for re-authentication
   const [verificationSent, setVerificationSent] = useState(false);
@@ -57,15 +59,20 @@ const EmailSettings = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <View className="mb-6">
+    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+      <ScrollView className="p-3">
+        <View>
           {/* Password */}
           <View className="mb-4">
-            <Text className="font-smedium text-base mb-2">Password</Text>
+            <Text
+              className={`mb-2 text-base font-smedium ${darkMode ? "text-white" : "text-black"}`}
+            >
+              Password
+            </Text>
             <TextInput
               placeholder="Enter your password"
-              className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium"
+              placeholderTextColor={darkMode ? "gray" : "black"}
+              className={`p-4 text-base rounded-lg font-smedium ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-white text-black"}`}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -74,10 +81,15 @@ const EmailSettings = () => {
 
           {/* New Email */}
           <View>
-            <Text className="font-smedium text-base mb-2">New Email</Text>
+            <Text
+              className={`mb-2 text-base font-smedium ${darkMode ? "text-white" : "text-black"}`}
+            >
+              New Email
+            </Text>
             <TextInput
               placeholder="Enter your new email"
-              className="border border-gray-300 rounded-lg p-4 text-base bg-white font-smedium"
+              placeholderTextColor={darkMode ? "gray" : "black"}
+              className={`p-4 text-base rounded-lg font-smedium ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-white text-black"}`}
               value={newEmail}
               onChangeText={setNewEmail}
               autoCapitalize="none"
@@ -87,15 +99,18 @@ const EmailSettings = () => {
 
           <View className="items-center mt-6">
             <TouchableOpacity
-              className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
+              className="items-center w-full p-4 mb-4 rounded-lg bg-primary"
               onPress={handleVerifyAndUpdateEmail}
+              keyboardShouldPersistTaps="always"
             >
-              <Text className="font-sbold text-black">
+              <Text
+                className={`font-sbold ${darkMode ? "text-white" : "text-black"}`}
+              >
                 Verify and Update Email
               </Text>
             </TouchableOpacity>
             {verificationSent && (
-              <Text className="text-green-500 text-center">
+              <Text className="text-center text-green-500">
                 Verification email sent. Please check your inbox.
               </Text>
             )}
