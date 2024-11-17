@@ -5,7 +5,9 @@ import PlaceDrawer from "./PlaceDrawer";
 import RouteDrawer from "./RouteDrawer";
 import NavDrawer from "./NavDrawer";
 import TurnDrawer from "./TurnDrawer";
+import LiveLocHeader from "./LiveLocHeader";
 import Places from "./places";
+import CenterButton from "./CenterButton";
 
 export {
   Header,
@@ -15,5 +17,7 @@ export {
   RouteDrawer,
   NavDrawer,
   TurnDrawer,
+  LiveLocHeader,
   Places,
+  CenterButton,
 };

@@ -6,6 +6,7 @@ import {
   MapComponent,
   SearchModal,
   PlaceDrawer,
+  CenterButton,
 } from "../../../components";
 import animations from "../../../constants/animations";
 import * as Location from "expo-location";
@@ -156,21 +157,6 @@ const maps = () => {
     setPlaceSelected(true);
   };
 
-  const centerMapOnUser = () => {
-    if (mapRef.current && location) {
-      const newRegion = {
-        latitude: location.latitude,
-        longitude: location.longitude,
-        latitudeDelta: 0.007,
-        longitudeDelta: 0.007,
-      };
-
-      mapRef.current.animateToRegion(newRegion, 1000);
-    } else {
-      console.log("Map reference or location is not available");
-    }
-  };
-
   return (
     <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       {location ? (
@@ -189,19 +175,11 @@ const maps = () => {
             setPlaceSelected={setPlaceSelected}
           />
           <Header setModalVisible={setModalVisible} />
-          <TouchableHighlight
-            className={`absolute p-3 ${
-              darkMode ? "bg-darkmode-lightgray" : "bg-white"
-            } border border-gray-300 rounded-full shadow-lg bottom-7 right-7`}
-            onPress={centerMapOnUser}
-            underlayColor="#DDDDDD"
-          >
-            <Ionicons
-              name="locate"
-              size={30}
-              color={darkMode ? "white" : "black"}
-            />
-          </TouchableHighlight>
+          <CenterButton
+            mapRef={mapRef}
+            location={location}
+            darkMode={darkMode}
+          />
           <SearchModal
             modalVisible={modalVisible}
             setModalVisible={setModalVisible}

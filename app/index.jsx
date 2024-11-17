@@ -29,16 +29,16 @@ const index = () => {
   }, [isLogged]);
   return (
     <ImageBackground className="flex-1" source={images.image1}>
-      <View className="flex-1 justify-center items-center">
-        <Text className="font-sbold text-primary text-6xl">RideSync</Text>
+      <View className="items-center justify-center flex-1">
+        <Text className="text-6xl font-sbold text-primary">RideSync</Text>
       </View>
       <View className="flex-1" />
-      <View className="flex-1 justify-center items-center">
+      <View className="items-center justify-center flex-1">
         <TouchableOpacity
           className="bg-primary items-center rounded-[10px] py-[15] px-[150]"
           onPress={() => router.push("/getstarted")}
         >
-          <Text className="font-smedium text-base">Get Started</Text>
+          <Text className="text-base font-smedium">Get Started</Text>
         </TouchableOpacity>
       </View>
     </ImageBackground>

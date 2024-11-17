@@ -176,14 +176,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
         placeAddress: place.formatted_address,
       };
 
-      await firestore()
-        .collection("trips")
-        .doc(tripId)
-        .collection("days")
-        .doc(dayId)
-        .collection("attractions")
-        .add(placeData);
-
+    
       toggleModal();
       handleNextPress(placeData);
     } catch (error) {

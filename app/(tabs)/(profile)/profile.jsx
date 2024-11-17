@@ -15,6 +15,7 @@ import { useGlobalContext } from "../../../context/GlobalProvider";
 import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
 import { StatusBar } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Profile = () => {
   const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
@@ -73,7 +74,7 @@ const Profile = () => {
       }
     >
       {/* Profile Header */}
-      <View className="items-center mt-10 transition-colors duration-1000 ease-in-out">
+      <SafeAreaView className="items-center mt-10 transition-colors duration-1000 ease-in-out">
         {profileImage ? (
           <Image
             source={{ uri: profileImage }}
@@ -101,7 +102,7 @@ const Profile = () => {
             </Text>
           </>
         )}
-      </View>
+      </SafeAreaView>
 
       {/* Settings List */}
       <View className="px-5 mt-10 transition-colors duration-1000 ease-in-out">

@@ -27,6 +27,7 @@ const MapsLayout = () => {
           headerTitleAlign: "center",
         }}
       />
+      <Stack.Screen name="mapsLiveLocation" options={{ headerShown: false }} />
     </Stack>
   );
 };
