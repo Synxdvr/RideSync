@@ -1,145 +1,240 @@
-import { useContext, useState } from "react";
-import { View, TouchableOpacity, Text, Image } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React, { useState, useEffect, useContext } from "react";
+import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
+import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
-import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { router } from "expo-router";
-import xample from "../../../assets/images/exampleimage/xample.jpeg";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import { useRouter } from "expo-router";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
+  const [trips, setTrips] = useState([]);
   const [selectedTab, setSelectedTab] = useState("ongoing");
+  const [downloadStates, setDownloadStates] = useState({});
+  const [bookmarkStates, setBookmarkStates] = useState({});
   const [isClick, setIsClick] = useState(false);
-  const [isBookmark, setIsBookmark] = useState(false);
-  const [isDownload, setIsDownload] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    const fetchTrips = async () => {
+      try {
+        const tripsSnapshot = await firestore().collection("trips").get();
+        const tripsData = tripsSnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+          bookmarked: false, // Initialize bookmarked field
+        }));
+        setTrips(tripsData);
+      } catch (error) {
+        console.error("Error fetching trips:", error);
+      }
+    };
+
+    fetchTrips();
+  }, []);
+
+  const toggleDownload = (tripId) => {
+    setDownloadStates((prevState) => ({
+      ...prevState,
+      [tripId]: !prevState[tripId],
+    }));
+  };
+
+  const toggleBookmark = (tripId) => {
+    setTrips((prevTrips) =>
+      prevTrips.map((trip) =>
+        trip.id === tripId ? { ...trip, bookmarked: !trip.bookmarked } : trip
+      )
+    );
+  };
+
+  const currentDate = new Date();
+
+  const ongoingTrips = trips
+    .filter(
+      (trip) =>
+        new Date(trip.startDate.toDate()) <= currentDate &&
+        currentDate <= new Date(trip.endDate.toDate())
+    )
+    .sort((a, b) => {
+      if (a.bookmarked === b.bookmarked) {
+        return new Date(a.startDate.toDate()) - new Date(b.startDate.toDate());
+      }
+      return a.bookmarked ? -1 : 1;
+    });
+
+  const pastTrips = trips
+    .filter((trip) => currentDate > new Date(trip.endDate.toDate()))
+    .sort((a, b) => {
+      if (a.bookmarked === b.bookmarked) {
+        return new Date(a.startDate.toDate()) - new Date(b.startDate.toDate());
+      }
+      return a.bookmarked ? -1 : 1;
+    });
 
   return (
-    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
-      <View className="flex-row mx-6 my-4">
-        <TouchableOpacity
-          className={`flex-1 items-center py-4 rounded-l-xl ${
-            selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
-          }`}
-          onPress={() => setSelectedTab("ongoing")}
-        >
-          <Text
-            className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
-              selectedTab === "ongoing" ? "text-white" : "text-black"
-            }`}
-          >
-            Ongoing Trips
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className={`flex-1 items-center py-4 rounded-r-xl ${
-            selectedTab === "past" ? "bg-primary" : "bg-gray-300"
-          }`}
-          onPress={() => setSelectedTab("past")}
-        >
-          <Text
-            className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
-              selectedTab === "past" ? "text-white" : "text-black"
-            }`}
-          >
-            Past Trips
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <View className="flex-1 px-6">
-        {selectedTab === "ongoing" ? (
-          // Ongoing Trips
+    <View className="flex-1">
+      <ScrollView
+        className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      >
+        <View className="flex-row mx-6 my-4">
           <TouchableOpacity
-            className={`rounded-xl ${
-              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+            className={`flex-1 items-center py-4 rounded-l-xl ${
+              selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
             }`}
+            onPress={() => setSelectedTab("ongoing")}
           >
-            <Image source={xample} className="w-full h-32 rounded-t-xl" />
-            <View className="flex-row items-center justify-between">
-              <View className="left-0 p-3">
-                <Text
-                  className={`text-lg font-sbold ${
-                    darkMode ? "text-white" : "text-black"
-                  }`}
-                >
-                  Ongoing Trip Name
-                </Text>
-                <Text
-                  className={`font-smedium ${
-                    darkMode ? "text-gray-400" : "text-gray-600"
-                  }`}
-                >
-                  Ongoing Trip Date
-                </Text>
-              </View>
-              <View className="right-0 flex-row gap-4 p-3">
-                <TouchableOpacity onPress={() => setIsDownload(!isDownload)}>
-                  <MaterialCommunityIcons
-                    name={
-                      isDownload ? "download-circle" : "download-circle-outline"
-                    }
-                    size={30}
-                    color="#0883AA"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setIsBookmark(!isBookmark)}>
-                  <FontAwesome
-                    name={isBookmark ? "bookmark" : "bookmark-o"}
-                    size={30}
-                    color="#0883AA"
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
+            <Text
+              className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
+                selectedTab === "ongoing" ? "text-white" : "text-black"
+              }`}
+            >
+              Ongoing Trips
+            </Text>
           </TouchableOpacity>
-        ) : (
-          // Past Trips
           <TouchableOpacity
-            className={`rounded-xl ${
-              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+            className={`flex-1 items-center py-4 rounded-r-xl ${
+              selectedTab === "past" ? "bg-primary" : "bg-gray-300"
             }`}
+            onPress={() => setSelectedTab("past")}
           >
-            <Image source={xample} className="w-full h-32 rounded-t-xl" />
-            <View className="flex-row items-center justify-between">
-              <View className="left-0 p-3">
-                <Text
-                  className={`text-lg font-sbold ${
-                    darkMode ? "text-white" : "text-black"
-                  }`}
-                >
-                  Past Trip Name
-                </Text>
-                <Text
-                  className={`font-smedium ${
-                    darkMode ? "text-gray-400" : "text-gray-600"
-                  }`}
-                >
-                  Past Trip Date
-                </Text>
-              </View>
-              <View className="right-0 flex-row gap-4 p-3">
-                <TouchableOpacity onPress={() => setIsDownload(!isDownload)}>
-                  <MaterialCommunityIcons
-                    name={
-                      isDownload ? "download-circle" : "download-circle-outline"
-                    }
-                    size={30}
-                    color="#0883AA"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setIsBookmark(!isBookmark)}>
-                  <FontAwesome
-                    name={isBookmark ? "bookmark" : "bookmark-o"}
-                    size={30}
-                    color="#0883AA"
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
+            <Text
+              className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
+                selectedTab === "past" ? "text-white" : "text-black"
+              }`}
+            >
+              Past Trips
+            </Text>
           </TouchableOpacity>
+        </View>
+
+        {selectedTab === "ongoing" && (
+          <>
+            {ongoingTrips.map((trip) => (
+              <TouchableOpacity
+                key={trip.id}
+                className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+              >
+                {trip.image ? (
+                  <Image
+                    source={{ uri: trip.image }}
+                    className="w-full h-32 rounded-t-xl"
+                  />
+                ) : (
+                  <View className="w-full h-32 rounded-t-xl bg-gray-300 items-center justify-center">
+                    <MaterialIcons
+                      name="image-not-supported"
+                      size={24}
+                      color="black"
+                    />
+                    <Text className="text-gray-600">No Image</Text>
+                  </View>
+                )}
+                <View className="flex-row items-center justify-between p-3">
+                  <View>
+                    <Text
+                      className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
+                    >
+                      {trip.tripName}
+                    </Text>
+                    <Text
+                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                    >
+                      {new Date(trip.startDate.toDate()).toDateString()} -{" "}
+                      {new Date(trip.endDate.toDate()).toDateString()}
+                    </Text>
+                  </View>
+                  <View className="right-0 flex-row gap-4 p-3">
+                    <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
+                      <MaterialCommunityIcons
+                        name={
+                          downloadStates[trip.id]
+                            ? "download-circle"
+                            : "download-circle-outline"
+                        }
+                        size={30}
+                        color="#0883AA"
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => toggleBookmark(trip.id)}>
+                      <FontAwesome
+                        name={trip.bookmarked ? "bookmark" : "bookmark-o"}
+                        size={30}
+                        color="#0883AA"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </>
         )}
-      </View>
+
+        {selectedTab === "past" && (
+          <>
+            {pastTrips.map((trip) => (
+              <TouchableOpacity
+                key={trip.id}
+                className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+              >
+                {trip.image ? (
+                  <Image
+                    source={{ uri: trip.image }}
+                    className="w-full h-32 rounded-t-xl"
+                  />
+                ) : (
+                  <View className="w-full h-32 rounded-t-xl bg-gray-300 items-center justify-center">
+                    <MaterialIcons
+                      name="image-not-supported"
+                      size={24}
+                      color="black"
+                    />
+                    <Text className="text-gray-600">No Image</Text>
+                  </View>
+                )}
+                <View className="flex-row items-center justify-between p-3">
+                  <View>
+                    <Text
+                      className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
+                    >
+                      {trip.tripName}
+                    </Text>
+                    <Text
+                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                    >
+                      {new Date(trip.startDate.toDate()).toDateString()} -{" "}
+                      {new Date(trip.endDate.toDate()).toDateString()}
+                    </Text>
+                  </View>
+                  <View className="right-0 flex-row gap-4 p-3">
+                    <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
+                      <MaterialCommunityIcons
+                        name={
+                          downloadStates[trip.id]
+                            ? "download-circle"
+                            : "download-circle-outline"
+                        }
+                        size={30}
+                        color="#0883AA"
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => toggleBookmark(trip.id)}>
+                      <FontAwesome
+                        name={trip.bookmarked ? "bookmark" : "bookmark-o"}
+                        size={30}
+                        color="#0883AA"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </>
+        )}
+      </ScrollView>
+
       {isClick && (
         <View className="absolute right-0 p-2 bottom-20">
           <TouchableOpacity
@@ -172,7 +267,7 @@ const Plan = () => {
           color="white"
         />
       </TouchableOpacity>
-    </SafeAreaView>
+    </View>
   );
 };
 
