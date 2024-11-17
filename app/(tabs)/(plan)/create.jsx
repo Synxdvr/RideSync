@@ -66,12 +66,10 @@ const Create = () => {
       createdAt: firestore.FieldValue.serverTimestamp(),
     };
 
-    const tripRef = await firestore().collection("trips").add(tripData);
-
     router.push({
       pathname: "/details",
       params: {
-        tripData: JSON.stringify({ ...tripData, tripId: tripRef.id }),
+        tripData: JSON.stringify({ ...tripData }),
       },
     });
   };

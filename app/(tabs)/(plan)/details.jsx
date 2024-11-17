@@ -142,25 +142,32 @@ const Details = () => {
 
   const saveDaysToFirestore = async () => {
     try {
-      const tripRef = firestore().collection("trips").doc(parsedTripData.tripId);
-  
+      const tripRef = firestore()
+        .collection("trips")
+        .doc(parsedTripData.tripId);
+
       // Save trip data
       await tripRef.set({
         createdAt: firestore.FieldValue.serverTimestamp(),
         tripName: parsedTripData.tripName,
-        startDate: firestore.Timestamp.fromDate(new Date(parsedTripData.startDate)),
+        startDate: firestore.Timestamp.fromDate(
+          new Date(parsedTripData.startDate)
+        ),
         endDate: firestore.Timestamp.fromDate(new Date(parsedTripData.endDate)),
         isEvent: parsedTripData.isEvent,
         description: parsedTripData.description,
         image: parsedTripData.image,
       });
-  
+
       // Iterate over each day in tempDays
       for (let i = 0; i < tempDays.length; i++) {
         const day = tempDays[i];
-  
+
         // Check if the day document exists to avoid duplicates
-        const dayQuery = await tripRef.collection("days").where("dayNumber", "==", day.day).get();
+        const dayQuery = await tripRef
+          .collection("days")
+          .where("dayNumber", "==", day.day)
+          .get();
         let dayRef;
         if (!dayQuery.empty) {
           dayRef = dayQuery.docs[0].ref; // Use the existing document
@@ -171,11 +178,11 @@ const Details = () => {
             dayNumber: day.day,
           });
         }
-  
+
         // Iterate over each attraction within the day
         for (let j = 0; j < day.attractions.length; j++) {
           const attraction = day.attractions[j];
-          
+
           // Add each attraction as a document with an auto-generated ID
           await dayRef.collection("attractions").add({
             placeName: attraction.name,
