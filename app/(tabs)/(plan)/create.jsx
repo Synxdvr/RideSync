@@ -12,6 +12,7 @@ import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
 import storage from "@react-native-firebase/storage";
+import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
 import { router } from "expo-router";
 
@@ -62,12 +63,15 @@ const Create = () => {
       isEvent,
       description: isEvent ? description : "",
       image: imageUrl,
+      createdAt: firestore.FieldValue.serverTimestamp(),
     };
+
+    const tripRef = await firestore().collection("trips").add(tripData);
 
     router.push({
       pathname: "/details",
       params: {
-        tripData: JSON.stringify(tripData),
+        tripData: JSON.stringify({ ...tripData, tripId: tripRef.id }),
       },
     });
   };

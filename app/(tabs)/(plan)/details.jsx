@@ -7,7 +7,7 @@ import { useLocalSearchParams } from "expo-router";
 import { DarkModeContext } from "../../../context/Darkmode";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 
-const Details = ({ tripId }) => {
+const Details = () => {
   const { tripData } = useLocalSearchParams();
 
   if (!tripData) {
@@ -19,6 +19,7 @@ const Details = ({ tripId }) => {
   try {
     parsedTripData = JSON.parse(tripData);
   } catch (error) {
+    console.error("Error parsing tripData:", error);
     return null;
   }
 
@@ -71,11 +72,13 @@ const Details = ({ tripId }) => {
       updatedDays[dayIndex].attractions[selectedAttractionIndex] = {
         name: place.placeName,
         image: place.placeImage,
+        address: place.placeAddress || "",
       };
     } else {
       updatedDays[dayIndex].attractions.push({
         name: place.placeName,
         image: place.placeImage,
+        address: place.placeAddress || "",
       });
     }
 
@@ -138,18 +141,53 @@ const Details = ({ tripId }) => {
   };
 
   const saveDaysToFirestore = async () => {
-    const tripRef = firestore().collection("trips").doc(tripId);
-
-    for (let i = 0; i < tempDays.length; i++) {
-      const day = tempDays[i];
-      await tripRef.collection("days").doc(`day_${day.day}`).set({
-        day: day.day,
-        date: day.date,
-        attractions: day.attractions,
+    try {
+      const tripRef = firestore().collection("trips").doc(parsedTripData.tripId);
+  
+      // Save trip data
+      await tripRef.set({
+        createdAt: firestore.FieldValue.serverTimestamp(),
+        tripName: parsedTripData.tripName,
+        startDate: firestore.Timestamp.fromDate(new Date(parsedTripData.startDate)),
+        endDate: firestore.Timestamp.fromDate(new Date(parsedTripData.endDate)),
+        isEvent: parsedTripData.isEvent,
+        description: parsedTripData.description,
+        image: parsedTripData.image,
       });
+  
+      // Iterate over each day in tempDays
+      for (let i = 0; i < tempDays.length; i++) {
+        const day = tempDays[i];
+  
+        // Check if the day document exists to avoid duplicates
+        const dayQuery = await tripRef.collection("days").where("dayNumber", "==", day.day).get();
+        let dayRef;
+        if (!dayQuery.empty) {
+          dayRef = dayQuery.docs[0].ref; // Use the existing document
+        } else {
+          dayRef = await tripRef.collection("days").add({
+            createdAt: firestore.FieldValue.serverTimestamp(),
+            dayDate: firestore.Timestamp.fromDate(day.date),
+            dayNumber: day.day,
+          });
+        }
+  
+        // Iterate over each attraction within the day
+        for (let j = 0; j < day.attractions.length; j++) {
+          const attraction = day.attractions[j];
+          
+          // Add each attraction as a document with an auto-generated ID
+          await dayRef.collection("attractions").add({
+            placeName: attraction.name,
+            placeImage: attraction.image || null,
+            placeAddress: attraction.address || "",
+          });
+        }
+      }
+      console.log("Trip and days successfully saved to Firestore!");
+    } catch (error) {
+      console.error("Error saving to Firestore:", error);
     }
-
-    setDays([...tempDays]);
   };
 
   return (
