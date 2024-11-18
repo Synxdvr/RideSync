@@ -82,7 +82,9 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
         }
         return {
           ...place,
-          imageUrl: imageUrl || "https://via.placeholder.com/400",
+          imageUrl:
+            imageUrl ||
+            "https://t3.ftcdn.net/jpg/05/01/98/72/360_F_501987255_kb5LZcBmlcz00IejLlxpklpTbJ9ys5i8.jpg",
         };
       });
 
@@ -111,10 +113,10 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
 
   const categorizedPlaces = (places) => {
     const categories = {
-      Attractions: [],
-      Accommodations: [],
-      Dining: [],
-      Shopping: [],
+      "Attractions": [],
+      "Accommodations": [],
+      "Dining": [],
+      "Shopping": [],
       "Vehicle Services": [],
       "Health & Safety": [],
     };
@@ -176,7 +178,6 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
         placeAddress: place.formatted_address,
       };
 
-    
       toggleModal();
       handleNextPress(placeData);
     } catch (error) {
