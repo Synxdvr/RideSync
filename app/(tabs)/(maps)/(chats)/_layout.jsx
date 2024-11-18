@@ -43,8 +43,8 @@ const ChatLayout = () => {
       <Stack.Screen
         name="chatpage"
         options={({ route }) => ({
-          title: route.params?.userName
-            ? `Chat with ${route.params.userName}`
+          title: route.params?.groupName
+            ? route.params.groupName // Display the group chat name
             : "Message",
         })}
       />
