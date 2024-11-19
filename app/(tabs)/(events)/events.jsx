@@ -32,30 +32,9 @@ const Events = () => {
   const formatDate = (timestamp) => {
     if (timestamp && timestamp._seconds) {
       const date = new Date(timestamp._seconds * 1000);
-      return date.toLocaleString();
+      return date.toDateString(); // Format as "Day Month Date Year"
     }
     return "";
-  };
-
-  const fetchEvents = async () => {
-    try {
-      const eventsCollection = await firestore().collection("events").get();
-      const eventsData = eventsCollection.docs.map((doc) => {
-        const eventData = doc.data();
-        return {
-          id: doc.id,
-          ...eventData,
-          date: formatDate(eventData.date),
-          image: eventData.image ? { uri: eventData.image } : eventImage,
-          profiles: Array.isArray(eventData.profiles)
-            ? eventData.profiles.map((profile) => ({ uri: profile }))
-            : [],
-        };
-      });
-      setEventList(eventsData);
-    } catch (error) {
-      console.error("Error fetching events from Firestore:", error.message);
-    }
   };
 
   const fetchTrips = async () => {
@@ -64,11 +43,20 @@ const Events = () => {
         .collection("trips")
         .where("isEvent", "==", true)
         .get();
-      const tripsData = tripsCollection.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      console.log("Fetched trips with isEvent: true", tripsData);
+      const tripsData = tripsCollection.docs.map((doc) => {
+        const tripData = doc.data();
+        return {
+          id: doc.id,
+          ...tripData,
+          startDate: formatDate(tripData.startDate),
+          endDate: formatDate(tripData.endDate),
+          image: tripData.image ? { uri: tripData.image } : null,
+          profiles: Array.isArray(tripData.profiles)
+            ? tripData.profiles.map((profile) => ({ uri: profile }))
+            : [],
+        };
+      });
+      setEventList(tripsData);
     } catch (error) {
       console.error("Error fetching Trips from Firestore:", error.message);
     }
@@ -76,7 +64,7 @@ const Events = () => {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    await Promise.all([fetchEvents(), fetchTrips()]);
+    await fetchTrips();
     setLoading(false);
   }, []);
 
@@ -114,7 +102,7 @@ const Events = () => {
       <View className="items-center my-10">
         <Text
           className={`text-2xl font-sbold ${
-            darkMode ? "text-darkmode-lightblue" : "text-black"
+            darkMode ? "text-white" : "text-black"
           }`}
         >
           Events
@@ -143,11 +131,13 @@ const Events = () => {
             }}
           >
             <View className="relative">
-              <Image
-                source={event.image}
-                className="w-full h-28 rounded-2xl"
-                resizeMode="cover"
-              />
+              {event.image && (
+                <Image
+                  source={event.image}
+                  className="w-full h-28 rounded-2xl"
+                  resizeMode="cover"
+                />
+              )}
               <TouchableOpacity
                 className="absolute top-2 right-2"
                 onPress={() => toggleLike(event.id)}
@@ -164,13 +154,13 @@ const Events = () => {
               </TouchableOpacity>
             </View>
             <View className="flex-row justify-between mt-4 ml-4">
-              <View className="w-1/2">
+              <View className="flex-1">
                 <Text
                   className={`text-lg font-sbold ${
                     darkMode ? "text-white" : "text-black"
                   }`}
                 >
-                  {event.title}
+                  {event.tripName}
                 </Text>
                 <Text
                   className={`font-sregular ${
@@ -179,51 +169,12 @@ const Events = () => {
                       : "text-primary-greenblue"
                   }`}
                 >
-                  {event.date}
+                  {`${event.startDate} - ${event.endDate}`}
                 </Text>
                 <Text className="text-gray-500 font-sregular">
                   {event.place}
                 </Text>
               </View>
-
-              <View className="justify-center w-1/2 pr-4">
-                <View className="flex-row items-center justify-end">
-                  <View className="flex-row items-center">
-                    {event.profiles.slice(0, 3).map((profile, index) => (
-                      <Image
-                        key={index}
-                        source={profile}
-                        className={`w-8 h-8 rounded-full border-2 border-white ${
-                          index !== 0 ? "-ml-5" : ""
-                        }`}
-                        resizeMode="cover"
-                      />
-                    ))}
-                    {event.attendings > 3 && (
-                      <View className="items-center justify-center w-8 h-8 -ml-5 bg-gray-300 rounded-full">
-                        <Text className="text-xs text-black font-sregular">
-                          +{event.attendings - 3}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                </View>
-              </View>
-            </View>
-
-            {/* Tags */}
-            <View className="flex-row flex-wrap mt-4 mb-2 ml-4">
-              {Array.isArray(event.tags) &&
-                event.tags.map((tag, index) => (
-                  <View
-                    key={index}
-                    className="px-2 py-1 mb-2 mr-2 bg-gray-200 rounded-full"
-                  >
-                    <Text className="text-sm text-gray-700 font-sregular">
-                      #{tag}
-                    </Text>
-                  </View>
-                ))}
             </View>
           </TouchableOpacity>
         ))}
