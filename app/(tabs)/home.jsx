@@ -19,6 +19,8 @@ import firestore from "@react-native-firebase/firestore";
 import auth from "@react-native-firebase/auth";
 import Icon from "react-native-vector-icons/FontAwesome";
 import { DarkModeContext } from "../../context/Darkmode";
+import animations from "../../constants/animations";
+import LottieView from "lottie-react-native";
 
 const { width, height } = Dimensions.get("window");
 
@@ -148,7 +150,14 @@ const Home = () => {
   };
 
   if (loading) {
-    return <Text>Loading...</Text>;
+    return (
+      <LottieView
+        source={animations.loading}
+        autoPlay
+        loop
+        className={`self-center w-full h-full ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      />
+    );
   }
 
   return (
