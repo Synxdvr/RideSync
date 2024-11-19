@@ -78,9 +78,9 @@ const Plan = () => {
   return (
     <View className="flex-1">
       <ScrollView
-        className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+        className={`flex-1 px-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
       >
-        <SafeAreaView className="flex-row mx-6 my-4">
+        <SafeAreaView className="flex-row mx-6 mb-4">
           <TouchableOpacity
             className={`flex-1 items-center py-4 rounded-l-xl ${
               selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
@@ -112,7 +112,7 @@ const Plan = () => {
         </SafeAreaView>
 
         {selectedTab === "ongoing" && (
-          <>
+          <View className="pb-16">
             {ongoingTrips.map((trip) => (
               <TouchableOpacity
                 key={trip.id}
@@ -170,11 +170,11 @@ const Plan = () => {
                 </View>
               </TouchableOpacity>
             ))}
-          </>
+          </View>
         )}
 
         {selectedTab === "past" && (
-          <>
+          <View className="pb-16">
             {pastTrips.map((trip) => (
               <TouchableOpacity
                 key={trip.id}
@@ -232,7 +232,7 @@ const Plan = () => {
                 </View>
               </TouchableOpacity>
             ))}
-          </>
+          </View>
         )}
       </ScrollView>
 

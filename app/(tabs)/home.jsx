@@ -172,7 +172,7 @@ const Home = () => {
             }
           >
             <SafeAreaView className="flex-1 mt-2">
-              <View className="flex flex-col items-center px-4">
+              <View className="flex flex-col items-center px-4 pb-20">
                 <Text
                   className={`mb-6 text-2xl text-center font-sbold ${
                     darkMode ? "text-darkmode-lightblue" : "text-black"
@@ -184,7 +184,7 @@ const Home = () => {
                 {posts.map((post) => (
                   <View
                     key={post.id}
-                    className={`p-4 mb-4 rounded-2xl shadow-md ${
+                    className={`p-4 mb-4 rounded-2xl shadow-md border border-neutral-300 ${
                       darkMode ? "bg-darkmode" : "bg-white"
                     }`}
                     style={{
@@ -212,7 +212,7 @@ const Home = () => {
                         </Text>
 
                         <Text
-                          className={`mb-2 text-sm font-sregular ${
+                          className={`mb-2 text-sm font-smedium ${
                             darkMode ? "text-white" : "text-gray-500"
                           }`}
                         >
