@@ -220,16 +220,16 @@ const Create = () => {
         {/* Next and Cancel Buttons */}
         <View className="flex-row justify-between">
           <TouchableOpacity
-            className="bg-[#0883AA] p-4 rounded-lg w-[45%] items-center"
+            className="border border-primary p-4 rounded-lg w-[45%] items-center"
+            onPress={() => navigation.navigate("plan")}
+          >
+            <Text className="font-sbold text-primary">Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-primary p-4 rounded-lg w-[45%] items-center"
             onPress={prepareTripData}
           >
             <Text className="text-black font-sbold">Next</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="border border-[#0883AA] p-4 rounded-lg w-[45%] items-center"
-            onPress={() => navigation.navigate("plan")}
-          >
-            <Text className="font-sbold text-[#0883AA]">Cancel</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
