@@ -55,7 +55,7 @@ const ChatPage = () => {
         const uniqueUserIds = [
           ...new Set(chatMessages.map((msg) => msg.userId)),
         ];
-
+        
         await fetchUserProfiles(uniqueUserIds);
 
         setMessages(chatMessages);
