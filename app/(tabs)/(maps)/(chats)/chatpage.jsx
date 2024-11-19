@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   FlatList,
   Image,
+  SectionList,
 } from "react-native";
 import { useRoute } from "@react-navigation/native";
 import { ref, push, onValue, off } from "firebase/database";
@@ -21,11 +22,10 @@ const ChatPage = () => {
   const { groupId, groupName } = route.params || {};
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
-  const [userProfiles, setUserProfiles] = useState({}); // Store user names and profile images
+  const [userProfiles, setUserProfiles] = useState({});
   const [currentUserId, setCurrentUserId] = useState(null);
 
   useEffect(() => {
-    // Get the current user ID
     const unsubscribe = auth().onAuthStateChanged((user) => {
       if (user) {
         setCurrentUserId(user.uid);
@@ -56,7 +56,6 @@ const ChatPage = () => {
           ...new Set(chatMessages.map((msg) => msg.userId)),
         ];
 
-        // Fetch user profiles only for users not already in state
         await fetchUserProfiles(uniqueUserIds);
 
         setMessages(chatMessages);
@@ -107,6 +106,39 @@ const ChatPage = () => {
     }
   };
 
+  const groupMessagesByDate = (messages) => {
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    const formatDate = (date) => {
+      const messageDate = new Date(date);
+      if (messageDate.toLocaleDateString() === today.toLocaleDateString()) {
+        return "Today";
+      } else if (
+        messageDate.toLocaleDateString() === yesterday.toLocaleDateString()
+      ) {
+        return "Yesterday";
+      } else {
+        return messageDate.toLocaleDateString();
+      }
+    };
+
+    const groupedMessages = messages.reduce((groups, message) => {
+      const dateTitle = formatDate(message.timestamp);
+      if (!groups[dateTitle]) {
+        groups[dateTitle] = [];
+      }
+      groups[dateTitle].push(message);
+      return groups;
+    }, {});
+
+    return Object.keys(groupedMessages).map((date) => ({
+      title: date,
+      data: groupedMessages[date],
+    }));
+  };
+
   const renderMessage = ({ item }) => (
     <View className="mb-6">
       <Text
@@ -148,18 +180,30 @@ const ChatPage = () => {
             {item.text}
           </Text>
           <Text className="mt-1 text-xs text-gray-600 font-sregular">
-            {new Date(item.timestamp).toLocaleTimeString()}
+            {new Date(item.timestamp).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </Text>
         </View>
       </View>
     </View>
   );
 
+  const renderSectionHeader = ({ section: { title } }) => (
+    <View className="flex-row items-center justify-center my-2">
+      <View style={{ flex: 1, height: 1, backgroundColor: "#ccc" }} />
+      <Text className="mx-2 text-gray-500 font-bold">{`${title}`}</Text>
+      <View style={{ flex: 1, height: 1, backgroundColor: "#ccc" }} />
+    </View>
+  );
+
   return (
     <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-gray-100"}`}>
-      <FlatList
-        data={messages}
+      <SectionList
+        sections={groupMessagesByDate(messages)}
         renderItem={renderMessage}
+        renderSectionHeader={renderSectionHeader}
         keyExtractor={(item) => item.id}
         className="flex-1 p-4 font-sregular"
         contentContainerStyle={{ paddingBottom: 20 }}
