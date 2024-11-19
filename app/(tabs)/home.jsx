@@ -36,6 +36,7 @@ const Home = () => {
   });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
   const fetchPosts = async () => {
     try {
       const snapshot = await firestore()
@@ -257,7 +258,13 @@ const Home = () => {
                                     : "gray"
                                 }
                               />
-                              <Text className="ml-2">{post.likes}</Text>
+                              <Text
+                                className={`ml-2 ${
+                                  darkMode ? "text-white" : "text-black"
+                                }`}
+                              >
+                                {post.likes}
+                              </Text>
                             </TouchableOpacity>
                           </View>
                         </View>
