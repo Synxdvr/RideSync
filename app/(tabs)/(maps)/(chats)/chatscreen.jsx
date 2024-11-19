@@ -49,7 +49,6 @@ const Chatscreen = () => {
 
   useEffect(() => {
     if (!userId) return;
-
     const groupChatsRef = ref(database, "groupChats/");
 
     const unsubscribe = onValue(groupChatsRef, async (snapshot) => {

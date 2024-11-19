@@ -7,6 +7,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -77,9 +78,9 @@ const Plan = () => {
   return (
     <View className="flex-1">
       <ScrollView
-        className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+        className={`flex-1 px-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
       >
-        <View className="flex-row mx-6 my-4">
+        <SafeAreaView className="flex-row mx-6 mb-4">
           <TouchableOpacity
             className={`flex-1 items-center py-4 rounded-l-xl ${
               selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
@@ -108,10 +109,10 @@ const Plan = () => {
               Past Trips
             </Text>
           </TouchableOpacity>
-        </View>
+        </SafeAreaView>
 
         {selectedTab === "ongoing" && (
-          <>
+          <View className="pb-16">
             {ongoingTrips.map((trip) => (
               <TouchableOpacity
                 key={trip.id}
@@ -123,7 +124,7 @@ const Plan = () => {
                     className="w-full h-32 rounded-t-xl"
                   />
                 ) : (
-                  <View className="w-full h-32 rounded-t-xl bg-gray-300 items-center justify-center">
+                  <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
                     <MaterialIcons
                       name="image-not-supported"
                       size={24}
@@ -169,11 +170,11 @@ const Plan = () => {
                 </View>
               </TouchableOpacity>
             ))}
-          </>
+          </View>
         )}
 
         {selectedTab === "past" && (
-          <>
+          <View className="pb-16">
             {pastTrips.map((trip) => (
               <TouchableOpacity
                 key={trip.id}
@@ -185,7 +186,7 @@ const Plan = () => {
                     className="w-full h-32 rounded-t-xl"
                   />
                 ) : (
-                  <View className="w-full h-32 rounded-t-xl bg-gray-300 items-center justify-center">
+                  <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
                     <MaterialIcons
                       name="image-not-supported"
                       size={24}
@@ -231,7 +232,7 @@ const Plan = () => {
                 </View>
               </TouchableOpacity>
             ))}
-          </>
+          </View>
         )}
       </ScrollView>
 
