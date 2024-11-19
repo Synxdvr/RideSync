@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useContext } from "react";
-import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
 import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
@@ -8,6 +15,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import auth from "@react-native-firebase/auth";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -17,11 +25,14 @@ const Plan = () => {
   const [bookmarkStates, setBookmarkStates] = useState({});
   const [isClick, setIsClick] = useState(false);
   const router = useRouter();
-
+  const userId = auth().currentUser.uid;
   useEffect(() => {
     const fetchTrips = async () => {
       try {
-        const tripsSnapshot = await firestore().collection("trips").get();
+        const tripsSnapshot = await firestore()
+          .collection("trips")
+          .where("userId", "==", userId)
+          .get();
         const tripsData = tripsSnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
@@ -74,7 +85,29 @@ const Plan = () => {
       }
       return a.bookmarked ? -1 : 1;
     });
+  const deleteTrip = async (tripId) => {
+    try {
+      await firestore().collection("trips").doc(tripId).delete();
+      setTrips((prevTrips) => prevTrips.filter((trip) => trip.id !== tripId));
+    } catch (error) {
+      console.error("Error deleting trip:", error);
+    }
+  };
 
+  const confirmDeleteTrip = (tripId, tripName) => {
+    Alert.alert(
+      "Delete Trip",
+      `Are you sure you want to delete the trip "${tripName}"?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          onPress: () => deleteTrip(tripId),
+          style: "destructive",
+        },
+      ]
+    );
+  };
   return (
     <View className="flex-1">
       <ScrollView
@@ -117,6 +150,7 @@ const Plan = () => {
               <TouchableOpacity
                 key={trip.id}
                 className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+                onLongPress={() => confirmDeleteTrip(trip.id, trip.tripName)}
               >
                 {trip.image ? (
                   <Image
@@ -179,6 +213,7 @@ const Plan = () => {
               <TouchableOpacity
                 key={trip.id}
                 className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+                onLongPress={() => confirmDeleteTrip(trip.id, trip.tripName)}
               >
                 {trip.image ? (
                   <Image

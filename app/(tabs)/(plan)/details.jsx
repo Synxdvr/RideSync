@@ -6,10 +6,11 @@ import firestore from "@react-native-firebase/firestore";
 import { useLocalSearchParams } from "expo-router";
 import { DarkModeContext } from "../../../context/Darkmode";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import auth from "@react-native-firebase/auth";
 
 const Details = () => {
   const { tripData } = useLocalSearchParams();
-
+  const userId = auth().currentUser.uid;
   if (!tripData) {
     console.error("Route or tripData is missing");
     return null;
@@ -157,6 +158,7 @@ const Details = () => {
         isEvent: parsedTripData.isEvent,
         description: parsedTripData.description,
         image: parsedTripData.image,
+        userId: userId,
       });
 
       // Iterate over each day in tempDays
