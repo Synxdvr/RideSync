@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext, useMemo } from "react";
+import React, { useEffect, useState, useContext, useMemo, useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Location from "expo-location";
 import MapView, { Marker } from "react-native-maps";
@@ -8,12 +8,15 @@ import { DarkModeContext } from "../../../context/Darkmode";
 import animations from "../../../constants/animations";
 import LottieView from "lottie-react-native";
 import { TouchableOpacity, Text, View } from "react-native";
+import auth from "@react-native-firebase/auth";
+import { database } from "../../../lib/firebase";
+import { ref, push } from "firebase/database";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
 const PreviewMap = () => {
   const { darkMode } = useContext(DarkModeContext);
-  const { attractions } = useLocalSearchParams();
+  const { attractions, tripName, tripImage } = useLocalSearchParams();
   const parsedAttractions = JSON.parse(attractions);
   const [locations, setLocations] = useState([]);
   const [initialRegion, setInitialRegion] = useState(null);
@@ -122,8 +125,37 @@ const PreviewMap = () => {
     };
   }, []);
 
-  const handleDone = () => {
-    router.push("plan");
+  const handleDone = async () => {
+    if (!tripName) {
+      console.error("Trip Name is missing");
+      return;
+    }
+
+    const userId = auth().currentUser?.uid;
+    if (!userId) {
+      console.error("No authenticated user found");
+      return;
+    }
+
+    try {
+      const groupChatRef = ref(database, "groupChats/");
+      const newGroupChat = {
+        groupName: tripName,
+        members: [userId],
+      };
+
+      // Only include the image if it exists
+      if (tripImage) {
+        newGroupChat.groupImg = tripImage;
+      }
+
+      await push(groupChatRef, newGroupChat);
+
+      console.log("Group chat created successfully!");
+      router.replace("plan");
+    } catch (error) {
+      console.error("Error creating group chat:", error);
+    }
   };
 
   const mapStyle = useMemo(

@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  RefreshControl,
 } from "react-native";
 import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
@@ -26,24 +27,26 @@ const Plan = () => {
   const [isClick, setIsClick] = useState(false);
   const router = useRouter();
   const userId = auth().currentUser.uid;
-  useEffect(() => {
-    const fetchTrips = async () => {
-      try {
-        const tripsSnapshot = await firestore()
-          .collection("trips")
-          .where("userId", "==", userId)
-          .get();
-        const tripsData = tripsSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-          bookmarked: false, // Initialize bookmarked field
-        }));
-        setTrips(tripsData);
-      } catch (error) {
-        console.error("Error fetching trips:", error);
-      }
-    };
+  const [refreshing, setRefreshing] = useState(false);
 
+  const fetchTrips = async () => {
+    try {
+      const tripsSnapshot = await firestore()
+        .collection("trips")
+        .where("userId", "==", userId)
+        .get();
+      const tripsData = tripsSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+        bookmarked: false, // Initialize bookmarked field
+      }));
+      setTrips(tripsData);
+    } catch (error) {
+      console.error("Error fetching trips:", error);
+    }
+  };
+
+  useEffect(() => {
     fetchTrips();
   }, []);
 
@@ -108,10 +111,20 @@ const Plan = () => {
       ]
     );
   };
+  // Pull to Refresh Function
+  const onRefresh = async () => {
+    setRefreshing(true); // Start refreshing
+    await fetchTrips(); // Fetch group chats again
+    setRefreshing(false); // End refreshing
+  };
+
   return (
     <View className="flex-1">
       <ScrollView
         className={`flex-1 px-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         <SafeAreaView className="flex-row mx-6 mb-4">
           <TouchableOpacity

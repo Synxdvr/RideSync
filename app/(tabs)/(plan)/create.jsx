@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Alert,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
@@ -50,7 +51,31 @@ const Create = () => {
     return url;
   };
 
+  const validateInputs = () => {
+    // Check if trip name is provided
+    if (!tripName.trim()) {
+      Alert.alert("Validation Error", "Trip Name is required.");
+      return false;
+    }
+
+    // Check if the start date is before or equal to the end date
+    if (startDate > endDate) {
+      Alert.alert(
+        "Validation Error",
+        "Start Date must be earlier than or equal to End Date."
+      );
+      return false;
+    }
+
+    return true;
+  };
+
   const prepareTripData = async () => {
+    // Validate inputs before proceeding
+    if (!validateInputs()) {
+      return;
+    }
+
     let imageUrl = null;
     if (image) {
       imageUrl = await uploadImage(image);
