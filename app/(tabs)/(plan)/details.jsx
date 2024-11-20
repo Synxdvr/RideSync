@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useContext } from "react";
-import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { Places } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
@@ -10,7 +17,9 @@ import auth from "@react-native-firebase/auth";
 
 const Details = () => {
   const { tripData } = useLocalSearchParams();
+  const [loading, setLoading] = useState(false);
   const userId = auth().currentUser.uid;
+
   if (!tripData) {
     console.error("Route or tripData is missing");
     return null;
@@ -142,6 +151,18 @@ const Details = () => {
   };
 
   const saveDaysToFirestore = async () => {
+    if (loading) return; // Prevent duplicate saves
+
+    const day1 = tempDays.find((day) => day.day === 1);
+
+    // Validate Day 1 attractions
+    if (!day1 || day1.attractions.length === 0) {
+      alert("Please add at least one attraction to Day 1 before proceeding.");
+      return;
+    }
+
+    setLoading(true); // Start loading state
+
     try {
       const tripRef = firestore()
         .collection("trips")
@@ -165,27 +186,14 @@ const Details = () => {
       for (let i = 0; i < tempDays.length; i++) {
         const day = tempDays[i];
 
-        // Check if the day document exists to avoid duplicates
-        const dayQuery = await tripRef
-          .collection("days")
-          .where("dayNumber", "==", day.day)
-          .get();
-        let dayRef;
-        if (!dayQuery.empty) {
-          dayRef = dayQuery.docs[0].ref; // Use the existing document
-        } else {
-          dayRef = await tripRef.collection("days").add({
-            createdAt: firestore.FieldValue.serverTimestamp(),
-            dayDate: firestore.Timestamp.fromDate(day.date),
-            dayNumber: day.day,
-          });
-        }
+        const dayRef = await tripRef.collection("days").add({
+          createdAt: firestore.FieldValue.serverTimestamp(),
+          dayDate: firestore.Timestamp.fromDate(day.date),
+          dayNumber: day.day,
+        });
 
-        // Iterate over each attraction within the day
         for (let j = 0; j < day.attractions.length; j++) {
           const attraction = day.attractions[j];
-
-          // Add each attraction as a document with an auto-generated ID
           await dayRef.collection("attractions").add({
             placeName: attraction.name,
             placeImage: attraction.image || null,
@@ -193,29 +201,27 @@ const Details = () => {
           });
         }
       }
+
       console.log("Trip and days successfully saved to Firestore!");
+
+      // Navigate to previewmap
+      router.push({
+        pathname: "/previewmap",
+        params: {
+          attractions: JSON.stringify(
+            day1.attractions.map((attraction) => ({
+              name: attraction.name,
+              address: attraction.address || "",
+            }))
+          ),
+          tripName: parsedTripData.tripName,
+          tripImage: parsedTripData.image,
+        },
+      });
     } catch (error) {
       console.error("Error saving to Firestore:", error);
-    }
-
-    try {
-      const day1 = tempDays.find((day) => day.day === 1);
-      if (day1) {
-        const day1Attractions = day1.attractions.map((attraction) => ({
-          name: attraction.name,
-          address: attraction.address || "",
-        }));
-
-        // Navigate to previewmap and pass the data
-        router.push({
-          pathname: "/previewmap",
-          params: { attractions: JSON.stringify(day1Attractions) },
-        });
-      } else {
-        console.log("No attractions found for day 1");
-      }
-    } catch (error) {
-      console.error("Error processing attractions for day 1:", error);
+    } finally {
+      setLoading(false); // Stop loading state
     }
   };
 
@@ -374,6 +380,7 @@ const Details = () => {
           <TouchableOpacity
             className="items-center py-5 mt-5 mr-2 border rounded-lg px-28 border-primary"
             onPress={saveDaysToFirestore}
+            disabled={loading}
           >
             <Text className="font-sbold text-primary">Save and Next</Text>
           </TouchableOpacity>
