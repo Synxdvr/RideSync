@@ -208,7 +208,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
               placeholderTextColor={darkMode ? "white" : "black"}
               value={searchText}
               onChangeText={handleSearch}
-              className="flex-1 bg-transparent"
+              className={`flex-1 bg-transparent ${darkMode ? "text-white" : "text-black"}`}
             />
             {searchText.length > 0 && (
               <TouchableOpacity onPress={clearSearch}>

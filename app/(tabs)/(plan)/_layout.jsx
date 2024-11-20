@@ -44,7 +44,8 @@ const PlanLayout = () => {
           headerTitleAlign: "center",
         }}
       />
-      <Stack.Screen name="suggest" options={{ headerShown: false }} initial />
+      <Stack.Screen name="suggest" options={{ headerShown: false }} />
+      <Stack.Screen name="previewmap" options={{ headerShown: false }} />
     </Stack>
   );
 };
