@@ -351,6 +351,12 @@ const Home = () => {
                   {/* Post Button */}
                   <TouchableOpacity
                     onPress={() => {
+                      if (!content.trim() || !location.trim()) {
+                        alert(
+                          "Please fill in both the content and location fields before posting."
+                        );
+                        return;
+                      }
                       createPost(
                         currentUser.firstName,
                         currentUser.lastName,
