@@ -3,7 +3,7 @@ import { View, Text, Image, ScrollView, TouchableOpacity } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { Places } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { DarkModeContext } from "../../../context/Darkmode";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import auth from "@react-native-firebase/auth";
@@ -197,6 +197,26 @@ const Details = () => {
     } catch (error) {
       console.error("Error saving to Firestore:", error);
     }
+
+    try {
+      const day1 = tempDays.find((day) => day.day === 1);
+      if (day1) {
+        const day1Attractions = day1.attractions.map((attraction) => ({
+          name: attraction.name,
+          address: attraction.address || "",
+        }));
+
+        // Navigate to previewmap and pass the data
+        router.push({
+          pathname: "/previewmap",
+          params: { attractions: JSON.stringify(day1Attractions) },
+        });
+      } else {
+        console.log("No attractions found for day 1");
+      }
+    } catch (error) {
+      console.error("Error processing attractions for day 1:", error);
+    }
   };
 
   return (
@@ -277,7 +297,7 @@ const Details = () => {
               <View className="flex-1">
                 {attraction.isPlaceholder ? (
                   <TouchableOpacity
-                    className="rounded-lg p-6 mb-3 shadow-2xl"
+                    className="p-6 mb-3 rounded-lg shadow-2xl"
                     onPress={toggleModal}
                   >
                     <View className="flex items-center justify-center">
@@ -289,7 +309,7 @@ const Details = () => {
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
-                    className="rounded-lg overflow-hidden shadow-md"
+                    className="overflow-hidden rounded-lg shadow-md"
                     onPress={() => {
                       setSelectedAttractionIndex(index);
                       toggleModal();
@@ -340,7 +360,7 @@ const Details = () => {
         <View className="flex items-center justify-center w-11/12 mb-16">
           {tempDays[currentDay - 1]?.attractions.length < 10 ? (
             <TouchableOpacity
-              className="flex items-center gap-2 bg-primary py-5 px-[125px] mt-3 rounded-lg"
+              className="flex items-center gap-2 px-32 py-5 mt-3 rounded-lg bg-primary"
               onPress={addAttractionCard}
             >
               <FontAwesome6 name="plus" size={30} color="white" />
@@ -352,10 +372,10 @@ const Details = () => {
             </Text>
           )}
           <TouchableOpacity
-            className="border border-primary rounded-lg items-center mt-5 py-5 px-[142px] mr-2"
+            className="items-center py-5 mt-5 mr-2 border rounded-lg px-28 border-primary"
             onPress={saveDaysToFirestore}
           >
-            <Text className="font-sbold text-primary">Save Trip</Text>
+            <Text className="font-sbold text-primary">Save and Next</Text>
           </TouchableOpacity>
         </View>
       </View>
