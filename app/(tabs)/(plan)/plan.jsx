@@ -66,13 +66,26 @@ const Plan = () => {
   };
 
   const currentDate = new Date();
+  const currentDateOnly = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    currentDate.getDate()
+  );
 
   const ongoingTrips = trips
-    .filter(
-      (trip) =>
-        new Date(trip.startDate.toDate()) <= currentDate &&
-        currentDate <= new Date(trip.endDate.toDate())
-    )
+    .filter((trip) => {
+      const startDateOnly = new Date(
+        trip.startDate.toDate().getFullYear(),
+        trip.startDate.toDate().getMonth(),
+        trip.startDate.toDate().getDate()
+      );
+      const endDateOnly = new Date(
+        trip.endDate.toDate().getFullYear(),
+        trip.endDate.toDate().getMonth(),
+        trip.endDate.toDate().getDate()
+      );
+      return startDateOnly <= currentDateOnly && currentDateOnly <= endDateOnly;
+    })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
         return new Date(a.startDate.toDate()) - new Date(b.startDate.toDate());
@@ -81,7 +94,14 @@ const Plan = () => {
     });
 
   const pastTrips = trips
-    .filter((trip) => currentDate > new Date(trip.endDate.toDate()))
+    .filter((trip) => {
+      const endDateOnly = new Date(
+        trip.endDate.toDate().getFullYear(),
+        trip.endDate.toDate().getMonth(),
+        trip.endDate.toDate().getDate()
+      );
+      return currentDateOnly > endDateOnly;
+    })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
         return new Date(a.startDate.toDate()) - new Date(b.startDate.toDate());

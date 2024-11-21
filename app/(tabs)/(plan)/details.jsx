@@ -80,15 +80,17 @@ const Details = () => {
 
     if (selectedAttractionIndex !== null) {
       updatedDays[dayIndex].attractions[selectedAttractionIndex] = {
-        name: place.placeName,
-        image: place.placeImage,
+        name: place.placeName || "",
+        image: place.placeImage || null,
         address: place.placeAddress || "",
+        createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       };
     } else {
       updatedDays[dayIndex].attractions.push({
-        name: place.placeName,
-        image: place.placeImage,
+        name: place.placeName || "",
+        image: place.placeImage || null,
         address: place.placeAddress || "",
+        createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       });
     }
 
@@ -151,18 +153,6 @@ const Details = () => {
   };
 
   const saveDaysToFirestore = async () => {
-    if (loading) return; // Prevent duplicate saves
-
-    const day1 = tempDays.find((day) => day.day === 1);
-
-    // Validate Day 1 attractions
-    if (!day1 || day1.attractions.length === 0) {
-      alert("Please add at least one attraction to Day 1 before proceeding.");
-      return;
-    }
-
-    setLoading(true); // Start loading state
-
     try {
       const tripRef = firestore()
         .collection("trips")
@@ -171,57 +161,65 @@ const Details = () => {
       // Save trip data
       await tripRef.set({
         createdAt: firestore.FieldValue.serverTimestamp(),
-        tripName: parsedTripData.tripName,
+        tripName: parsedTripData.tripName || "",
         startDate: firestore.Timestamp.fromDate(
           new Date(parsedTripData.startDate)
         ),
         endDate: firestore.Timestamp.fromDate(new Date(parsedTripData.endDate)),
-        isEvent: parsedTripData.isEvent,
-        description: parsedTripData.description,
-        image: parsedTripData.image,
-        userId: userId,
+        isEvent: parsedTripData.isEvent || false,
+        description: parsedTripData.description || "",
+        image: parsedTripData.image || null,
+        userId: parsedTripData.userId || userId, // Ensure userId is saved
       });
 
       // Iterate over each day in tempDays
       for (let i = 0; i < tempDays.length; i++) {
         const day = tempDays[i];
 
-        const dayRef = await tripRef.collection("days").add({
-          createdAt: firestore.FieldValue.serverTimestamp(),
-          dayDate: firestore.Timestamp.fromDate(day.date),
-          dayNumber: day.day,
-        });
+        // Check if the day document exists to avoid duplicates
+        const dayQuery = await tripRef
+          .collection("days")
+          .where("dayNumber", "==", day.day)
+          .get();
+        let dayRef;
+        if (!dayQuery.empty) {
+          dayRef = dayQuery.docs[0].ref; // Use the existing document
+        } else {
+          dayRef = await tripRef.collection("days").add({
+            createdAt: firestore.FieldValue.serverTimestamp(),
+            dayDate: firestore.Timestamp.fromDate(day.date),
+            dayNumber: day.day,
+          });
+        }
 
-        for (let j = 0; j < day.attractions.length; j++) {
-          const attraction = day.attractions[j];
+        // Fetch and order existing attractions by 'createdAt'
+        const attractionsQuery = await dayRef
+          .collection("attractions")
+          .orderBy("createdAt", "asc")
+          .get();
+
+        // Get existing attractions and sort them by 'createdAt'
+        let attractions = attractionsQuery.docs.map((doc) => doc.data());
+
+        // Merge the current attractions (sorted by createdAt)
+        attractions = [...attractions, ...day.attractions];
+
+        // Add each attraction as a document with an auto-generated ID
+        for (let j = 0; j < attractions.length; j++) {
+          const attraction = attractions[j];
+
           await dayRef.collection("attractions").add({
-            placeName: attraction.name,
+            placeName: attraction.name || "",
             placeImage: attraction.image || null,
             placeAddress: attraction.address || "",
+            createdAt: firestore.FieldValue.serverTimestamp(), // Ensure creation time is set
           });
         }
       }
 
       console.log("Trip and days successfully saved to Firestore!");
-
-      // Navigate to previewmap
-      router.push({
-        pathname: "/previewmap",
-        params: {
-          attractions: JSON.stringify(
-            day1.attractions.map((attraction) => ({
-              name: attraction.name,
-              address: attraction.address || "",
-            }))
-          ),
-          tripName: parsedTripData.tripName,
-          tripImage: parsedTripData.image,
-        },
-      });
     } catch (error) {
       console.error("Error saving to Firestore:", error);
-    } finally {
-      setLoading(false); // Stop loading state
     }
   };
 
@@ -303,7 +301,7 @@ const Details = () => {
               <View className="flex-1">
                 {attraction.isPlaceholder ? (
                   <TouchableOpacity
-                    className="p-6 mb-3 rounded-lg shadow-2xl"
+                    className="rounded-lg p-6 mb-3 shadow-2xl"
                     onPress={toggleModal}
                   >
                     <View className="flex items-center justify-center">
@@ -315,7 +313,7 @@ const Details = () => {
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
-                    className="overflow-hidden rounded-lg shadow-md"
+                    className="rounded-lg overflow-hidden shadow-md"
                     onPress={() => {
                       setSelectedAttractionIndex(index);
                       toggleModal();
@@ -366,7 +364,7 @@ const Details = () => {
         <View className="flex items-center justify-center w-11/12 mb-16">
           {tempDays[currentDay - 1]?.attractions.length < 10 ? (
             <TouchableOpacity
-              className="flex items-center gap-2 px-32 py-5 mt-3 rounded-lg bg-primary"
+              className="flex items-center gap-2 bg-primary py-5 px-[125px] mt-3 rounded-lg"
               onPress={addAttractionCard}
             >
               <FontAwesome6 name="plus" size={30} color="white" />
@@ -378,11 +376,11 @@ const Details = () => {
             </Text>
           )}
           <TouchableOpacity
-            className="items-center py-5 mt-5 mr-2 border rounded-lg px-28 border-primary"
+            className="border border-primary rounded-lg items-center mt-5 py-5 px-[142px] mr-2"
             onPress={saveDaysToFirestore}
             disabled={loading}
           >
-            <Text className="font-sbold text-primary">Save and Next</Text>
+            <Text className="font-sbold text-primary">Save Trip</Text>
           </TouchableOpacity>
         </View>
       </View>
