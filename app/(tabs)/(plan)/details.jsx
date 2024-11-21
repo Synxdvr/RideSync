@@ -221,6 +221,25 @@ const Details = () => {
     } catch (error) {
       console.error("Error saving to Firestore:", error);
     }
+
+    try {
+      const day1 = tempDays.find((day) => day.day === 1);
+      if (day1) {
+        const day1Attractions = day1.attractions.map((attraction) => ({
+          name: attraction.name,
+          address: attraction.address || "",
+        }));
+        // Navigate to previewmap and pass the data
+        router.push({
+          pathname: "/previewmap",
+          params: { attractions: JSON.stringify(day1Attractions) },
+        });
+      } else {
+        console.log("No attractions found for day 1");
+      }
+    } catch (error) {
+      console.error("Error processing attractions for day 1:", error);
+    }
   };
 
   return (
