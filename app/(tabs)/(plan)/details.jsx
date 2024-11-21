@@ -80,15 +80,15 @@ const Details = () => {
 
     if (selectedAttractionIndex !== null) {
       updatedDays[dayIndex].attractions[selectedAttractionIndex] = {
-        name: place.placeName || "",
-        image: place.placeImage || null,
+        name: place.placeName,
+        image: place.placeImage,
         address: place.placeAddress || "",
         createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       };
     } else {
       updatedDays[dayIndex].attractions.push({
-        name: place.placeName || "",
-        image: place.placeImage || null,
+        name: place.placeName,
+        image: place.placeImage,
         address: place.placeAddress || "",
         createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       });
@@ -153,6 +153,15 @@ const Details = () => {
   };
 
   const saveDaysToFirestore = async () => {
+    if (loading) return; // Prevent duplicate saves
+    const day1 = tempDays.find((day) => day.day === 1);
+    // Validate Day 1 attractions
+    if (!day1 || day1.attractions.length === 0) {
+      alert("Please add at least one attraction to Day 1 before proceeding.");
+      return;
+    }
+    setLoading(true); // Start loading state
+
     try {
       const tripRef = firestore()
         .collection("trips")
@@ -161,15 +170,15 @@ const Details = () => {
       // Save trip data
       await tripRef.set({
         createdAt: firestore.FieldValue.serverTimestamp(),
-        tripName: parsedTripData.tripName || "",
+        tripName: parsedTripData.tripName,
         startDate: firestore.Timestamp.fromDate(
           new Date(parsedTripData.startDate)
         ),
         endDate: firestore.Timestamp.fromDate(new Date(parsedTripData.endDate)),
-        isEvent: parsedTripData.isEvent || false,
-        description: parsedTripData.description || "",
-        image: parsedTripData.image || null,
-        userId: parsedTripData.userId || userId, // Ensure userId is saved
+        isEvent: parsedTripData.isEvent,
+        description: parsedTripData.description,
+        image: parsedTripData.image,
+        userId: parsedTripData.userId, // Ensure userId is saved
       });
 
       // Iterate over each day in tempDays
@@ -217,28 +226,26 @@ const Details = () => {
         }
       }
 
+      // Navigate to previewmap
+      router.push({
+        pathname: "/previewmap",
+        params: {
+          attractions: JSON.stringify(
+            day1.attractions.map((attraction) => ({
+              name: attraction.name,
+              address: attraction.address || "",
+            }))
+          ),
+          tripName: parsedTripData.tripName,
+          tripImage: parsedTripData.image,
+        },
+      });
+
       console.log("Trip and days successfully saved to Firestore!");
     } catch (error) {
       console.error("Error saving to Firestore:", error);
-    }
-
-    try {
-      const day1 = tempDays.find((day) => day.day === 1);
-      if (day1) {
-        const day1Attractions = day1.attractions.map((attraction) => ({
-          name: attraction.name,
-          address: attraction.address || "",
-        }));
-        // Navigate to previewmap and pass the data
-        router.push({
-          pathname: "/previewmap",
-          params: { attractions: JSON.stringify(day1Attractions) },
-        });
-      } else {
-        console.log("No attractions found for day 1");
-      }
-    } catch (error) {
-      console.error("Error processing attractions for day 1:", error);
+    } finally {
+      setLoading(false); // Stop loading state
     }
   };
 
@@ -395,11 +402,11 @@ const Details = () => {
             </Text>
           )}
           <TouchableOpacity
-            className="border border-primary rounded-lg items-center mt-5 py-5 px-[142px] mr-2"
+            className="items-center py-5 mt-5 mr-2 border rounded-lg px-28 border-primary"
             onPress={saveDaysToFirestore}
             disabled={loading}
           >
-            <Text className="font-sbold text-primary">Save Trip</Text>
+            <Text className="font-sbold text-primary">Save and Next</Text>
           </TouchableOpacity>
         </View>
       </View>
