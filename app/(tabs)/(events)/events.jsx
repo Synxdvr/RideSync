@@ -37,25 +37,92 @@ const Events = () => {
     return "";
   };
 
+  const fetchFirstAndLastPlace = async (tripId) => {
+    try {
+      const daysSnapshot = await firestore()
+        .collection("trips")
+        .doc(tripId)
+        .collection("days")
+        .orderBy("dayDate", "asc")
+        .get();
+
+      if (daysSnapshot.empty) return { firstPlace: null, lastPlace: null };
+
+      const isSingleDay = daysSnapshot.docs.length === 1;
+
+      const firstDayDoc = daysSnapshot.docs[0];
+      const firstAttractionSnapshot = await firestore()
+        .collection("trips")
+        .doc(tripId)
+        .collection("days")
+        .doc(firstDayDoc.id)
+        .collection("attractions")
+        .limit(1)
+        .get();
+      const firstPlace =
+        firstAttractionSnapshot.docs.length > 0
+          ? firstAttractionSnapshot.docs[0].data().placeName
+          : "No places found on Day 1";
+
+      let lastPlace = firstPlace;
+
+      if (!isSingleDay) {
+        const lastDayDoc = daysSnapshot.docs[daysSnapshot.docs.length - 1];
+        const lastAttractionSnapshot = await firestore()
+          .collection("trips")
+          .doc(tripId)
+          .collection("days")
+          .doc(lastDayDoc.id)
+          .collection("attractions")
+          .orderBy("createdAt", "desc")
+          .limit(1)
+          .get();
+        lastPlace =
+          lastAttractionSnapshot.docs.length > 0
+            ? lastAttractionSnapshot.docs[0].data().placeName
+            : "No places found on the last day";
+      }
+
+      return { firstPlace, lastPlace };
+    } catch (error) {
+      console.error("Error fetching places:", error.message);
+      return {
+        firstPlace: "Error loading places",
+        lastPlace: "Error loading places",
+      };
+    }
+  };
+
   const fetchTrips = async () => {
     try {
       const tripsCollection = await firestore()
         .collection("trips")
         .where("isEvent", "==", true)
         .get();
-      const tripsData = tripsCollection.docs.map((doc) => {
-        const tripData = doc.data();
-        return {
-          id: doc.id,
-          ...tripData,
-          startDate: formatDate(tripData.startDate),
-          endDate: formatDate(tripData.endDate),
-          image: tripData.image ? { uri: tripData.image } : null,
-          profiles: Array.isArray(tripData.profiles)
-            ? tripData.profiles.map((profile) => ({ uri: profile }))
-            : [],
-        };
-      });
+
+      const tripsData = await Promise.all(
+        tripsCollection.docs.map(async (doc) => {
+          const tripData = doc.data();
+          const tripId = doc.id;
+
+          const { firstPlace, lastPlace } =
+            await fetchFirstAndLastPlace(tripId);
+
+          return {
+            id: tripId,
+            ...tripData,
+            startDate: formatDate(tripData.startDate),
+            endDate: formatDate(tripData.endDate),
+            image: tripData.image ? { uri: tripData.image } : null,
+            profiles: Array.isArray(tripData.profiles)
+              ? tripData.profiles.map((profile) => ({ uri: profile }))
+              : [],
+            firstPlace,
+            lastPlace,
+          };
+        })
+      );
+
       setEventList(tripsData);
     } catch (error) {
       console.error("Error fetching Trips from Firestore:", error.message);
@@ -81,9 +148,7 @@ const Events = () => {
   if (loading) {
     return (
       <SafeAreaView
-        className={`items-center justify-center flex-1 bg-white-100 ${
-          darkMode ? "bg-darkmode" : "bg-white"
-        }`}
+        className={`items-center justify-center flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
       >
         <LottieView
           source={animations.loading}
@@ -101,9 +166,7 @@ const Events = () => {
     >
       <View className="items-center my-10">
         <Text
-          className={`text-2xl font-sbold ${
-            darkMode ? "text-white" : "text-black"
-          }`}
+          className={`text-2xl font-sbold ${darkMode ? "text-white" : "text-black"}`}
         >
           Events
         </Text>
@@ -117,9 +180,7 @@ const Events = () => {
         {eventList.map((event) => (
           <TouchableOpacity
             key={event.id}
-            className={`mb-8 rounded-2xl shadow-2xl ${
-              darkMode ? "bg-darkmode border border-primary" : "bg-white"
-            }`}
+            className={`mb-8 rounded-2xl shadow-2xl ${darkMode ? "bg-darkmode border border-primary" : "bg-white"}`}
             onPress={() => {
               if (event.id) {
                 navigation.navigate("eventDetails", {
@@ -144,9 +205,7 @@ const Events = () => {
               >
                 <View className="items-center justify-center w-8 h-8 bg-white rounded-full">
                   <Text
-                    className={`text-lg ${
-                      likedEvents[event.id] ? "text-red-500" : "text-gray-500"
-                    }`}
+                    className={`text-lg ${likedEvents[event.id] ? "text-red-500" : "text-gray-500"}`}
                   >
                     {likedEvents[event.id] ? "♥" : "♡"}
                   </Text>
@@ -156,23 +215,17 @@ const Events = () => {
             <View className="flex-row justify-between mt-4 ml-4">
               <View className="flex-1">
                 <Text
-                  className={`text-lg font-sbold ${
-                    darkMode ? "text-white" : "text-black"
-                  }`}
+                  className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
                 >
                   {event.tripName}
                 </Text>
                 <Text
-                  className={`font-sregular ${
-                    darkMode
-                      ? "text-darkmode-lightgreen"
-                      : "text-primary-greenblue"
-                  }`}
+                  className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
                 >
                   {`${event.startDate} - ${event.endDate}`}
                 </Text>
                 <Text className="text-gray-500 font-sregular">
-                  {event.place}
+                  {event.firstPlace} - {event.lastPlace}
                 </Text>
               </View>
             </View>
