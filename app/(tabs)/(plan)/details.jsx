@@ -80,15 +80,15 @@ const Details = () => {
 
     if (selectedAttractionIndex !== null) {
       updatedDays[dayIndex].attractions[selectedAttractionIndex] = {
-        name: place.placeName,
-        image: place.placeImage,
+        name: place.placeName || "",
+        image: place.placeImage || null,
         address: place.placeAddress || "",
         createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       };
     } else {
       updatedDays[dayIndex].attractions.push({
-        name: place.placeName,
-        image: place.placeImage,
+        name: place.placeName || "",
+        image: place.placeImage || null,
         address: place.placeAddress || "",
         createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       });
@@ -170,15 +170,15 @@ const Details = () => {
       // Save trip data
       await tripRef.set({
         createdAt: firestore.FieldValue.serverTimestamp(),
-        tripName: parsedTripData.tripName,
+        tripName: parsedTripData.tripName || "",
         startDate: firestore.Timestamp.fromDate(
           new Date(parsedTripData.startDate)
         ),
         endDate: firestore.Timestamp.fromDate(new Date(parsedTripData.endDate)),
-        isEvent: parsedTripData.isEvent,
-        description: parsedTripData.description,
-        image: parsedTripData.image,
-        userId: parsedTripData.userId, // Ensure userId is saved
+        isEvent: parsedTripData.isEvent || false,
+        description: parsedTripData.description || "",
+        image: parsedTripData.image || null,
+        userId: parsedTripData.userId || userId, // Ensure userId is saved
       });
 
       // Iterate over each day in tempDays
