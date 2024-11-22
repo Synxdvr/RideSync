@@ -30,16 +30,22 @@ const VoiceChat = () => {
 
   useEffect(() => {
     if (isLobby) {
-      // Listen for participants updates in Firebase
+      console.log("Listening for participant updates...");
       const voiceChatRef = ref(
         database,
         `groupChats/${groupId}/voiceChat/participants`
       );
+
       const unsubscribe = onValue(voiceChatRef, (snapshot) => {
         const data = snapshot.val() || [];
+        console.log("Participants updated:", data);
         setParticipants(data);
       });
-      return () => unsubscribe();
+
+      return () => {
+        console.log("Unsubscribing from participant updates...");
+        unsubscribe();
+      };
     }
   }, [isLobby]);
 
@@ -67,6 +73,18 @@ const VoiceChat = () => {
 
   const servers = {
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+  };
+
+  const cleanupConnections = () => {
+    console.log("Cleaning up WebRTC connections...");
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+      peerConnectionRef.current = null;
+    }
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => track.stop());
+      localStreamRef.current = null;
+    }
   };
 
   const startVoiceChat = async () => {
@@ -126,19 +144,15 @@ const VoiceChat = () => {
       await peerConnection.setLocalDescription(offer);
       console.log("Local description set successfully.");
 
-      try {
-        console.log("Setting Firebase reference...");
-        await set(voiceChatRef, {
-          offer: {
-            type: offer.type,
-            sdp: offer.sdp,
-          },
-          participants: [userId],
-        });
-        console.log("Firebase reference set successfully.");
-      } catch (error) {
-        console.error("Error writing to Firebase:", error);
-      }
+      console.log("Saving voice chat to Firebase...");
+      await set(voiceChatRef, {
+        offer: {
+          type: offer.type,
+          sdp: offer.sdp,
+        },
+        participants: [userId],
+      });
+      console.log("Voice chat saved to Firebase successfully.");
 
       console.log("Setting up listener for remote answer...");
       onValue(ref(voiceChatRef, "answer"), async (snapshot) => {
@@ -153,10 +167,9 @@ const VoiceChat = () => {
       });
 
       console.log("Voice chat successfully created. Navigating to lobby...");
-      // Automatically join the lobby after creating the channel
       setParticipants([userId]); // Initialize with the creator
-      setIsLobby(true); // Navigate to the lobby
-      setIsVoiceChatActive(true); // Mark the chat as active
+      setIsLobby(true);
+      setIsVoiceChatActive(true);
     } catch (error) {
       console.error("Error starting voice chat:", error);
       Alert.alert("Error", "Unable to start voice chat.");
@@ -222,6 +235,19 @@ const VoiceChat = () => {
         }
       };
 
+      peerConnection.ontrack = (event) => {
+        console.log("Remote track received:", event.track);
+        const remoteStream = new MediaStream();
+        remoteStream.addTrack(event.track);
+        console.log("Remote stream created:", remoteStream);
+
+        // Play remote audio
+        const audioElement = new Audio();
+        audioElement.srcObject = remoteStream;
+        audioElement.play();
+        console.log("Remote audio is playing.");
+      };
+
       console.log("Setting remote description with the offer...");
       const remoteOffer = new RTCSessionDescription(data.offer);
       await peerConnection.setRemoteDescription(remoteOffer);
@@ -257,6 +283,7 @@ const VoiceChat = () => {
 
   const leaveVoiceChat = async () => {
     try {
+      console.log("Leaving voice chat...");
       const voiceChatRef = ref(database, `groupChats/${groupId}/voiceChat`);
       const snapshot = await get(voiceChatRef);
       const data = snapshot.val();
@@ -265,24 +292,17 @@ const VoiceChat = () => {
         const updatedParticipants = data.participants.filter(
           (id) => id !== userId
         );
+        console.log("Updated participants after leaving:", updatedParticipants);
+
         await update(voiceChatRef, { participants: updatedParticipants });
 
         if (updatedParticipants.length === 0) {
-          // If no participants remain, delete the voice chat
+          console.log("No participants remaining. Deleting voice chat...");
           await set(voiceChatRef, null);
         }
       }
 
-      // Cleanup connections and streams
-      if (peerConnectionRef.current) {
-        peerConnectionRef.current.close();
-        peerConnectionRef.current = null;
-      }
-      if (localStreamRef.current) {
-        localStreamRef.current.getTracks().forEach((track) => track.stop());
-        localStreamRef.current = null;
-      }
-
+      cleanupConnections();
       setIsLobby(false);
       setIsVoiceChatActive(false);
       Alert.alert("Voice Chat", "You have left the voice chat.");
