@@ -15,6 +15,7 @@ import auth from "@react-native-firebase/auth"; // Use react-native-firebase/aut
 import { database } from "../../../../lib/firebase";
 import { Ionicons } from "@expo/vector-icons";
 import { DarkModeContext } from "../../../../context/Darkmode";
+import { useNavigation } from "@react-navigation/native";
 
 const ChatPage = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -24,6 +25,7 @@ const ChatPage = () => {
   const [newMessage, setNewMessage] = useState("");
   const [userProfiles, setUserProfiles] = useState({});
   const [currentUserId, setCurrentUserId] = useState(null);
+  const navigation = useNavigation();
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged((user) => {
@@ -55,7 +57,7 @@ const ChatPage = () => {
         const uniqueUserIds = [
           ...new Set(chatMessages.map((msg) => msg.userId)),
         ];
-        
+
         await fetchUserProfiles(uniqueUserIds);
 
         setMessages(chatMessages);
@@ -223,6 +225,12 @@ const ChatPage = () => {
           className="p-2 ml-3 rounded-full bg-primary"
         >
           <Ionicons name="send" size={24} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.navigate("voicechat", { groupId })}
+          className="p-2 ml-3 rounded-full bg-primary"
+        >
+          <Ionicons name="mic" size={24} color="white" />
         </TouchableOpacity>
       </View>
     </View>

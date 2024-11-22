@@ -152,6 +152,7 @@ const Chatscreen = () => {
 
   return (
     <ScrollView
+      className={`flex-1 p-5 ${darkMode ? "bg-darkmode" : "bg-white"}`}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
