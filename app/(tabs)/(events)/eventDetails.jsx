@@ -1,15 +1,21 @@
 import React, { useState, useEffect, useContext } from "react";
-import { View, Text, Image, TouchableOpacity, ScrollView } from "react-native";
-import MapView from "react-native-maps";
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+} from "react-native";
+import MapView, { Marker } from "react-native-maps";
 import { FontAwesome } from "@expo/vector-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { DarkModeContext } from "../../../context/Darkmode";
 import firestore from "@react-native-firebase/firestore";
-import LottieView from "lottie-react-native";
 import animations from "../../../constants/animations";
+import LottieView from "lottie-react-native";
 
-const eventDetails = () => {
+const EventDetails = () => {
   const { darkMode } = useContext(DarkModeContext);
   const [eventData, setEventData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -28,20 +34,68 @@ const eventDetails = () => {
     if (id) {
       const fetchEventDetails = async () => {
         try {
-          const eventDoc = await firestore().collection("events").doc(id).get();
+          const eventDoc = await firestore().collection("trips").doc(id).get();
           if (eventDoc.exists) {
             const data = eventDoc.data();
-            setEventData({
-              ...data,
-              date: formatDate(data.date),
-              image: data.image ? { uri: data.image } : eventImage,
-              location: {
-                latitude: data.location.latitude,
-                longitude: data.location.longitude,
-                latitudeDelta: 0.05,
-                longitudeDelta: 0.05,
-              },
-            });
+            if (data.isEvent) {
+              // Fetch first and last places
+              const daysSnapshot = await firestore()
+                .collection("trips")
+                .doc(id)
+                .collection("days")
+                .orderBy("dayDate", "asc")
+                .get();
+
+              let firstPlace = "No places found on Day 1";
+              let lastPlace = "No places found on the last day";
+
+              if (!daysSnapshot.empty) {
+                const firstDayDoc = daysSnapshot.docs[0];
+                const firstAttractionSnapshot = await firestore()
+                  .collection("trips")
+                  .doc(id)
+                  .collection("days")
+                  .doc(firstDayDoc.id)
+                  .collection("attractions")
+                  .orderBy("createdAt", "asc")
+                  .limit(1)
+                  .get();
+                firstPlace =
+                  firstAttractionSnapshot.docs.length > 0
+                    ? firstAttractionSnapshot.docs[0].data().placeName
+                    : "No places found on Day 1";
+
+                const lastDayDoc =
+                  daysSnapshot.docs[daysSnapshot.docs.length - 1];
+                const lastAttractionSnapshot = await firestore()
+                  .collection("trips")
+                  .doc(id)
+                  .collection("days")
+                  .doc(lastDayDoc.id)
+                  .collection("attractions")
+                  .orderBy("createdAt", "desc")
+                  .limit(1)
+                  .get();
+                lastPlace =
+                  lastAttractionSnapshot.docs.length > 0
+                    ? lastAttractionSnapshot.docs[0].data().placeName
+                    : "No places found on the last day";
+              }
+
+              setEventData({
+                ...data,
+                date: formatDate(data.date),
+                image: data.image ? { uri: data.image } : eventImage,
+                firstPlace,
+                lastPlace,
+                location: data.location || {
+                  latitude: 0,
+                  longitude: 0,
+                  latitudeDelta: 0.05,
+                  longitudeDelta: 0.05,
+                },
+              });
+            }
           }
           setLoading(false);
         } catch (error) {
@@ -98,7 +152,7 @@ const eventDetails = () => {
             darkMode ? "text-darkmode-lightblue" : "text-black"
           }`}
         >
-          {eventData.title}
+          {eventData.tripName}
         </Text>
         <View className="h-0.5 bg-gray-300 my-1" />
         <Text
@@ -129,7 +183,14 @@ const eventDetails = () => {
             darkMode ? "text-white" : "text-gray-500"
           }`}
         >
-          {eventData.place}
+          First Place: {eventData.firstPlace}
+        </Text>
+        <Text
+          className={`mt-2 font-sregular ${
+            darkMode ? "text-white" : "text-gray-500"
+          }`}
+        >
+          Last Place: {eventData.lastPlace}
         </Text>
       </View>
 
@@ -137,7 +198,12 @@ const eventDetails = () => {
         <View className="w-[87%] border-2 border-primary rounded-lg overflow-hidden">
           <MapView
             style={{ width: "100%", height: "100%" }}
-            initialRegion={eventData.location}
+            initialRegion={{
+              latitude: eventData.location.latitude,
+              longitude: eventData.location.longitude,
+              latitudeDelta: eventData.location.latitudeDelta || 0.05,
+              longitudeDelta: eventData.location.longitudeDelta || 0.05,
+            }}
           />
         </View>
       </View>
@@ -145,12 +211,9 @@ const eventDetails = () => {
         <TouchableOpacity className="bg-primary px-16 py-0.5 rounded-full justify-center">
           <Text className="text-lg text-white font-sbold">Join</Text>
         </TouchableOpacity>
-        <TouchableOpacity className="border border-primary px-11 py-0.5 rounded-full justify-center">
-          <Text className="text-lg text-primary font-sbold">Message</Text>
-        </TouchableOpacity>
       </View>
     </ScrollView>
   );
 };
 
-export default eventDetails;
+export default EventDetails;
