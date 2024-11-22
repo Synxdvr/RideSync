@@ -52,6 +52,13 @@ const ChatLayout = () => {
       if (!Array.isArray(currentMembers)) {
         currentMembers = [];
       }
+
+      // Check if the group chat already has 10 members
+      if (currentMembers.length >= 10) {
+        Alert.alert("Error", "The group chat is full. Cannot join.");
+        return;
+      }
+
       // Check if the user is already a member
       if (!currentMembers.includes(userId)) {
         // Add the user to the group chat
@@ -119,6 +126,13 @@ const ChatLayout = () => {
             ) : null,
         }}
       >
+        <Stack.Screen
+          name="voicechat"
+          options={{
+            headerTitle: "Voice Chat",
+            headerTitleAlign: "center",
+          }}
+        />
         <Stack.Screen
           name="chatscreen"
           options={{
