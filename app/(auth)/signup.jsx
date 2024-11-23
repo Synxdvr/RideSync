@@ -19,6 +19,7 @@ const signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -26,6 +27,7 @@ const signup = () => {
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [signupError, setSignupError] = useState("");
+  const [phoneNumberError, setPhoneNumberError] = useState("");
 
   const handleSignUp = async () => {
     setError("");
@@ -33,6 +35,7 @@ const signup = () => {
     setPasswordError("");
     setConfirmPasswordError("");
     setSignupError("");
+    setPhoneNumberError("");
 
     const validatePassword = (password) => {
       const passwordRegex =
@@ -40,8 +43,25 @@ const signup = () => {
       return passwordRegex.test(password);
     };
 
-    if (!firstName || !lastName || !email || !password || !confirmPassword) {
+    const validatePhoneNumber = (number) => {
+      const phoneRegex = /^[0-9]{10,15}$/; // Allows 10 to 15 digit numbers
+      return phoneRegex.test(number);
+    };
+
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !password ||
+      !confirmPassword ||
+      !phoneNumber
+    ) {
       setError("All fields are required.");
+      return;
+    }
+
+    if (!validatePhoneNumber(phoneNumber)) {
+      setPhoneNumberError("Invalid phone number. Enter 10-15 digits.");
       return;
     }
 
@@ -58,6 +78,17 @@ const signup = () => {
     }
 
     try {
+      console.log("Checking if phone number already exists...");
+      const existingUser = await firestore()
+        .collection("users")
+        .where("phoneNumber", "==", phoneNumber)
+        .get();
+
+      if (!existingUser.empty) {
+        console.log("Phone number already exists.");
+        setPhoneNumberError("This phone number is already in use.");
+        return;
+      }
       console.log("Creating user...");
       const userCredential = await auth().createUserWithEmailAndPassword(
         email,
@@ -71,6 +102,7 @@ const signup = () => {
         firstName: firstName,
         lastName: lastName,
         email: email,
+        phoneNumber: phoneNumber,
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
       console.log("User added to Firestore!");
@@ -131,6 +163,16 @@ const signup = () => {
             {error && <Text className="text-xs text-red-500">{error}</Text>}
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
+            )}
+            <TextInput
+              className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
+              placeholder="Phone Number"
+              onChangeText={setPhoneNumber}
+              keyboardType="phone-pad"
+            />
+            {error && <Text className="text-xs text-red-500">{error}</Text>}
+            {phoneNumberError && (
+              <Text className="text-xs text-red-500">{phoneNumberError}</Text>
             )}
             <View className="relative w-full">
               <TextInput
