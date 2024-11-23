@@ -11,8 +11,8 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
-import { auth } from "../../lib/firebase"; // Import Firebase's auth
 import { sendPasswordResetEmail } from "@react-native-firebase/auth";
+import auth from "@react-native-firebase/auth";
 
 const forgotpassword = () => {
   const [email, setEmail] = useState("");
@@ -75,7 +75,7 @@ const forgotpassword = () => {
             className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
             onPress={handleForgotPassword}
           >
-            <Text className="font-sbold text-black">Next</Text>
+            <Text className="font-sbold text-black">Send</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
