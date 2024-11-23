@@ -12,6 +12,7 @@ import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
 import firestore from "@react-native-firebase/firestore";
+import PhilippinesPhoneInput from "./PhilippinesPhoneInput";
 
 const signup = () => {
   const [firstName, setFirstName] = useState("");
@@ -28,6 +29,7 @@ const signup = () => {
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [signupError, setSignupError] = useState("");
   const [phoneNumberError, setPhoneNumberError] = useState("");
+  const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
 
   const handleSignUp = async () => {
     setError("");
@@ -37,24 +39,14 @@ const signup = () => {
     setSignupError("");
     setPhoneNumberError("");
 
-    const validatePassword = (password) => {
-      const passwordRegex =
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-      return passwordRegex.test(password);
-    };
-
-    const validatePhoneNumber = (number) => {
-      const phoneRegex = /^[0-9]{10,15}$/; // Allows 10 to 15 digit numbers
-      return phoneRegex.test(number);
-    };
-
+    console.log("Formatted Phone Number:", phoneNumber);
     if (
       !firstName ||
       !lastName ||
       !email ||
       !password ||
       !confirmPassword ||
-      !phoneNumber
+      !formattedPhoneNumber
     ) {
       setError("All fields are required.");
       return;
@@ -81,7 +73,7 @@ const signup = () => {
       console.log("Checking if phone number already exists...");
       const existingUser = await firestore()
         .collection("users")
-        .where("phoneNumber", "==", phoneNumber)
+        .where("phoneNumber", "==", formattedPhoneNumber)
         .get();
 
       if (!existingUser.empty) {
@@ -102,7 +94,7 @@ const signup = () => {
         firstName: firstName,
         lastName: lastName,
         email: email,
-        phoneNumber: phoneNumber,
+        phoneNumber: formattedPhoneNumber,
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
       console.log("User added to Firestore!");
@@ -164,12 +156,7 @@ const signup = () => {
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
             )}
-            <TextInput
-              className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
-              placeholder="Phone Number"
-              onChangeText={setPhoneNumber}
-              keyboardType="phone-pad"
-            />
+            <PhilippinesPhoneInput onPhoneChange={setPhoneNumber} />
             {error && <Text className="text-xs text-red-500">{error}</Text>}
             {phoneNumberError && (
               <Text className="text-xs text-red-500">{phoneNumberError}</Text>
