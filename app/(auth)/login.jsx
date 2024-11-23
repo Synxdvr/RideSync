@@ -15,6 +15,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
 import "@react-native-firebase/app";
 import { useGlobalContext } from "../../context/GlobalProvider";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 
 const login = () => {
   const { setIsLogged } = useGlobalContext();
@@ -24,6 +25,45 @@ const login = () => {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [verifyError, setVerifyError] = useState("");
+
+  const handleGoogleSignIn = async () => {
+    try {
+      // Step 1: Check if Play Services are available (for Android)
+      await GoogleSignin.hasPlayServices({
+        showPlayServicesUpdateDialog: true,
+      });
+
+      // Step 2: Prompt the user to select a Google account
+      const userInfo = await GoogleSignin.signIn();
+      const { idToken } = userInfo;
+
+      if (!idToken) {
+        throw new Error("Google Sign-In failed: No ID Token returned.");
+      }
+
+      // Step 3: Create a Firebase credential with the ID token
+      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+
+      // Step 4: Sign in to Firebase with the Google credential
+      const userCredential =
+        await auth().signInWithCredential(googleCredential);
+      console.log("Google Sign-In Successful:", userCredential.user);
+
+      // Redirect to the home page on successful login
+      setIsLogged(true);
+      router.replace("/home");
+    } catch (error) {
+      console.error("Google Sign-In Error:", error);
+
+      if (error.code === "auth/account-exists-with-different-credential") {
+        setVerifyError(
+          "This account is already linked with a different sign-in method."
+        );
+      } else {
+        setVerifyError("Failed to sign in with Google. Please try again.");
+      }
+    }
+  };
 
   const handleLogin = async () => {
     setEmailError("");
@@ -142,10 +182,13 @@ const login = () => {
               <View className="flex-1 h-[1px] bg-gray-700" />
             </View>
             <View className="flex-row items-center justify-center">
-              <Image
-                source={images.google}
-                className="w-[40px] h-[40px] mx-[15px] my-[15px]"
-              />
+              <TouchableOpacity onPress={handleGoogleSignIn}>
+                <Image
+                  source={images.google}
+                  className="w-[40px] h-[40px] mx-[15px] my-[15px]"
+                />
+              </TouchableOpacity>
+
               <Image
                 source={images.facebook}
                 className="w-[40px] h-[40px] mx-[15px] my-[15px]"

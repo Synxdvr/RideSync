@@ -7,6 +7,12 @@ import { useFonts } from "expo-font";
 import { StatusBar, Appearance } from "react-native";
 import "@react-native-firebase/app";
 import "@react-native-firebase/auth";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
+
+GoogleSignin.configure({
+  webClientId:
+    "841794754183-gml1sn4ka5bev741m6dc08jrfeava96o.apps.googleusercontent.com", // Replace with your Web client ID
+});
 
 const RootLayout = () => {
   const [fontsLoaded] = useFonts({

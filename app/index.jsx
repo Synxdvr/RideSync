@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import images from "../constants/images";
 import auth from "@react-native-firebase/auth";
 import { useGlobalContext } from "../context/GlobalProvider";
+import "@react-native-firebase/auth";
 
 const index = () => {
   const { isLogged } = useGlobalContext();
