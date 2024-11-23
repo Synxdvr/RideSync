@@ -75,7 +75,7 @@ const forgotpassword = () => {
             className="bg-[#0883AA] p-4 rounded-lg w-full mb-4 items-center"
             onPress={handleForgotPassword}
           >
-            <Text className="font-sbold text-black">Send</Text>
+            <Text className="font-sbold text-white">Send</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
