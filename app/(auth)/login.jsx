@@ -7,6 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   Image,
+  Alert,
 } from "react-native";
 import { useState } from "react";
 import { router } from "expo-router";
@@ -15,7 +16,15 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
 import "@react-native-firebase/app";
 import { useGlobalContext } from "../../context/GlobalProvider";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import {
+  GoogleSignin,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithCredential,
+} from "firebase/auth";
 
 const login = () => {
   const { setIsLogged } = useGlobalContext();
@@ -28,39 +37,46 @@ const login = () => {
 
   const handleGoogleSignIn = async () => {
     try {
-      // Step 1: Check if Play Services are available (for Android)
+      console.log("Checking Play Services...");
       await GoogleSignin.hasPlayServices({
         showPlayServicesUpdateDialog: true,
       });
 
-      // Step 2: Prompt the user to select a Google account
+      console.log("Signing in with Google...");
       const userInfo = await GoogleSignin.signIn();
-      const { idToken } = userInfo;
-
+      console.log("Full User Info:", userInfo);
+      const { idToken } = userInfo.data;
       if (!idToken) {
         throw new Error("Google Sign-In failed: No ID Token returned.");
       }
 
-      // Step 3: Create a Firebase credential with the ID token
+      console.log("ID Token:", idToken);
+
+      console.log("Creating Firebase credential...");
       const googleCredential = auth.GoogleAuthProvider.credential(idToken);
 
-      // Step 4: Sign in to Firebase with the Google credential
+      console.log("Signing in with Firebase...");
       const userCredential =
         await auth().signInWithCredential(googleCredential);
+
       console.log("Google Sign-In Successful:", userCredential.user);
 
-      // Redirect to the home page on successful login
+      // Handle successful login
       setIsLogged(true);
       router.replace("/home");
     } catch (error) {
       console.error("Google Sign-In Error:", error);
-
-      if (error.code === "auth/account-exists-with-different-credential") {
-        setVerifyError(
-          "This account is already linked with a different sign-in method."
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        Alert.alert("Sign-In Cancelled", "User cancelled the sign-in process.");
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        Alert.alert("Sign-In In Progress", "Sign-in is already in progress.");
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        Alert.alert(
+          "Play Services Not Available",
+          "Google Play Services are not available."
         );
       } else {
-        setVerifyError("Failed to sign in with Google. Please try again.");
+        Alert.alert("Sign-In Error", error.message);
       }
     }
   };
