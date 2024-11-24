@@ -23,57 +23,80 @@ const signup = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
+
+  // Error States
+  const [firstNameError, setFirstNameError] = useState("");
+  const [lastNameError, setLastNameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
-  const [signupError, setSignupError] = useState("");
   const [phoneNumberError, setPhoneNumberError] = useState("");
-  const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
+  const [signupError, setSignupError] = useState("");
 
   const handleSignUp = async () => {
-    setError("");
+    // Reset all errors
+    setFirstNameError("");
+    setLastNameError("");
     setEmailError("");
     setPasswordError("");
     setConfirmPasswordError("");
-    setSignupError("");
     setPhoneNumberError("");
+    setSignupError("");
 
+    let hasError = false;
+
+    // Validate First Name
+    if (!firstName) {
+      setFirstNameError("First Name is required.");
+      hasError = true;
+    }
+
+    // Validate Last Name
+    if (!lastName) {
+      setLastNameError("Last Name is required.");
+      hasError = true;
+    }
+
+    // Validate Email
+    if (!email) {
+      setEmailError("Email is required.");
+      hasError = true;
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      setEmailError("Invalid email format.");
+      hasError = true;
+    }
+
+    // Validate Phone Number
+    if (!formattedPhoneNumber) {
+      setPhoneNumberError("Phone number is required or Invalid Phone Number.");
+      hasError = true;
+    }
+
+    // Validate Password
     const validatePassword = (password) => {
       const passwordRegex =
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
       return passwordRegex.test(password);
     };
 
-    console.log("Formatted Phone Number:", phoneNumber);
-    if (
-      !firstName ||
-      !lastName ||
-      !email ||
-      !password ||
-      !confirmPassword ||
-      !formattedPhoneNumber
-    ) {
-      setError("All fields are required.");
-      return;
+    if (!password) {
+      setPasswordError("Password is required.");
+      hasError = true;
+    } else if (!validatePassword(password)) {
+      setPasswordError(
+        "Password must be at least 8 characters long, with one uppercase, one lowercase, one digit, and one special character."
+      );
+      hasError = true;
     }
 
-    if (!validatePhoneNumber(phoneNumber)) {
-      setPhoneNumberError("Invalid phone number. Enter 10-15 digits.");
-      return;
-    }
-
+    // Validate Confirm Password
     if (password !== confirmPassword) {
       setConfirmPasswordError("Passwords do not match.");
-      return;
+      hasError = true;
     }
 
-    if (!validatePassword(password)) {
-      setPasswordError(
-        "Password must be at least 8 characters long, with one uppercase, lowercase, digit, and special character."
-      );
-      return;
-    }
+    if (hasError) return; // Stop if there are validation errors
 
     try {
       console.log("Checking if phone number already exists...");
@@ -83,10 +106,10 @@ const signup = () => {
         .get();
 
       if (!existingUser.empty) {
-        console.log("Phone number already exists.");
         setPhoneNumberError("This phone number is already in use.");
         return;
       }
+
       console.log("Creating user...");
       const userCredential = await auth().createUserWithEmailAndPassword(
         email,
@@ -103,8 +126,8 @@ const signup = () => {
         phoneNumber: formattedPhoneNumber,
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
-      console.log("User added to Firestore!");
 
+      console.log("User added to Firestore!");
       router.push("/login");
     } catch (error) {
       console.error("Error during sign-up:", error);
@@ -143,14 +166,20 @@ const signup = () => {
               value={firstName}
               onChangeText={setFirstName}
             />
-            {error && <Text className="text-xs text-red-500">{error}</Text>}
+            {firstNameError && (
+              <Text className="text-xs text-red-500">{firstNameError}</Text>
+            )}
+
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Last Name"
               value={lastName}
               onChangeText={setLastName}
             />
-            {error && <Text className="text-xs text-red-500">{error}</Text>}
+            {lastNameError && (
+              <Text className="text-xs text-red-500">{lastNameError}</Text>
+            )}
+
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Email"
@@ -158,15 +187,15 @@ const signup = () => {
               onChangeText={setEmail}
               keyboardType="email-address"
             />
-            {error && <Text className="text-xs text-red-500">{error}</Text>}
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
             )}
-            <PhilippinesPhoneInput onPhoneChange={setPhoneNumber} />
-            {error && <Text className="text-xs text-red-500">{error}</Text>}
+
+            <PhilippinesPhoneInput onPhoneChange={setFormattedPhoneNumber} />
             {phoneNumberError && (
               <Text className="text-xs text-red-500">{phoneNumberError}</Text>
             )}
+
             <View className="relative w-full">
               <TextInput
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
@@ -188,10 +217,10 @@ const signup = () => {
                 </Text>
               </TouchableOpacity>
             </View>
-            {error && <Text className="text-xs text-red-500">{error}</Text>}
             {passwordError && (
               <Text className="text-xs text-red-500">{passwordError}</Text>
             )}
+
             <View className="relative w-full">
               <TextInput
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
@@ -200,7 +229,6 @@ const signup = () => {
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showConfirmPassword}
               />
-              {error && <Text className="text-xs text-red-500">{error}</Text>}
               <TouchableOpacity
                 onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute p-3 -translate-y-2 right-3 top-1/4"
@@ -219,7 +247,12 @@ const signup = () => {
                 {confirmPasswordError}
               </Text>
             )}
+
+            {signupError && (
+              <Text className="text-xs text-red-500">{signupError}</Text>
+            )}
           </View>
+
           <View className="items-center justify-center flex-1">
             <TouchableOpacity
               className="bg-primary items-center rounded-full py-[15] px-[150]"
