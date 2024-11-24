@@ -12,6 +12,7 @@ import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
 import firestore from "@react-native-firebase/firestore";
+import PhilippinesPhoneInput from "./PhilippinesPhoneInput";
 
 const signup = () => {
   const [firstName, setFirstName] = useState("");
@@ -19,6 +20,7 @@ const signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -26,6 +28,8 @@ const signup = () => {
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [signupError, setSignupError] = useState("");
+  const [phoneNumberError, setPhoneNumberError] = useState("");
+  const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
 
   const handleSignUp = async () => {
     setError("");
@@ -33,6 +37,7 @@ const signup = () => {
     setPasswordError("");
     setConfirmPasswordError("");
     setSignupError("");
+    setPhoneNumberError("");
 
     const validatePassword = (password) => {
       const passwordRegex =
@@ -40,8 +45,21 @@ const signup = () => {
       return passwordRegex.test(password);
     };
 
-    if (!firstName || !lastName || !email || !password || !confirmPassword) {
+    console.log("Formatted Phone Number:", phoneNumber);
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !password ||
+      !confirmPassword ||
+      !formattedPhoneNumber
+    ) {
       setError("All fields are required.");
+      return;
+    }
+
+    if (!validatePhoneNumber(phoneNumber)) {
+      setPhoneNumberError("Invalid phone number. Enter 10-15 digits.");
       return;
     }
 
@@ -58,6 +76,17 @@ const signup = () => {
     }
 
     try {
+      console.log("Checking if phone number already exists...");
+      const existingUser = await firestore()
+        .collection("users")
+        .where("phoneNumber", "==", formattedPhoneNumber)
+        .get();
+
+      if (!existingUser.empty) {
+        console.log("Phone number already exists.");
+        setPhoneNumberError("This phone number is already in use.");
+        return;
+      }
       console.log("Creating user...");
       const userCredential = await auth().createUserWithEmailAndPassword(
         email,
@@ -71,6 +100,7 @@ const signup = () => {
         firstName: firstName,
         lastName: lastName,
         email: email,
+        phoneNumber: formattedPhoneNumber,
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
       console.log("User added to Firestore!");
@@ -131,6 +161,11 @@ const signup = () => {
             {error && <Text className="text-xs text-red-500">{error}</Text>}
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
+            )}
+            <PhilippinesPhoneInput onPhoneChange={setPhoneNumber} />
+            {error && <Text className="text-xs text-red-500">{error}</Text>}
+            {phoneNumberError && (
+              <Text className="text-xs text-red-500">{phoneNumberError}</Text>
             )}
             <View className="relative w-full">
               <TextInput
