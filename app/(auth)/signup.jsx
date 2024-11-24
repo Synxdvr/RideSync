@@ -39,39 +39,61 @@ const signup = () => {
     setSignupError("");
     setPhoneNumberError("");
 
+    let hasError = false;
+
+    // Validate First Name
+    if (!firstName) {
+      setError("First Name is required.");
+      hasError = true;
+    }
+
+    // Validate Last Name
+    if (!lastName) {
+      setError("Last Name is required.");
+      hasError = true;
+    }
+
+    // Validate Email
+    if (!email) {
+      setEmailError("Email is required.");
+      hasError = true;
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      setEmailError("Invalid email format.");
+      hasError = true;
+    }
+
+    // Validate Password
     const validatePassword = (password) => {
       const passwordRegex =
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
       return passwordRegex.test(password);
     };
 
-    console.log("Formatted Phone Number:", phoneNumber);
-    if (
-      !firstName ||
-      !lastName ||
-      !email ||
-      !password ||
-      !confirmPassword ||
-      !formattedPhoneNumber
-    ) {
-      setError("All fields are required.");
-      return;
+    if (!password) {
+      setPasswordError("Password is required.");
+      hasError = true;
+    } else if (!validatePassword(password)) {
+      setPasswordError(
+        "Password must be at least 8 characters long, with one uppercase, one lowercase, one digit, and one special character."
+      );
+      hasError = true;
     }
 
-    if (!validatePhoneNumber(phoneNumber)) {
-      setPhoneNumberError("Invalid phone number. Enter 10-15 digits.");
-      return;
+    // Validate Phone Number
+    if (!phoneNumber) {
+      setPhoneNumberError(
+        "Phone number is required or incorrect phone number."
+      );
+      hasError = true;
     }
 
+    // Validate Confirm Password
     if (password !== confirmPassword) {
       setConfirmPasswordError("Passwords do not match.");
-      return;
+      hasError = true;
     }
 
-    if (!validatePassword(password)) {
-      setPasswordError(
-        "Password must be at least 8 characters long, with one uppercase, lowercase, digit, and special character."
-      );
+    if (hasError) {
       return;
     }
 
