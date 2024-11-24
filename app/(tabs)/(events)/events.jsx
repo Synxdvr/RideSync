@@ -224,7 +224,7 @@ const Events = () => {
                 >
                   {`${event.startDate} - ${event.endDate}`}
                 </Text>
-                <Text className="text-gray-500 font-sregular">
+                <Text className="mb-3 text-gray-500 font-sregular">
                   {event.firstPlace} - {event.lastPlace}
                 </Text>
               </View>
