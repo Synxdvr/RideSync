@@ -6,12 +6,12 @@ const PhilippinesPhoneInput = ({ onPhoneChange }) => {
   const [error, setError] = useState("");
 
   const validatePhoneNumber = (number) => {
-    const regex = /^[89]\d{9}$/; // Philippine numbers usually start with 8 or 9 and have 10 digits.
+    const regex = /^[89]\d{9}$/;
     return regex.test(number);
   };
 
   const handlePhoneNumberChange = (input) => {
-    let sanitizedInput = input.replace(/[^0-9]/g, ""); // Use `let` to allow reassignment
+    let sanitizedInput = input.replace(/[^0-9]/g, "");
 
     // Remove leading zero if present
     if (sanitizedInput.startsWith("0")) {
@@ -21,9 +21,10 @@ const PhilippinesPhoneInput = ({ onPhoneChange }) => {
 
     if (validatePhoneNumber(sanitizedInput)) {
       setError("");
-      onPhoneChange(`+63${sanitizedInput}`); // Pass the formatted number to the parent
+      onPhoneChange(`+63${sanitizedInput}`);
     } else {
       setError("Invalid phone number. Use 10 digits starting with 8 or 9.");
+      onPhoneChange("");
     }
   };
 
