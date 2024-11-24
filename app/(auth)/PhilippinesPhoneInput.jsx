@@ -1,30 +1,31 @@
 import React, { useState } from "react";
-import { View, TextInput, Text, TouchableOpacity } from "react-native";
+import { View, TextInput, Text } from "react-native";
 
 const PhilippinesPhoneInput = ({ onPhoneChange }) => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [error, setError] = useState("");
 
   const validatePhoneNumber = (number) => {
-    const regex = /^[89]\d{9}$/;
+    const regex = /^[89]\d{9}$/; // Validate numbers starting with 8 or 9, followed by 9 digits
     return regex.test(number);
   };
 
   const handlePhoneNumberChange = (input) => {
-    let sanitizedInput = input.replace(/[^0-9]/g, "");
+    let sanitizedInput = input.replace(/[^0-9]/g, ""); // Remove non-numeric characters
 
     // Remove leading zero if present
     if (sanitizedInput.startsWith("0")) {
       sanitizedInput = sanitizedInput.slice(1);
     }
+
     setPhoneNumber(sanitizedInput);
 
     if (validatePhoneNumber(sanitizedInput)) {
       setError("");
-      onPhoneChange(`+63${sanitizedInput}`);
+      onPhoneChange(`+63${sanitizedInput}`); // Pass formatted phone number
     } else {
       setError("Invalid phone number. Use 10 digits starting with 8 or 9.");
-      onPhoneChange("");
+      onPhoneChange(""); // Pass empty string for invalid numbers
     }
   };
 
