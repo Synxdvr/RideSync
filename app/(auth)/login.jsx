@@ -35,7 +35,7 @@ const login = () => {
 
       // Step 2: Prompt the user to select a Google account
       const userInfo = await GoogleSignin.signIn();
-      const { idToken } = userInfo;
+      const { idToken } = userInfo.data;
 
       if (!idToken) {
         throw new Error("Google Sign-In failed: No ID Token returned.");
