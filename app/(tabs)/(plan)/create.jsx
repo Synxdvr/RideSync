@@ -52,17 +52,42 @@ const Create = () => {
   };
 
   const validateInputs = () => {
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0); // Set currentDate to midnight
+    const normalizedStartDate = new Date(startDate);
+    normalizedStartDate.setHours(0, 0, 0, 0); // Set startDate to midnight
+
     // Check if trip name is provided
     if (!tripName.trim()) {
       Alert.alert("Validation Error", "Trip Name is required.");
       return false;
     }
 
+    // Check if the start date is before the current date
+    if (normalizedStartDate < currentDate) {
+      Alert.alert(
+        "Validation Error",
+        "Start Date must not be before the current date."
+      );
+      return false;
+    }
+
     // Check if the start date is before or equal to the end date
-    if (startDate > endDate) {
+    if (normalizedStartDate > endDate) {
       Alert.alert(
         "Validation Error",
         "Start Date must be earlier than or equal to End Date."
+      );
+      return false;
+    }
+
+    // Check if the end date is within 7 days of the start date
+    const differenceInTime = endDate.getTime() - startDate.getTime();
+    const differenceInDays = differenceInTime / (1000 * 3600 * 24);
+    if (differenceInDays > 7) {
+      Alert.alert(
+        "Validation Error",
+        "End Date must not be more than 7 days after the Start Date."
       );
       return false;
     }
