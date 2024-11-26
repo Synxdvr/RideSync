@@ -233,11 +233,6 @@ const login = () => {
                   className="w-[40px] h-[40px] mx-[15px] my-[15px]"
                 />
               </TouchableOpacity>
-
-              <Image
-                source={images.facebook}
-                className="w-[40px] h-[40px] mx-[15px] my-[15px]"
-              />
             </View>
             <View className="flex-row items-center justify-center mt-5">
               <Text className="text-base text-gray-700 font-sbold">
