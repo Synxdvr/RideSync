@@ -54,15 +54,27 @@ const Home = () => {
             const userData = userDoc.data();
             postData.firstName = userData.firstName;
             postData.lastName = userData.lastName;
-            postData.profileImage = userData.profileImage; // Add profile image URL to post data
+            postData.profileImage = userData.profileImage;
           }
-          return { id: doc.id, ...postData };
+          postData.id = doc.id;
+          postData.createdAtFormatted = postData.createdAt
+            ? formatTimestamp(postData.createdAt.toDate())
+            : "Unknown"; // Format date
+          return postData;
         })
       );
       setPosts(postsData);
     } catch (error) {
       console.error("Error fetching posts: ", error);
     }
+  };
+
+  // Helper function to format timestamp
+  const formatTimestamp = (date) => {
+    const options = { hour: "numeric", minute: "numeric", hour12: true };
+    const time = date.toLocaleTimeString(undefined, options);
+    const day = date.toLocaleDateString();
+    return `${day}, ${time}`;
   };
 
   const fetchUserData = async () => {
@@ -228,7 +240,15 @@ const Home = () => {
                         >
                           {post.content}
                         </Text>
-
+                        <Text
+                          className={`text-xs font-sregular ${
+                            darkMode
+                              ? "text-darkmode-lightgreen"
+                              : "text-gray-400"
+                          }`}
+                        >
+                          {post.createdAtFormatted}
+                        </Text>
                         <View className="flex-row items-center justify-between mt-2">
                           <Text className="text-primary font-smedium">
                             {post.location}

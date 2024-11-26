@@ -44,7 +44,6 @@ const login = () => {
 
       console.log("Signing in with Google...");
       const userInfo = await GoogleSignin.signIn();
-      console.log("Full User Info:", userInfo);
       const { idToken } = userInfo.data;
       if (!idToken) {
         throw new Error("Google Sign-In failed: No ID Token returned.");
