@@ -8,6 +8,8 @@ import TurnDrawer from "./TurnDrawer";
 import LiveLocHeader from "./LiveLocHeader";
 import Places from "./places";
 import CenterButton from "./CenterButton";
+import LogoutConfirmation from "./LogoutConfirmation";
+import NavCenterButton from "./NavCenterButton";
 
 export {
   Header,
@@ -20,4 +22,6 @@ export {
   LiveLocHeader,
   Places,
   CenterButton,
+  LogoutConfirmation,
+  NavCenterButton,
 };

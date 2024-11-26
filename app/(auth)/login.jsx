@@ -107,8 +107,6 @@ const login = () => {
         router.replace("/emailverification");
         return;
       }
-      //login successful
-      console.log("Login successful");
       setIsLogged(true);
 
       router.replace("/home");
