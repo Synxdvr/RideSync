@@ -3,7 +3,7 @@
     "name": "RideSync",
     "slug": "ridesync",
     "scheme": "ridesync",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -16,7 +16,8 @@
       "supportsTablet": true,
       "config": {
         "googleMapsApiKey": "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY"
-      }
+      },
+      "buildNumber": "5"
     },
     "android": {
       "adaptiveIcon": {
@@ -29,7 +30,8 @@
         }
       },
       "googleServicesFile": "./android/app/google-services.json",
-      "package": "com.ust.ridesync"
+      "package": "com.ust.ridesync",
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png"

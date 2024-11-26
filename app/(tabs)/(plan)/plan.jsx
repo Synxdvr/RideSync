@@ -146,7 +146,7 @@ const Plan = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <SafeAreaView className="flex-row mx-6 mb-4">
+        <SafeAreaView className="flex-row mx-6 mt-5 mb-4">
           <TouchableOpacity
             className={`flex-1 items-center py-4 rounded-l-xl ${
               selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
