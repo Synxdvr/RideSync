@@ -14,8 +14,8 @@ import auth from "@react-native-firebase/auth";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
-import { StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LogoutConfirmation } from "../../../components";
 
 const Profile = () => {
   const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
@@ -23,6 +23,7 @@ const Profile = () => {
   const [refreshing, setRefreshing] = useState(false);
   const { setIsLogged, setUser } = useGlobalContext();
   const [profileImage, setProfileImage] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     try {
@@ -46,6 +47,15 @@ const Profile = () => {
   useEffect(() => {
     fetchUserData();
   }, []);
+
+  const confirmLogout = () => {
+    setModalVisible(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setModalVisible(false);
+    handleLogout();
+  };
 
   const handleLogout = async () => {
     try {
@@ -212,11 +222,16 @@ const Profile = () => {
       <View className="items-center mt-10 transition-colors duration-1000 ease-in-out">
         <TouchableOpacity
           className="px-10 py-4 transition-colors duration-1000 ease-in-out bg-red-500 rounded-full"
-          onPress={handleLogout}
+          onPress={confirmLogout}
         >
           <Text className="text-lg text-white font-sbold">Logout</Text>
         </TouchableOpacity>
       </View>
+      <LogoutConfirmation
+        visible={modalVisible}
+        onCancel={() => setModalVisible(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </ScrollView>
   );
 };

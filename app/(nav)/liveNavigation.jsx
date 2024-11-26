@@ -5,7 +5,7 @@ import Geolocation from "@react-native-community/geolocation";
 import LottieView from "lottie-react-native";
 import MapViewDirections from "react-native-maps-directions";
 import animations from "../../constants/animations";
-import { NavDrawer, TurnDrawer } from "../../components";
+import { NavDrawer, TurnDrawer, NavCenterButton } from "../../components";
 import { useRoute } from "@react-navigation/native";
 import { DarkModeContext } from "../../context/Darkmode";
 import darkModeMapStyle from "../../constants/darkModeMap";
@@ -19,6 +19,7 @@ const liveNavigation = () => {
   const [distance, setDistance] = useState(0);
   const [duration, setDuration] = useState(0);
   const [eta, setEta] = useState("");
+  const [strokeWidth, setStrokeWidth] = useState(10);
   const mapRef = useRef(null);
 
   const route = useRoute();
@@ -124,6 +125,17 @@ const liveNavigation = () => {
     return `${roundedDuration} min`;
   };
 
+  const handleRegionChangeComplete = (newRegion) => {
+    const zoomLevel = Math.log2(
+      360 * (newRegion.width / 256 / newRegion.longitudeDelta)
+    );
+    if (zoomLevel > 15) {
+      setStrokeWidth(20);
+    } else {
+      setStrokeWidth(5);
+    }
+  };
+
   return (
     <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       {!region ? (
@@ -147,6 +159,7 @@ const liveNavigation = () => {
             pitchEnabled={false}
             heading={heading}
             customMapStyle={darkMode ? darkModeMapStyle : []}
+            onRegionChangeComplete={handleRegionChangeComplete}
           >
             {destination.latitude && destination.longitude && (
               <Marker coordinate={destination} title="Destination" />
@@ -155,7 +168,7 @@ const liveNavigation = () => {
               origin={region}
               destination={destination}
               apikey={GOOGLE_MAPS_APIKEY}
-              strokeWidth={20}
+              strokeWidth={strokeWidth}
               strokeColor="#0883AA"
               onReady={(result) => {
                 setDistance(Math.round(result.distance));
@@ -166,6 +179,11 @@ const liveNavigation = () => {
           </MapView>
           <NavDrawer distance={distance} duration={duration} eta={eta} />
           <TurnDrawer origin={region} destination={destination} />
+          <NavCenterButton
+            mapRef={mapRef}
+            location={region}
+            darkMode={darkMode}
+          />
         </>
       )}
     </View>

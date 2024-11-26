@@ -36,7 +36,7 @@ const index = () => {
       <View className="flex-1" />
       <View className="items-center justify-center flex-1">
         <TouchableOpacity
-          className="bg-primary items-center rounded-[10px] py-[15] px-[150]"
+          className="items-center px-20 py-4 rounded-full bg-primary"
           onPress={() => router.push("/getstarted")}
         >
           <Text className="text-base font-smedium">Get Started</Text>
