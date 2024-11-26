@@ -25,6 +25,7 @@ import {
   GoogleAuthProvider,
   signInWithCredential,
 } from "firebase/auth";
+import firestore from "@react-native-firebase/firestore";
 
 const login = () => {
   const { setIsLogged } = useGlobalContext();
@@ -57,8 +58,37 @@ const login = () => {
       console.log("Signing in with Firebase...");
       const userCredential =
         await auth().signInWithCredential(googleCredential);
+      const user = userCredential.user; // Accessing the user correctly here
 
-      console.log("Google Sign-In Successful:", userCredential.user);
+      console.log("Google Sign-In Successful:", user);
+
+      // Check if user already exists in Firestore
+      const userDocRef = firestore().collection("users").doc(user.uid);
+      const userDoc = await userDocRef.get();
+
+      if (!userDoc.exists) {
+        console.log("User is new. Preparing Firestore document...");
+
+        // Prepare the payload
+        const userData = {
+          firstName: user.displayName || "",
+          lastName: "",
+          email: user.email || "",
+          phoneNumber: user.phoneNumber || "",
+          profileImage: user.photoURL || "",
+          createdAt: firestore.FieldValue.serverTimestamp(),
+        };
+
+        // Log the payload being sent
+        console.log("Firestore Document Payload:", userData);
+
+        // Save to Firestore
+        await userDocRef.set(userData);
+
+        console.log("Firestore document created successfully.");
+      } else {
+        console.log("User already exists in Firestore.");
+      }
 
       // Handle successful login
       setIsLogged(true);
