@@ -18,6 +18,7 @@ import {
   orderByChild,
   limitToLast,
   update,
+  remove,
 } from "firebase/database";
 import auth from "@react-native-firebase/auth";
 import { database } from "../../../../lib/firebase";
@@ -114,11 +115,40 @@ const Chatscreen = () => {
       groupRef,
       (snapshot) => {
         const members = snapshot.val();
-        if (members && members.includes(userId)) {
+        if (!members) {
+          Alert.alert("Error", "Group members not found.");
+          return;
+        }
+        if (Array.isArray(members) && members.includes(userId)) {
           const updatedMembers = members.filter((member) => member !== userId);
-          update(ref(database, `groupChats/${groupId}`), {
-            members: updatedMembers,
-          });
+          if (updatedMembers.length === 0) {
+            // No members left, delete the entire group
+            const groupChatRef = ref(database, `groupChats/${groupId}`);
+            remove(groupChatRef)
+              .then(() => {
+                console.log("Group chat deleted as no members are left.");
+                Alert.alert(
+                  "Group Deleted",
+                  "The group has been deleted because no members are left."
+                );
+              })
+              .catch((error) => {
+                console.error("Error deleting group chat:", error);
+              });
+          } else {
+            // Update the members list
+            update(ref(database, `groupChats/${groupId}`), {
+              members: updatedMembers,
+            })
+              .then(() => {
+                console.log("User removed from group chat.");
+              })
+              .catch((error) => {
+                console.error("Error updating group chat:", error);
+              });
+          }
+        } else {
+          console.warn("User is not part of this group.");
         }
       },
       { onlyOnce: true }
