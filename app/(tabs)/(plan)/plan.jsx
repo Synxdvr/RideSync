@@ -5,7 +5,6 @@ import {
   Image,
   ScrollView,
   TouchableOpacity,
-  Alert,
   RefreshControl,
 } from "react-native";
 import firestore from "@react-native-firebase/firestore";
@@ -17,6 +16,7 @@ import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import auth from "@react-native-firebase/auth";
+import DeleteModal from "../../../components/DeleteModal";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -28,6 +28,8 @@ const Plan = () => {
   const router = useRouter();
   const userId = auth().currentUser.uid;
   const [refreshing, setRefreshing] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [tripToDelete, setTripToDelete] = useState(null);
 
   const fetchTrips = async () => {
     try {
@@ -108,6 +110,7 @@ const Plan = () => {
       }
       return a.bookmarked ? -1 : 1;
     });
+
   const deleteTrip = async (tripId) => {
     try {
       await firestore().collection("trips").doc(tripId).delete();
@@ -117,20 +120,18 @@ const Plan = () => {
     }
   };
 
-  const confirmDeleteTrip = (tripId, tripName) => {
-    Alert.alert(
-      "Delete Trip",
-      `Are you sure you want to delete the trip "${tripName}"?`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          onPress: () => deleteTrip(tripId),
-          style: "destructive",
-        },
-      ]
-    );
+  const confirmDeleteTrip = (tripId) => {
+    setTripToDelete(tripId);
+    setModalVisible(true);
   };
+
+  const handleDelete = () => {
+    if (tripToDelete) {
+      deleteTrip(tripToDelete);
+    }
+    setModalVisible(false);
+  };
+
   // Pull to Refresh Function
   const onRefresh = async () => {
     setRefreshing(true); // Start refreshing
@@ -183,7 +184,7 @@ const Plan = () => {
               <TouchableOpacity
                 key={trip.id}
                 className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
-                onLongPress={() => confirmDeleteTrip(trip.id, trip.tripName)}
+                onLongPress={() => confirmDeleteTrip(trip.id)}
               >
                 {trip.image ? (
                   <Image
@@ -246,7 +247,7 @@ const Plan = () => {
               <TouchableOpacity
                 key={trip.id}
                 className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
-                onLongPress={() => confirmDeleteTrip(trip.id, trip.tripName)}
+                onLongPress={() => confirmDeleteTrip(trip.id)}
               >
                 {trip.image ? (
                   <Image
@@ -336,6 +337,12 @@ const Plan = () => {
           color="white"
         />
       </TouchableOpacity>
+
+      <DeleteModal
+        visible={modalVisible}
+        onCancel={() => setModalVisible(false)}
+        onDelete={handleDelete}
+      />
     </View>
   );
 };
