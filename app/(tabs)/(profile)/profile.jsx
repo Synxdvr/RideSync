@@ -108,7 +108,7 @@ const Profile = () => {
                 darkMode ? "text-gray-400" : "text-gray-500"
               }`}
             >
-              {userData.email}
+              {auth().currentUser.email}
             </Text>
           </>
         )}
