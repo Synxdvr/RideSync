@@ -161,9 +161,7 @@ const Events = () => {
   }
 
   return (
-    <SafeAreaView
-      className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white-100"}`}
-    >
+    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <View className="items-center my-10">
         <Text
           className={`text-2xl font-sbold ${darkMode ? "text-white" : "text-black"}`}
@@ -180,7 +178,7 @@ const Events = () => {
         {eventList.map((event) => (
           <TouchableOpacity
             key={event.id}
-            className={`mb-8 rounded-2xl shadow-2xl ${darkMode ? "bg-darkmode border border-primary" : "bg-white"}`}
+            className={`mb-8 rounded-2xl shadow-2xl ${darkMode ? "bg-darkmode-lightgray" : "bg-neutral-200"}`}
             onPress={() => {
               if (event.id) {
                 navigation.navigate("eventDetails", {

@@ -77,7 +77,7 @@ const Profile = () => {
   return (
     <ScrollView
       className={`flex-1 transition-colors duration-1000 ease-in-out ${
-        darkMode ? "bg-black" : "bg-white"
+        darkMode ? "bg-darkmode" : "bg-white"
       }`}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
