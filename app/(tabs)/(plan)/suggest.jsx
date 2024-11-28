@@ -6,12 +6,17 @@ import {
   TouchableOpacity,
   TextInput,
   FlatList,
+  ActivityIndicator,
+  ImageBackground,
+  Image,
 } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/Feather";
-import RBSheet from "react-native-raw-bottom-sheet"; // Importing the bottom sheet component
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import CustomModal from "react-native-modal";
 import { DarkModeContext } from "../../../context/Darkmode";
+import images from "../../../constants/images";
 
 const genAI = new GoogleGenerativeAI("AIzaSyDOH7hg5kpU1YP-UcrFRQXVOgmRTayTIsw");
 const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
@@ -26,11 +31,29 @@ const Suggest = () => {
   const [whoWith, setWhoWith] = useState(""); // State for "Who are you going with?"
   const [budgetMin, setBudgetMin] = useState(""); // State for Min budget
   const [budgetMax, setBudgetMax] = useState(""); // State for Max budget
-  const bottomSheetRef = useRef(); // Ref for Bottom Sheet
+  const [modalVisible, setModalVisible] = useState(false); // State for modal visibility
+  const [loading, setLoading] = useState(false); // State for loading indicator
 
   // Function to handle API call to Google Generative AI
   const getSuggestions = async () => {
-    if (!activity || !destination) return; // Prevent API call if input is empty
+    if (!activity || !destination || !whoWith || !budgetMin || !budgetMax) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    if (!/^[a-zA-Z\s]+$/.test(destination) || !/^[a-zA-Z\s]+$/.test(activity)) {
+      alert(
+        "Destination and Activity should not contain numbers or special symbols."
+      );
+      return;
+    }
+
+    if (parseFloat(budgetMin) > parseFloat(budgetMax)) {
+      alert("Min budget should not be greater than Max budget.");
+      return;
+    }
+
+    setLoading(true); // Show loading indicator
 
     try {
       const prompt = `I need personalized suggestions for activities in ${destination} based on the following criteria:
@@ -44,25 +67,26 @@ const Suggest = () => {
       `;
       const result = await model.generateContent(prompt);
 
-      // Extract the suggestion text
       const suggestionText =
         result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (suggestionText) {
-        setSuggestions(suggestionText.split("\n")); // Split suggestions into array
-        bottomSheetRef.current.open(); // Open the bottom sheet
+        setSuggestions(suggestionText.split("\n"));
+        setModalVisible(true);
       } else {
         console.error(
           "Error: No valid suggestions found.",
           result?.response?.candidates
         );
         setSuggestions(["No suggestions available. Please try again later."]);
-        bottomSheetRef.current.open(); // Open the bottom sheet
+        setModalVisible(true);
       }
     } catch (error) {
       console.error("Error fetching suggestions:", error);
       setSuggestions(["An error occurred. Please try again later."]);
-      bottomSheetRef.current.open(); // Open the bottom sheet
+      setModalVisible(true);
+    } finally {
+      setLoading(false); // Hide loading indicator
     }
   };
 
@@ -74,159 +98,220 @@ const Suggest = () => {
     );
   };
 
+  const handleTextChange = (setter) => (text) => {
+    const filteredText = text.replace(/[^a-zA-Z\s]/g, "");
+    setter(filteredText);
+  };
+
   return (
-    <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
-      <FlatList
-        data={[]}
-        ListHeaderComponent={
-          <View className="px-4 flex-1 justify-center">
-            {/* Title */}
-            <Text
-              className={`mb-6 text-2xl text-center font-sbold ${darkMode ? "text-white" : "text-black"}`}
-            >
-              AISuggest
-            </Text>
-
-            {/* Input Fields */}
-            <View className="w-full mb-4">
-              <View
-                className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"}`}
-              >
-                <TextInput
-                  placeholder="Where do you want to go?"
-                  placeholderTextColor={darkMode ? "white" : "black"}
-                  className={`flex-1 font-smedium ${darkMode ? "text-white" : "text-black"}`}
-                  value={destination}
-                  onChangeText={setDestination}
-                />
-              </View>
-              <View
-                className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"}`}
-              >
-                <TextInput
-                  placeholder="What do you want to do?"
-                  placeholderTextColor={darkMode ? "white" : "black"}
-                  className={`flex-1 font-smedium ${darkMode ? "text-white" : "text-black"}`}
-                  value={activity}
-                  onChangeText={setActivity}
-                />
-              </View>
-            </View>
-
-            {/* Dropdown for "Who are you going with?" */}
-            <View
-              className={`flex-row items-center px-4 py-3 mb-5 rounded-full ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"}`}
-            >
-              <Text
-                className={`font-smedium ${darkMode ? "text-white" : "text-black"} mr-3`}
-              >
-                Who are you going with?
-              </Text>
-              <DropDownPicker
-                open={open}
-                value={whoWith}
-                items={[
-                  { label: "Solo", value: "Solo" },
-                  { label: "Couple", value: "Couple" },
-                  { label: "Family", value: "Family" },
-                  { label: "Friends", value: "Friends" },
-                  { label: "Co-workers", value: "Co-workers" },
-                ]}
-                setOpen={setOpen}
-                setValue={setWhoWith}
-                style={{
-                  width: 160,
-                  backgroundColor: darkMode ? "#333" : "#f0f0f0",
-                  borderRadius: 25,
-                }}
-                dropDownContainerStyle={{
-                  width: 160,
-                  height: 110,
-                  backgroundColor: darkMode ? "#444" : "#fff",
-                  paddingVertical: 5,
-                }}
-                scrollViewProps={{
-                  nestedScrollEnabled: true,
-                }}
-                labelStyle={{
-                  color: darkMode ? "white" : "black",
-                }}
-                arrowIconStyle={{
-                  tintColor: darkMode ? "white" : "black",
-                }}
-                scrollEnabled={true}
-              />
-            </View>
-
-            {/* Budget Range Inputs */}
-            <View className="flex-row space-x-3 mb-4 mt-8">
-              <TextInput
-                placeholder="Min Budget"
-                placeholderTextColor={darkMode ? "white" : "black"}
-                className={`flex-1 font-smedium ${darkMode ? "text-white" : "text-black"}`}
-                value={budgetMin}
-                onChangeText={setBudgetMin}
-                keyboardType="numeric"
-              />
-            </View>
-            <View className="flex-row space-x-3 mb-4">
-              <TextInput
-                placeholder="Max Budget"
-                placeholderTextColor={darkMode ? "white" : "black"}
-                className={`flex-1 font-smedium ${darkMode ? "text-white" : "text-black"}`}
-                value={budgetMax}
-                onChangeText={setBudgetMax}
-                keyboardType="numeric"
-              />
-            </View>
-
-            {/* Suggest Button */}
-            <TouchableOpacity
-              className="self-center px-8 py-3 rounded-lg bg-primary border-primary"
-              onPress={getSuggestions}
-              disabled={!destination || !activity} // Disable if either input is empty
-            >
-              <Text className="text-white font-smedium">Get Suggestions</Text>
-            </TouchableOpacity>
-          </View>
-        }
-      />
-
-      {/* Bottom Sheet for Suggestions */}
-      <RBSheet
-        ref={bottomSheetRef}
-        height={400}
-        openDuration={250}
-        customStyles={{
-          container: {
-            backgroundColor: darkMode ? "#333" : "#fff",
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            padding: 20,
-          },
-        }}
+    <ImageBackground
+      source={darkMode ? images.rs_dmbg : images.rs_bg}
+      style={{ flex: 1 }}
+      className="bg-center bg-cover"
+    >
+      <SafeAreaView
+        className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
       >
         <FlatList
-          data={suggestions}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({ item }) => (
-            <View className="mb-2">
+          data={[]}
+          ListHeaderComponent={
+            <View className="px-4 flex-1 justify-center">
+              {/* Title */}
               <Text
-                className={`font-smedium ${darkMode ? "text-white" : "text-black"}`}
+                className={`mb-2 mt-10 text-2xl text-center font-sbold ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
               >
-                {item}
+                AI <Text className="text-primary">Suggest</Text>
+              </Text>
+
+              {/* Powered by and Note */}
+              <View className="flex-row justify-center items-center mt-2">
+                <Text className="text-xs text-gray-500">Powered by</Text>
+                <Image source={images.gemini} className="ml-1 w-10 h-4" />
+              </View>
+
+              {/* History Icon */}
+              <View className="flex-row justify-end mb-4 pr-8">
+                <FontAwesome name="history" size={24} color="#0883AA" />
+              </View>
+
+              {/* Input Fields */}
+              <View className="w-full mb-4">
+                <View
+                  className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${
+                    darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+                  }`}
+                >
+                  <TextInput
+                    placeholder="Where do you want to go?"
+                    placeholderTextColor={darkMode ? "white" : "black"}
+                    className={`flex-1 font-smedium ${
+                      darkMode ? "text-white" : "text-black"
+                    }`}
+                    value={destination}
+                    onChangeText={handleTextChange(setDestination)}
+                  />
+                </View>
+                <View
+                  className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${
+                    darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+                  }`}
+                >
+                  <TextInput
+                    placeholder="What do you want to do?"
+                    placeholderTextColor={darkMode ? "white" : "black"}
+                    className={`flex-1 font-smedium ${
+                      darkMode ? "text-white" : "text-black"
+                    }`}
+                    value={activity}
+                    onChangeText={handleTextChange(setActivity)}
+                  />
+                </View>
+              </View>
+
+              {/* Budget Range Inputs */}
+              <View className="flex-row items-center justify-between mb-4">
+                <View className="flex-1 mr-2">
+                  <TextInput
+                    placeholder="Enter Min"
+                    placeholderTextColor={darkMode ? "white" : "black"}
+                    className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
+                    value={budgetMin}
+                    onChangeText={setBudgetMin}
+                    keyboardType="numeric"
+                  />
+                </View>
+                <View className="flex-1 ml-2">
+                  <TextInput
+                    placeholder="Enter Max"
+                    placeholderTextColor={darkMode ? "white" : "black"}
+                    className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
+                    value={budgetMax}
+                    onChangeText={setBudgetMax}
+                    keyboardType="numeric"
+                  />
+                </View>
+              </View>
+
+              {/* Dropdown for "Who are you going with?" */}
+              <View
+                className={`flex-row items-center px-4 py-3 mb-8 rounded-full ${
+                  darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+                }`}
+              >
+                <Text
+                  className={`font-smedium ${
+                    darkMode ? "text-white" : "text-black"
+                  } mr-3`}
+                >
+                  Who are you going with?
+                </Text>
+                <DropDownPicker
+                  open={open}
+                  value={whoWith}
+                  items={[
+                    { label: "Solo", value: "Solo" },
+                    { label: "Couple", value: "Couple" },
+                    { label: "Family", value: "Family" },
+                    { label: "Friends", value: "Friends" },
+                  ]}
+                  setOpen={setOpen}
+                  setValue={setWhoWith}
+                  placeholder="Select an item"
+                  style={{
+                    width: 160,
+                    backgroundColor: darkMode ? "#333" : "#f0f0f0",
+                    borderRadius: 25,
+                  }}
+                  dropDownContainerStyle={{
+                    width: 160,
+                    maxHeight: 150, // Set maxHeight to enable scrolling
+                    backgroundColor: darkMode ? "#444" : "#fff",
+                  }}
+                  textStyle={{
+                    color: darkMode ? "white" : "black",
+                  }}
+                  labelStyle={{
+                    color: darkMode ? "white" : "black",
+                  }}
+                  arrowIconStyle={{
+                    tintColor: darkMode ? "white" : "black",
+                  }}
+                  scrollViewProps={{
+                    nestedScrollEnabled: true,
+                  }}
+                />
+              </View>
+
+              {/* Suggest Button */}
+              <TouchableOpacity
+                className="self-center mt-20 px-8 py-3 rounded-lg bg-primary border-primary"
+                onPress={getSuggestions}
+                disabled={
+                  !destination ||
+                  !activity ||
+                  !whoWith ||
+                  !budgetMin ||
+                  !budgetMax
+                }
+              >
+                <Text className="text-white font-smedium">Get Suggestions</Text>
+              </TouchableOpacity>
+
+              {/* Note */}
+              <Text className="text-xs text-gray-500 text-center mt-2">
+                Please note: All results are generated by AI and may contain
+                inaccuracies or errors.
               </Text>
             </View>
-          )}
+          }
         />
-        <TouchableOpacity
-          className="absolute top-0 right-0 p-2"
-          onPress={() => bottomSheetRef.current.close()} // Close the bottom sheet
+
+        {/* Custom Modal for Suggestions */}
+        <CustomModal
+          isVisible={modalVisible}
+          onBackdropPress={() => setModalVisible(false)}
+          style={{ justifyContent: "flex-end", margin: 0 }}
         >
-          <Icon name="x" size={24} color={darkMode ? "white" : "black"} />
-        </TouchableOpacity>
-      </RBSheet>
-    </SafeAreaView>
+          <View
+            className={`p-4 rounded-t-lg h-4/5 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+          >
+            <SafeAreaView className="flex-1">
+              {loading ? (
+                <ActivityIndicator size="large" color="#0883AA" />
+              ) : (
+                <FlatList
+                  data={suggestions}
+                  keyExtractor={(item, index) => index.toString()}
+                  renderItem={({ item }) => (
+                    <View className="mb-2">
+                      <Text
+                        className={`font-smedium ${darkMode ? "text-white" : "text-black"}`}
+                      >
+                        {item}
+                      </Text>
+                    </View>
+                  )}
+                  ListFooterComponent={
+                    <View className="items-center w-full mt-8 mb-6">
+                      <TouchableOpacity
+                        className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
+                        onPress={() => setModalVisible(false)}
+                      >
+                        <Text className="text-lg text-white font-sbold">
+                          Done
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  }
+                />
+              )}
+            </SafeAreaView>
+          </View>
+        </CustomModal>
+      </SafeAreaView>
+    </ImageBackground>
   );
 };
 
