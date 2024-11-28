@@ -6,6 +6,7 @@ import nonotif from "../assets/images/nonotif.png";
 import homeBtn from "../assets/images/homeBtn.png";
 import rs_bg from "../assets/images/rs_bg.png";
 import rs_dmbg from "../assets/images/rs_drkbg.png";
+import gemini from "../assets/images/gemini.png";
 
 export default {
   intro,
@@ -16,4 +17,5 @@ export default {
   homeBtn,
   rs_bg,
   rs_dmbg,
+  gemini,
 };
