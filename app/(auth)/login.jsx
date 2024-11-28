@@ -17,10 +17,6 @@ import auth from "@react-native-firebase/auth";
 import "@react-native-firebase/app";
 import { useGlobalContext } from "../../context/GlobalProvider";
 import {
-  GoogleSignin,
-  statusCodes,
-} from "@react-native-google-signin/google-signin";
-import {
   getAuth,
   GoogleAuthProvider,
   signInWithCredential,
@@ -35,80 +31,6 @@ const login = () => {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [verifyError, setVerifyError] = useState("");
-
-  const handleGoogleSignIn = async () => {
-    try {
-      console.log("Checking Play Services...");
-      await GoogleSignin.hasPlayServices({
-        showPlayServicesUpdateDialog: true,
-      });
-
-      console.log("Signing in with Google...");
-      const userInfo = await GoogleSignin.signIn();
-      const { idToken } = userInfo.data;
-      if (!idToken) {
-        throw new Error("Google Sign-In failed: No ID Token returned.");
-      }
-
-      console.log("ID Token:", idToken);
-
-      console.log("Creating Firebase credential...");
-      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-
-      console.log("Signing in with Firebase...");
-      const userCredential =
-        await auth().signInWithCredential(googleCredential);
-      const user = userCredential.user; // Accessing the user correctly here
-
-      console.log("Google Sign-In Successful:", user);
-
-      // Check if user already exists in Firestore
-      const userDocRef = firestore().collection("users").doc(user.uid);
-      const userDoc = await userDocRef.get();
-
-      if (!userDoc.exists) {
-        console.log("User is new. Preparing Firestore document...");
-
-        // Prepare the payload
-        const userData = {
-          firstName: user.displayName || "",
-          lastName: "",
-          email: user.email || "",
-          phoneNumber: user.phoneNumber || "",
-          profileImage: user.photoURL || "",
-          createdAt: firestore.FieldValue.serverTimestamp(),
-        };
-
-        // Log the payload being sent
-        console.log("Firestore Document Payload:", userData);
-
-        // Save to Firestore
-        await userDocRef.set(userData);
-
-        console.log("Firestore document created successfully.");
-      } else {
-        console.log("User already exists in Firestore.");
-      }
-
-      // Handle successful login
-      setIsLogged(true);
-      router.replace("/home");
-    } catch (error) {
-      console.error("Google Sign-In Error:", error);
-      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        Alert.alert("Sign-In Cancelled", "User cancelled the sign-in process.");
-      } else if (error.code === statusCodes.IN_PROGRESS) {
-        Alert.alert("Sign-In In Progress", "Sign-in is already in progress.");
-      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        Alert.alert(
-          "Play Services Not Available",
-          "Google Play Services are not available."
-        );
-      } else {
-        Alert.alert("Sign-In Error", error.message);
-      }
-    }
-  };
 
   const handleLogin = async () => {
     setEmailError("");
@@ -215,23 +137,10 @@ const login = () => {
               </TouchableOpacity>
             </View>
             <TouchableOpacity onPress={() => router.push("/forgotpassword")}>
-              <Text className="text-left font-smedium">
+              <Text className="self-start mb-5 text-left font-smedium">
                 Forgot your password?
               </Text>
             </TouchableOpacity>
-            <View className="flex-row items-center my-5">
-              <View className="flex-1 h-[1px] bg-gray-700" />
-              <Text className="mx-3 text-base text-border">or</Text>
-              <View className="flex-1 h-[1px] bg-gray-700" />
-            </View>
-            <View className="flex-row items-center justify-center">
-              <TouchableOpacity onPress={handleGoogleSignIn}>
-                <Image
-                  source={images.google}
-                  className="w-[40px] h-[40px] mx-[15px] my-[15px]"
-                />
-              </TouchableOpacity>
-            </View>
             <View className="flex-row items-center justify-center mt-5">
               <Text className="text-base text-gray-700 font-sbold">
                 Don't have an account?
