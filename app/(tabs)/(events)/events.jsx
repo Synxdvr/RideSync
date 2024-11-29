@@ -13,6 +13,8 @@ import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
 import animations from "../../../constants/animations";
 import LottieView from "lottie-react-native";
+import images from "../../../constants/images";
+import NetInfo from "@react-native-community/netinfo";
 
 const Events = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -20,7 +22,18 @@ const Events = () => {
   const [eventList, setEventList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
   const navigation = useNavigation();
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const toggleLike = (eventId) => {
     setLikedEvents((prev) => ({
@@ -147,16 +160,20 @@ const Events = () => {
 
   if (loading) {
     return (
-      <SafeAreaView
-        className={`items-center justify-center flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
-      >
-        <LottieView
-          source={animations.loading}
-          autoPlay
-          loop
-          className="self-center w-full h-full"
-        />
-      </SafeAreaView>
+      <LottieView
+        source={animations.EventLoading}
+        autoPlay
+        loop
+        className={`self-center w-full h-full ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      />
+    );
+  }
+
+  if (!isConnected) {
+    return (
+      <View className="items-center justify-center flex-1">
+        <Image source={images.NoWifi} />
+      </View>
     );
   }
 

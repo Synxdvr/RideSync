@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { SafeAreaView, TouchableHighlight, Keyboard } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { View, SafeAreaView, Keyboard } from "react-native";
 import {
   Header,
   MapComponent,
@@ -14,6 +13,8 @@ import LottieView from "lottie-react-native";
 import { router } from "expo-router";
 import { getDistance } from "geolib";
 import { DarkModeContext } from "../../../context/Darkmode";
+import NetInfo from "@react-native-community/netinfo";
+import images from "../../../constants/images";
 
 const maps = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -30,10 +31,15 @@ const maps = () => {
   const [distance, setDistance] = useState(0);
   const [placeSelected, setPlaceSelected] = useState(false);
   const [initialCentered, setInitialCentered] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
   const mapRef = useRef(null);
   const locationSubscription = useRef(null);
 
   useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+
     const keyboardDidShowListener = Keyboard.addListener(
       "keyboardDidShow",
       () => {
@@ -49,6 +55,7 @@ const maps = () => {
     );
 
     return () => {
+      unsubscribe();
       keyboardDidHideListener.remove();
       keyboardDidShowListener.remove();
     };
@@ -156,6 +163,14 @@ const maps = () => {
     setDistance(distance);
     setPlaceSelected(true);
   };
+
+  if (!isConnected) {
+    return (
+      <View className="items-center justify-center flex-1">
+        <Image source={images.NoWifi} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>

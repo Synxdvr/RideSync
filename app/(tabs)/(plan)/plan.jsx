@@ -42,9 +42,13 @@ const Plan = () => {
       const tripsData = tripsSnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-        bookmarked: false, // Initialize bookmarked field
       }));
-      setTrips(tripsData);
+      // Merge the bookmarked state with the fetched trips data
+      const mergedTripsData = tripsData.map((trip) => ({
+        ...trip,
+        bookmarked: bookmarkStates[trip.id] || false,
+      }));
+      setTrips(mergedTripsData);
     } catch (error) {
       console.error("Error fetching trips:", error);
     }
@@ -62,6 +66,10 @@ const Plan = () => {
   };
 
   const toggleBookmark = (tripId) => {
+    setBookmarkStates((prevBookmarkStates) => ({
+      ...prevBookmarkStates,
+      [tripId]: !prevBookmarkStates[tripId],
+    }));
     setTrips((prevTrips) =>
       prevTrips.map((trip) =>
         trip.id === tripId ? { ...trip, bookmarked: !trip.bookmarked } : trip
@@ -183,6 +191,26 @@ const Plan = () => {
             </Text>
           </TouchableOpacity>
         </SafeAreaView>
+
+        {selectedTab === "ongoing" && ongoingTrips.length === 0 && (
+          <View className="items-center justify-center flex-1 pt-11">
+            <Text
+              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+            >
+              No Trips Yet
+            </Text>
+          </View>
+        )}
+
+        {selectedTab === "past" && pastTrips.length === 0 && (
+          <View className="items-center justify-center flex-1 pt-11">
+            <Text
+              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+            >
+              No Trips Yet
+            </Text>
+          </View>
+        )}
 
         {selectedTab === "ongoing" && (
           <View className="pb-16">
