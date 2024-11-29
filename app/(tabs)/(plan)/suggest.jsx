@@ -1,4 +1,4 @@
-import React, { useState, useContext, useRef } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import {
   View,
@@ -33,6 +33,8 @@ const Suggest = () => {
   const [budgetMax, setBudgetMax] = useState(""); // State for Max budget
   const [modalVisible, setModalVisible] = useState(false); // State for modal visibility
   const [loading, setLoading] = useState(false); // State for loading indicator
+  const [history, setHistory] = useState([]); // State for history
+  const [historyModalVisible, setHistoryModalVisible] = useState(false); // State for history modal visibility
 
   // Function to handle API call to Google Generative AI
   const getSuggestions = async () => {
@@ -71,20 +73,23 @@ const Suggest = () => {
         result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (suggestionText) {
-        setSuggestions(suggestionText.split("\n"));
-        setModalVisible(true);
+        const timestamp = new Date();
+        const newEntry = { suggestions: suggestionText.split("\n"), timestamp };
+        setSuggestions(newEntry.suggestions); // Split suggestions into array
+        setHistory((prevHistory) => [...prevHistory, newEntry]); // Add to history
+        setModalVisible(true); // Show the modal
       } else {
         console.error(
           "Error: No valid suggestions found.",
           result?.response?.candidates
         );
         setSuggestions(["No suggestions available. Please try again later."]);
-        setModalVisible(true);
+        setModalVisible(true); // Show the modal
       }
     } catch (error) {
       console.error("Error fetching suggestions:", error);
       setSuggestions(["An error occurred. Please try again later."]);
-      setModalVisible(true);
+      setModalVisible(true); // Show the modal
     } finally {
       setLoading(false); // Hide loading indicator
     }
@@ -101,6 +106,35 @@ const Suggest = () => {
   const handleTextChange = (setter) => (text) => {
     const filteredText = text.replace(/[^a-zA-Z\s]/g, "");
     setter(filteredText);
+  };
+
+  const toggleHistoryModal = () => {
+    setHistoryModalVisible(!historyModalVisible);
+  };
+
+  // Function to remove entries older than 5 minutes
+  const removeOldEntries = () => {
+    const now = new Date();
+    setHistory((prevHistory) =>
+      prevHistory.filter(
+        (entry) => (now - new Date(entry.timestamp)) / 1000 / 60 < 5
+      )
+    );
+  };
+
+  // Use effect to remove old entries every minute
+  useEffect(() => {
+    const interval = setInterval(removeOldEntries, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Function to reset the input fields
+  const resetFields = () => {
+    setDestination("");
+    setActivity("");
+    setWhoWith("");
+    setBudgetMin("");
+    setBudgetMax("");
   };
 
   return (
@@ -133,7 +167,9 @@ const Suggest = () => {
 
               {/* History Icon */}
               <View className="flex-row justify-end mb-4 pr-8">
-                <FontAwesome name="history" size={24} color="#0883AA" />
+                <TouchableOpacity onPress={toggleHistoryModal}>
+                  <FontAwesome name="history" size={24} color="#0883AA" />
+                </TouchableOpacity>
               </View>
 
               {/* Input Fields */}
@@ -174,7 +210,7 @@ const Suggest = () => {
               <View className="flex-row items-center justify-between mb-4">
                 <View className="flex-1 mr-2">
                   <TextInput
-                    placeholder="Enter Min"
+                    placeholder="Enter Min Budget"
                     placeholderTextColor={darkMode ? "white" : "black"}
                     className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
                     value={budgetMin}
@@ -184,7 +220,7 @@ const Suggest = () => {
                 </View>
                 <View className="flex-1 ml-2">
                   <TextInput
-                    placeholder="Enter Max"
+                    placeholder="Enter Max Budget"
                     placeholderTextColor={darkMode ? "white" : "black"}
                     className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
                     value={budgetMax}
@@ -196,7 +232,7 @@ const Suggest = () => {
 
               {/* Dropdown for "Who are you going with?" */}
               <View
-                className={`flex-row items-center px-4 py-3 mb-8 rounded-full ${
+                className={`flex-row items-center px-4 py-3 mb-20 rounded-full ${
                   darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                 }`}
               >
@@ -246,21 +282,14 @@ const Suggest = () => {
 
               {/* Suggest Button */}
               <TouchableOpacity
-                className="self-center mt-20 px-8 py-3 rounded-lg bg-primary border-primary"
+                className="self-center mt-12 px-8 py-3 rounded-lg bg-primary border-primary"
                 onPress={getSuggestions}
-                disabled={
-                  !destination ||
-                  !activity ||
-                  !whoWith ||
-                  !budgetMin ||
-                  !budgetMax
-                }
               >
                 <Text className="text-white font-smedium">Get Suggestions</Text>
               </TouchableOpacity>
 
               {/* Note */}
-              <Text className="text-xs text-gray-500 text-center mt-2">
+              <Text className="text-[10px] text-gray-500 text-center mt-2">
                 Please note: All results are generated by AI and may contain
                 inaccuracies or errors.
               </Text>
@@ -297,7 +326,10 @@ const Suggest = () => {
                     <View className="items-center w-full mt-8 mb-6">
                       <TouchableOpacity
                         className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
-                        onPress={() => setModalVisible(false)}
+                        onPress={() => {
+                          setModalVisible(false);
+                          resetFields(); // Reset fields when "Done" is clicked
+                        }}
                       >
                         <Text className="text-lg text-white font-sbold">
                           Done
@@ -307,6 +339,52 @@ const Suggest = () => {
                   }
                 />
               )}
+            </SafeAreaView>
+          </View>
+        </CustomModal>
+
+        {/* History Modal */}
+        <CustomModal
+          isVisible={historyModalVisible}
+          onBackdropPress={toggleHistoryModal}
+          style={{ justifyContent: "flex-end", margin: 0 }}
+        >
+          <View
+            className={`p-4 rounded-t-lg h-4/5 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+          >
+            <SafeAreaView className="flex-1">
+              <Text className="text-center text-gray-500 mt-2">
+                History entries are removed after 5 minutes.
+              </Text>
+              {history.length === 0 ? (
+                <View className="flex-1 justify-center items-center">
+                  <Text className="text-center text-gray-500">No Entries</Text>
+                </View>
+              ) : (
+                <FlatList
+                  data={history}
+                  keyExtractor={(item, index) => index.toString()}
+                  renderItem={({ item }) => (
+                    <View className="mb-2">
+                      <Text
+                        className={`font-smedium ${darkMode ? "text-white" : "text-black"}`}
+                      >
+                        {item.suggestions.join("\n")}
+                      </Text>
+                      <Text className="text-xs text-gray-500">
+                        {new Date(item.timestamp).toLocaleString()}
+                      </Text>
+                      <View className="border-b border-gray-300 my-2" />
+                    </View>
+                  )}
+                />
+              )}
+              <TouchableOpacity
+                className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center self-center"
+                onPress={toggleHistoryModal}
+              >
+                <Text className="text-lg text-white font-sbold">Close</Text>
+              </TouchableOpacity>
             </SafeAreaView>
           </View>
         </CustomModal>
