@@ -147,16 +147,12 @@ const Events = () => {
 
   if (loading) {
     return (
-      <SafeAreaView
-        className={`items-center justify-center flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
-      >
-        <LottieView
-          source={animations.loading}
-          autoPlay
-          loop
-          className="self-center w-full h-full"
-        />
-      </SafeAreaView>
+      <LottieView
+        source={animations.EventLoading}
+        autoPlay
+        loop
+        className={`self-center w-full h-full ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      />
     );
   }
 

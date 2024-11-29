@@ -184,6 +184,26 @@ const Plan = () => {
           </TouchableOpacity>
         </SafeAreaView>
 
+        {selectedTab === "ongoing" && ongoingTrips.length === 0 && (
+          <View className="items-center justify-center flex-1 pt-11">
+            <Text
+              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+            >
+              No Trips Yet
+            </Text>
+          </View>
+        )}
+
+        {selectedTab === "past" && pastTrips.length === 0 && (
+          <View className="items-center justify-center flex-1 pt-11">
+            <Text
+              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+            >
+              No Trips Yet
+            </Text>
+          </View>
+        )}
+
         {selectedTab === "ongoing" && (
           <View className="pb-16">
             {ongoingTrips.map((trip) => (

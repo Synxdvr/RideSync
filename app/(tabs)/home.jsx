@@ -21,6 +21,7 @@ import Icon from "react-native-vector-icons/FontAwesome";
 import { DarkModeContext } from "../../context/Darkmode";
 import animations from "../../constants/animations";
 import LottieView from "lottie-react-native";
+import NetInfo from "@react-native-community/netinfo";
 
 const { width, height } = Dimensions.get("window");
 
@@ -38,6 +39,15 @@ const Home = () => {
   });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const fetchPosts = async (sort = "Newest") => {
     try {
@@ -106,6 +116,58 @@ const Home = () => {
     }
   }, [sortOption]);
 
+  const createPost = async (firstName, lastName, content, location) => {
+    try {
+      const userId = auth().currentUser.uid;
+      await firestore()
+        .collection("posts")
+        .add({
+          userId,
+          content,
+          location: location || "",
+          likes: 0,
+          likedBy: [],
+          createdAt: firestore.FieldValue.serverTimestamp(),
+        });
+      console.log("Post added!");
+      fetchPosts();
+    } catch (error) {
+      console.error("Error adding post: ", error);
+    }
+  };
+
+  // Like function
+  const toggleLike = async (postId) => {
+    const userId = auth().currentUser.uid;
+    const postRef = firestore().collection("posts").doc(postId);
+    const postDoc = await postRef.get();
+
+    if (!postDoc.exists) return;
+
+    const postData = postDoc.data();
+    const isLiked = postData.likedBy && postData.likedBy.includes(userId);
+
+    await postRef.update({
+      likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
+      likedBy: isLiked
+        ? firestore.FieldValue.arrayRemove(userId)
+        : firestore.FieldValue.arrayUnion(userId),
+    });
+
+    if (!isLiked && userId !== postData.userId) {
+      const notificationRef = firestore().collection("notifications").doc();
+      await notificationRef.set({
+        postId,
+        userId: postData.userId,
+        likedBy: userId,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+        type: "like",
+      });
+    }
+
+    fetchPosts();
+  };
+
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchPosts(sortOption);
@@ -115,13 +177,26 @@ const Home = () => {
   if (loading) {
     return (
       <LottieView
-        source={animations.loading}
+        source={animations.HomeLoading}
         autoPlay
         loop
         className={`self-center w-full h-full ${
           darkMode ? "bg-darkmode" : "bg-white"
         }`}
       />
+    );
+  }
+
+  if (!isConnected) {
+    return (
+      <View
+        className={`flex-1 items-center justify-center ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      >
+        <ImageBackground
+          source={images.NoWifi}
+          className={`w-full h-96 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+        />
+      </View>
     );
   }
 
@@ -144,25 +219,6 @@ const Home = () => {
                 zIndex: 100,
               }}
             >
-              <TouchableOpacity
-                onPress={() => setDropdownVisible(!dropdownVisible)}
-                style={{
-                  backgroundColor: "transparent",
-                  borderRadius: 5,
-                  borderWidth: 1,
-                  borderColor: "transparent",
-                }}
-              >
-                <Text
-                  className="text-sm font-sbold"
-                  style={{
-                    color: darkMode ? "#fff" : "#000",
-                  }}
-                >
-                  {sortOption} ▼
-                </Text>
-              </TouchableOpacity>
-
               {dropdownVisible && (
                 <View
                   style={{
@@ -235,6 +291,27 @@ const Home = () => {
                 >
                   Home
                 </Text>
+
+                <View className="items-start flex-1 w-11/12 mb-3">
+                  <TouchableOpacity
+                    onPress={() => setDropdownVisible(!dropdownVisible)}
+                    style={{
+                      backgroundColor: "transparent",
+                      borderRadius: 5,
+                      borderWidth: 1,
+                      borderColor: "transparent",
+                    }}
+                  >
+                    <Text
+                      className="text-sm font-sbold"
+                      style={{
+                        color: darkMode ? "#fff" : "#000",
+                      }}
+                    >
+                      {sortOption} ▼
+                    </Text>
+                  </TouchableOpacity>
+                </View>
 
                 {posts.map((post) => (
                   <View
@@ -328,6 +405,104 @@ const Home = () => {
                 ))}
               </View>
             </ScrollView>
+            <TouchableOpacity
+              className="absolute flex items-center justify-center w-16 h-16 rounded-full shadow-lg bottom-5 right-5 bg-primary"
+              onPress={() => setModalVisible(true)}
+            >
+              <Image source={images.homeBtn} className="w-8 h-8" />
+            </TouchableOpacity>
+
+            {/* Modal */}
+            <Modal
+              animationType="fade"
+              transparent={true}
+              visible={modalVisible}
+              onRequestClose={() => setModalVisible(false)}
+            >
+              <View className="items-center justify-center flex-1">
+                <Pressable
+                  onPress={() => setModalVisible(false)}
+                  className="absolute top-0 bottom-0 left-0 right-0 bg-black opacity-50"
+                />
+
+                <View
+                  style={{ width: width * 0.9, height: height * 0.37 }}
+                  className={`p-6 rounded-3xl shadow-lg border-neutral-300 border ${
+                    darkMode ? "bg-darkmode-lightgray" : "bg-white"
+                  }`}
+                >
+                  <View className="flex items-center">
+                    <Image
+                      source={{
+                        uri:
+                          currentUser.profileImage ||
+                          "https://via.placeholder.com/50",
+                      }}
+                      className="w-12 h-12 rounded-full"
+                    />
+                    <Text
+                      className={`mt-2 text-lg text-center font-sbold ${
+                        darkMode ? "text-darkmode-lightblue" : "text-black"
+                      }`}
+                    >
+                      {currentUser.firstName} {currentUser.lastName}
+                    </Text>
+                  </View>
+
+                  {/* Post Content */}
+                  <View className="w-full h-32 p-4 mt-4 border rounded-lg border-primary">
+                    <TextInput
+                      placeholder="What's on your mind?"
+                      placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
+                      multiline
+                      textAlignVertical="top"
+                      onChangeText={setContent}
+                      className={`flex-1 text-base font-smedium ${
+                        darkMode ? "text-white" : "text-gray-700"
+                      }`}
+                    />
+                  </View>
+
+                  {/* Add Place */}
+                  <View className="flex-row items-center justify-between mt-6">
+                    <View className="flex-row items-center w-1/2 p-2 border rounded-lg border-primary">
+                      <TextInput
+                        placeholder="Add place"
+                        placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
+                        onChangeText={setLocation}
+                        className={`flex-1 h-5 text-base text-gray-700 font-sregular ${
+                          darkMode ? "text-white" : "text-gray-700"
+                        }`}
+                      />
+                    </View>
+
+                    {/* Post Button */}
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (!content.trim() || !location.trim()) {
+                          alert(
+                            "Please fill in both the content and location fields before posting."
+                          );
+                          return;
+                        }
+                        createPost(
+                          currentUser.firstName,
+                          currentUser.lastName,
+                          content,
+                          location
+                        );
+                        setModalVisible(false);
+                        setContent("");
+                        setLocation("");
+                      }}
+                      className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
+                    >
+                      <Text className="text-white font-sbold">Post</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </Modal>
           </SafeAreaView>
         </ImageBackground>
       </View>
