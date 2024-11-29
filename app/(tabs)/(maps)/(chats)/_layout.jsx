@@ -290,6 +290,7 @@ const ChatLayout = () => {
                         style={{
                           marginRight: 10,
                           padding: 5,
+                          backgroundColor: darkMode ? "#0D0D0D" : "white",
                         }}
                       >
                         <Ionicons
@@ -394,14 +395,22 @@ const ChatLayout = () => {
         onRequestClose={() => setInviteModalVisible(false)}
       >
         <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
-          <View className="bg-white p-6 rounded-lg shadow-lg w-80">
-            <Text className="text-lg font-bold mb-4">Invite Code</Text>
-            <Text className="text-gray-700 text-base mb-6">
+          <View
+            className={`bg-white p-6 rounded-lg shadow-lg w-80 ${darkMode ? "bg-darkmode-lightgray" : "bg-white"}`}
+          >
+            <Text
+              className={`text-lg font-bold mb-4 ${darkMode ? "text-white" : "primary"}`}
+            >
+              Invite Code
+            </Text>
+            <Text
+              className={` text-base mb-6 ${darkMode ? "text-white" : "text-gray-700"}`}
+            >
               {groupIdToShow}
             </Text>
             <TouchableOpacity
               onPress={() => setInviteModalVisible(false)}
-              className="bg-[#0883AA] p-2 rounded-md"
+              className="bg-blue-500 p-2 rounded-md"
             >
               <Text className="text-white text-center">Close</Text>
             </TouchableOpacity>
@@ -458,26 +467,34 @@ const ChatLayout = () => {
         onRequestClose={() => setModalVisible(false)}
       >
         <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
-          <View className="bg-white p-6 rounded-lg shadow-lg w-80">
-            <Text className="text-lg font-bold mb-4">Join Chat</Text>
+          <View
+            className={`bg-white p-6 rounded-lg shadow-lg w-80 ${darkMode ? "bg-darkmode-lightgray" : "bg-white"}`}
+          >
+            <Text
+              className={`text-lg font-bold mb-4 font-sbold ${darkMode ? "text-white" : "text-black"}`}
+            >
+              Join Chat
+            </Text>
             <TextInput
               placeholder="Enter invite code"
               value={inviteCode}
               onChangeText={setInviteCode}
-              className="border border-gray-300 rounded-lg p-4 mb-4"
+              className={`border border-gray-300 rounded-lg p-4 mb-4 ${darkMode ? "bg-white" : "bg-white"}`}
             />
-            <TouchableOpacity
-              onPress={joinChat}
-              className="bg-[#0883AA] p-2 rounded-md mb-2"
-            >
-              <Text className="text-white text-center">Join</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setModalVisible(false)}
-              className="bg-[#0883AA] p-2 rounded-md"
-            >
-              <Text className="text-white text-center">Cancel</Text>
-            </TouchableOpacity>
+            <View className="justify-evenly">
+              <TouchableOpacity
+                onPress={joinChat}
+                className="p-3 px-5 bg-blue-500 rounded-2xl mb-4"
+              >
+                <Text className="text-white text-center">Join</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setModalVisible(false)}
+                className="p-3 px-5 bg-red-500 rounded-2xl"
+              >
+                <Text className="text-white text-center">Cancel</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -488,9 +505,17 @@ const ChatLayout = () => {
         visible={membersModalVisible}
         onRequestClose={() => setMembersModalVisible(false)}
       >
-        <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
-          <View className="bg-white p-6 rounded-lg shadow-lg w-80">
-            <Text className="text-lg font-bold mb-4">Group Members</Text>
+        <View
+          className={`flex-1 justify-center items-center bg-black bg-opacity-50`}
+        >
+          <View
+            className={`bg-white p-6 rounded-lg shadow-lg w-80 ${darkMode ? "bg-darkmode-lightgray" : "bg-white"}`}
+          >
+            <Text
+              className={`text-lg font-bold mb-4 ${darkMode ? "text-white" : "text-black"}`}
+            >
+              Group Members
+            </Text>
             <FlatList
               data={members}
               keyExtractor={(item) => item.userId}
@@ -500,7 +525,9 @@ const ChatLayout = () => {
                     source={{ uri: item.profileImage }}
                     className="w-10 h-10 rounded-full mr-3"
                   />
-                  <Text className="text-base text-gray-800">
+                  <Text
+                    className={`text-base font-sregular ${darkMode ? "text-white" : "text-black"}`}
+                  >
                     {item.userName}
                   </Text>
                 </View>
@@ -509,7 +536,7 @@ const ChatLayout = () => {
             />
             <TouchableOpacity
               onPress={() => setMembersModalVisible(false)}
-              className="bg-[#0883AA] p-2 rounded-md"
+              className="bg-blue-500 p-2 rounded-md"
             >
               <Text className="text-white text-center">Close</Text>
             </TouchableOpacity>
