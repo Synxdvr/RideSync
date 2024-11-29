@@ -8,6 +8,7 @@ import { StatusBar, Appearance } from "react-native";
 import "@react-native-firebase/app";
 import "@react-native-firebase/auth";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { Provider as PaperProvider } from "react-native-paper";
 
 GoogleSignin.configure({
   webClientId:
@@ -33,13 +34,15 @@ const RootLayout = () => {
   if (!fontsLoaded) return null;
 
   return (
-    <GlobalProvider>
-      <DarkModeProvider>
-        <MenuProvider>
-          <RootLayoutContent />
-        </MenuProvider>
-      </DarkModeProvider>
-    </GlobalProvider>
+    <PaperProvider>
+      <GlobalProvider>
+        <DarkModeProvider>
+          <MenuProvider>
+            <RootLayoutContent />
+          </MenuProvider>
+        </DarkModeProvider>
+      </GlobalProvider>
+    </PaperProvider>
   );
 };
 

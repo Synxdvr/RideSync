@@ -8,6 +8,8 @@ import {
   TextInput,
   Button,
   Text,
+  FlatList,
+  Image,
 } from "react-native";
 import { ref, get, set } from "firebase/database";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -16,6 +18,8 @@ import { useNavigation } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import auth from "@react-native-firebase/auth";
 import { database } from "../../../../lib/firebase";
+import firestore from "@react-native-firebase/firestore";
+import { Menu } from "react-native-paper";
 
 const ChatLayout = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -24,6 +28,8 @@ const ChatLayout = () => {
   const [inviteCode, setInviteCode] = useState("");
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [groupIdToShow, setGroupIdToShow] = useState("");
+  const [membersModalVisible, setMembersModalVisible] = useState(false);
+  const [members, setMembers] = useState([]);
 
   const joinChat = async () => {
     const userId = auth().currentUser?.uid;
@@ -77,6 +83,42 @@ const ChatLayout = () => {
     } catch (error) {
       console.error("Error joining chat: ", error);
       Alert.alert("Error", "Failed to join the chat.");
+    }
+  };
+
+  const fetchGroupMembers = async (groupId) => {
+    if (!groupId) return;
+
+    try {
+      const membersRef = ref(database, `groupChats/${groupId}/members`);
+      const snapshot = await get(membersRef);
+      const memberIds = snapshot.val();
+
+      if (Array.isArray(memberIds)) {
+        const fetchedMembers = await Promise.all(
+          memberIds.map(async (userId) => {
+            const userDoc = await firestore()
+              .collection("users")
+              .doc(userId)
+              .get();
+            if (userDoc.exists) {
+              const userData = userDoc.data();
+              return {
+                userId,
+                userName: `${userData.firstName} ${userData.lastName}`,
+                profileImage:
+                  userData.profileImage || "https://via.placeholder.com/50",
+              };
+            }
+            return { userId, userName: "Unknown User", profileImage: "" };
+          })
+        );
+        setMembers(fetchedMembers);
+      } else {
+        setMembers([]);
+      }
+    } catch (error) {
+      console.error("Error fetching group members:", error);
     }
   };
 
@@ -153,24 +195,81 @@ const ChatLayout = () => {
           name="chatpage"
           options={({ route }) => ({
             title: route.params?.groupName || "Message",
-            headerRight: () => (
-              <TouchableOpacity
-                onPress={() =>
-                  showInviteCode(route.params?.groupId || "Unknown ID")
-                }
-                style={{
-                  marginRight: 15,
-                  backgroundColor: darkMode ? "#0D0D0D" : "#0997C2",
-                  borderRadius: 20,
-                  padding: 5,
-                }}
-              >
-                <Ionicons name="key" size={24} color="white" />
-              </TouchableOpacity>
-            ),
+            headerRight: () => {
+              const groupId = route.params?.groupId;
+              const [menuVisible, setMenuVisible] = useState(false);
+
+              return (
+                <View>
+                  <Menu
+                    visible={menuVisible}
+                    onDismiss={() => setMenuVisible(false)}
+                    anchor={
+                      <TouchableOpacity
+                        onPress={() => setMenuVisible(true)}
+                        style={{
+                          marginRight: 10,
+                          padding: 5,
+                        }}
+                      >
+                        <Ionicons
+                          name="ellipsis-vertical"
+                          size={24}
+                          color={darkMode ? "white" : "black"}
+                        />
+                      </TouchableOpacity>
+                    }
+                  >
+                    {/* Invite Option */}
+                    <Menu.Item
+                      onPress={() => {
+                        showInviteCode(groupId);
+                        setMenuVisible(false);
+                      }}
+                      title="Invite"
+                      leadingIcon="key"
+                    />
+
+                    {/* Members Option */}
+                    <Menu.Item
+                      onPress={() => {
+                        fetchGroupMembers(groupId);
+                        setMembersModalVisible(true);
+                        setMenuVisible(false);
+                      }}
+                      title="Members"
+                      leadingIcon="account-multiple"
+                    />
+                  </Menu>
+                </View>
+              );
+            },
           })}
         />
       </Stack>
+
+      {/* Invite Code Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={inviteModalVisible}
+        onRequestClose={() => setInviteModalVisible(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
+          <View className="bg-white p-6 rounded-lg shadow-lg w-80">
+            <Text className="text-lg font-bold mb-4">Invite Code</Text>
+            <Text className="text-gray-700 text-base mb-6">
+              {groupIdToShow}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setInviteModalVisible(false)}
+              className="bg-[#0883AA] p-2 rounded-md"
+            >
+              <Text className="text-white text-center">Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Join Chat Modal */}
       <Modal
@@ -203,21 +302,34 @@ const ChatLayout = () => {
           </View>
         </View>
       </Modal>
-      {/* Invite Code Modal */}
+      {/* Group Members Modal */}
       <Modal
         animationType="slide"
         transparent={true}
-        visible={inviteModalVisible}
-        onRequestClose={() => setInviteModalVisible(false)}
+        visible={membersModalVisible}
+        onRequestClose={() => setMembersModalVisible(false)}
       >
         <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
           <View className="bg-white p-6 rounded-lg shadow-lg w-80">
-            <Text className="text-lg font-bold mb-4">Invite Code</Text>
-            <Text className="text-gray-700 text-base mb-6">
-              {groupIdToShow}
-            </Text>
+            <Text className="text-lg font-bold mb-4">Group Members</Text>
+            <FlatList
+              data={members}
+              keyExtractor={(item) => item.userId}
+              renderItem={({ item }) => (
+                <View className="flex-row items-center mb-3">
+                  <Image
+                    source={{ uri: item.profileImage }}
+                    className="w-10 h-10 rounded-full mr-3"
+                  />
+                  <Text className="text-base text-gray-800">
+                    {item.userName}
+                  </Text>
+                </View>
+              )}
+              className="mb-4"
+            />
             <TouchableOpacity
-              onPress={() => setInviteModalVisible(false)}
+              onPress={() => setMembersModalVisible(false)}
               className="bg-[#0883AA] p-2 rounded-md"
             >
               <Text className="text-white text-center">Close</Text>
