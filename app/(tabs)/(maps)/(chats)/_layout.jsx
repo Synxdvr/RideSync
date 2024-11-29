@@ -22,6 +22,8 @@ const ChatLayout = () => {
   const navigation = useNavigation();
   const [modalVisible, setModalVisible] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
+  const [inviteModalVisible, setInviteModalVisible] = useState(false);
+  const [groupIdToShow, setGroupIdToShow] = useState("");
 
   const joinChat = async () => {
     const userId = auth().currentUser?.uid;
@@ -80,19 +82,14 @@ const ChatLayout = () => {
 
   const showInviteCode = async (groupId) => {
     if (!groupId || groupId === "Unknown ID") {
-      Alert.alert("Error", "Invalid group ID.");
-      return;
+      setGroupIdToShow("Invalid group ID.");
+    } else {
+      await Clipboard.setStringAsync(groupId);
+      setGroupIdToShow(
+        `The invite code is: ${groupId}\n\nThe code has been copied to your clipboard.`
+      );
     }
-
-    // Copy to clipboard
-    await Clipboard.setStringAsync(groupId);
-
-    // Display an alert confirming the copy
-    Alert.alert(
-      "Invite Code",
-      `The invite code is: ${groupId}\n\nThe code has been copied to your clipboard.`,
-      [{ text: "OK" }]
-    );
+    setInviteModalVisible(true);
   };
 
   return (
@@ -202,6 +199,28 @@ const ChatLayout = () => {
               className="bg-[#0883AA] p-2 rounded-md"
             >
               <Text className="text-white text-center">Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      {/* Invite Code Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={inviteModalVisible}
+        onRequestClose={() => setInviteModalVisible(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
+          <View className="bg-white p-6 rounded-lg shadow-lg w-80">
+            <Text className="text-lg font-bold mb-4">Invite Code</Text>
+            <Text className="text-gray-700 text-base mb-6">
+              {groupIdToShow}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setInviteModalVisible(false)}
+              className="bg-[#0883AA] p-2 rounded-md"
+            >
+              <Text className="text-white text-center">Close</Text>
             </TouchableOpacity>
           </View>
         </View>

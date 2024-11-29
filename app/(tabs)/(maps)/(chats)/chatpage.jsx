@@ -177,11 +177,13 @@ const ChatPage = () => {
           <Text
             className={`${
               item.userId === currentUserId ? "text-white" : "text-black"
-            } font-sregular`}
+            } font-sregular text-base`}
           >
             {item.text}
           </Text>
-          <Text className="mt-1 text-xs text-gray-600 font-sregular">
+          <Text
+            className={`mt-1 text-sm font-sregular ${item.userId === currentUserId ? "text-gray-300" : "text-gray-600"}`}
+          >
             {new Date(item.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -195,7 +197,7 @@ const ChatPage = () => {
   const renderSectionHeader = ({ section: { title } }) => (
     <View className="flex-row items-center justify-center my-2">
       <View style={{ flex: 1, height: 1, backgroundColor: "#ccc" }} />
-      <Text className="mx-2 text-gray-500 font-bold">{`${title}`}</Text>
+      <Text className="mx-2 font-bold text-gray-500">{`${title}`}</Text>
       <View style={{ flex: 1, height: 1, backgroundColor: "#ccc" }} />
     </View>
   );
@@ -210,12 +212,16 @@ const ChatPage = () => {
         className="flex-1 p-4 font-sregular"
         contentContainerStyle={{ paddingBottom: 20 }}
       />
-      <View className="flex-row items-center p-4 bg-white">
+      <View
+        className={`flex-row items-center p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      >
         <TextInput
           placeholder="Type a message"
           placeholderTextColor={darkMode ? "gray" : "black"}
           className={`flex-1 p-3 rounded-full ${
-            darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+            darkMode
+              ? "bg-darkmode-lightgray text-white"
+              : "bg-gray-200 text-black"
           }`}
           value={newMessage}
           onChangeText={setNewMessage}

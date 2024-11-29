@@ -10,6 +10,7 @@ import Places from "./places";
 import CenterButton from "./CenterButton";
 import LogoutConfirmation from "./LogoutConfirmation";
 import NavCenterButton from "./NavCenterButton";
+import DeleteModal from "./DeleteModal";
 
 export {
   Header,
@@ -24,4 +25,5 @@ export {
   CenterButton,
   LogoutConfirmation,
   NavCenterButton,
+  DeleteModal,
 };

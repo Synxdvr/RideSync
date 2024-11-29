@@ -140,8 +140,7 @@ const Home = () => {
         : firestore.FieldValue.arrayUnion(userId),
     });
 
-    // Store notification in Firestore
-    if (!isLiked) {
+    if (!isLiked && userId !== postData.userId) {
       const notificationRef = firestore().collection("notifications").doc();
       await notificationRef.set({
         postId,
@@ -224,13 +223,14 @@ const Home = () => {
                       />
                       <View className="flex-1">
                         <Text
-                          className={`text-sm font-sregular ${
+                          className={`text-sm font-sbold ${
                             darkMode
                               ? "text-darkmode-lightgreen"
                               : "text-gray-600"
                           }`}
                         >
-                          {post.firstName} {post.lastName}
+                          {post.firstName || "User"}{" "}
+                          {post.lastName || "Deleted"}
                         </Text>
 
                         <Text
