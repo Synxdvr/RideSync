@@ -64,7 +64,7 @@ const Home = () => {
           postData.id = doc.id;
           postData.createdAtFormatted = postData.createdAt
             ? formatTimestamp(postData.createdAt.toDate())
-            : "Unknown";
+            : "Unknown"; // Format date
           return postData;
         })
       );
@@ -106,6 +106,60 @@ const Home = () => {
     }
   }, [sortOption]);
 
+  //new post
+  const createPost = async (firstName, lastName, content, location) => {
+    try {
+      const userId = auth().currentUser.uid;
+      await firestore()
+        .collection("posts")
+        .add({
+          userId,
+          content,
+          location: location || "",
+          likes: 0,
+          likedBy: [],
+          createdAt: firestore.FieldValue.serverTimestamp(),
+        });
+      console.log("Post added!");
+      fetchPosts();
+    } catch (error) {
+      console.error("Error adding post: ", error);
+    }
+  };
+
+  // Like function
+  const toggleLike = async (postId) => {
+    const userId = auth().currentUser.uid;
+    const postRef = firestore().collection("posts").doc(postId);
+    const postDoc = await postRef.get();
+
+    if (!postDoc.exists) return;
+
+    const postData = postDoc.data();
+    const isLiked = postData.likedBy && postData.likedBy.includes(userId);
+
+    await postRef.update({
+      likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
+      likedBy: isLiked
+        ? firestore.FieldValue.arrayRemove(userId)
+        : firestore.FieldValue.arrayUnion(userId),
+    });
+
+    if (!isLiked && userId !== postData.userId) {
+      const notificationRef = firestore().collection("notifications").doc();
+      await notificationRef.set({
+        postId,
+        userId: postData.userId,
+        likedBy: userId,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+        type: "like",
+      });
+    }
+
+    fetchPosts();
+  };
+
+  //refresh
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchPosts(sortOption);
@@ -118,9 +172,7 @@ const Home = () => {
         source={animations.loading}
         autoPlay
         loop
-        className={`self-center w-full h-full ${
-          darkMode ? "bg-darkmode" : "bg-white"
-        }`}
+        className={`self-center w-full h-full ${darkMode ? "bg-darkmode" : "bg-white"}`}
       />
     );
   }
@@ -129,104 +181,23 @@ const Home = () => {
     <>
       <StatusBar barStyle={darkMode ? "light-content" : "dark-content"} />
       <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+        {/* Background Image */}
         <ImageBackground
           source={darkMode ? images.rs_dmbg : images.rs_bg}
           style={{ flex: 1 }}
           className="bg-center bg-cover"
         >
-          <SafeAreaView className="flex-1">
-            {/* Custom Dropdown Menu */}
-            <View
-              style={{
-                position: "flex",
-                top: 55,
-                left: 20, // Change from right to left
-                zIndex: 100,
-              }}
-            >
-              <TouchableOpacity
-                onPress={() => setDropdownVisible(!dropdownVisible)}
-                style={{
-                  backgroundColor: "transparent",
-                  borderRadius: 5,
-                  borderWidth: 1,
-                  borderColor: "transparent",
-                }}
-              >
-                <Text
-                  className="text-sm font-sbold"
-                  style={{
-                    color: darkMode ? "#fff" : "#000",
-                  }}
-                >
-                  {sortOption} ▼
-                </Text>
-              </TouchableOpacity>
-
-              {dropdownVisible && (
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 35,
-                    left: 0, // Align dropdown options with the left side
-                    backgroundColor: darkMode
-                      ? "#444"
-                      : "rgba(255, 255, 255, 0.8)",
-                    borderRadius: 5,
-                    borderWidth: 1,
-                    borderColor: darkMode ? "#555" : "#ddd",
-                    paddingVertical: 5,
-                    zIndex: 101,
-                  }}
-                >
-                  <TouchableOpacity
-                    onPress={() => {
-                      setSortOption("Newest");
-                      setDropdownVisible(false);
-                    }}
-                    style={{
-                      paddingVertical: 10,
-                      paddingHorizontal: 15,
-                    }}
-                  >
-                    <Text
-                      className="text-sm font-sbold"
-                      style={{
-                        color: darkMode ? "#fff" : "#000",
-                      }}
-                    >
-                      Newest
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setSortOption("Most Liked");
-                      setDropdownVisible(false);
-                    }}
-                    style={{
-                      paddingVertical: 10,
-                      paddingHorizontal: 15,
-                    }}
-                  >
-                    <Text
-                      className="text-sm font-sbold"
-                      style={{
-                        color: darkMode ? "#fff" : "#000",
-                      }}
-                    >
-                      Most Liked
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-
-            {/* Posts */}
-            <ScrollView
-              refreshControl={
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-              }
-            >
+          <ScrollView
+            className={`flex-1 ${
+              darkMode
+                ? "bg-gradient-to-t from-gray-800 to-gray-900"
+                : "bg-gradient-to-t from-blue-100 to-white"
+            }`}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+          >
+            <SafeAreaView className="flex-1 mt-2">
               <View className="flex flex-col items-center px-4 pb-20">
                 <Text
                   className={`mb-6 text-2xl text-center font-sbold ${
@@ -235,7 +206,91 @@ const Home = () => {
                 >
                   Home
                 </Text>
+                {/* Custom Dropdown Menu */}
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 30,
+                    left: 20, // Change from right to left
+                    zIndex: 100,
+                  }}
+                >
+                  <TouchableOpacity
+                    onPress={() => setDropdownVisible(!dropdownVisible)}
+                    style={{
+                      backgroundColor: "transparent",
+                      borderRadius: 5,
+                      borderWidth: 1,
+                      borderColor: "transparent",
+                    }}
+                  >
+                    <Text
+                      className="text-sm font-sbold"
+                      style={{
+                        color: darkMode ? "#fff" : "#000",
+                      }}
+                    >
+                      {sortOption} ▼
+                    </Text>
+                  </TouchableOpacity>
 
+                  {dropdownVisible && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: 35,
+                        left: 0, // Align dropdown options with the left side
+                        backgroundColor: darkMode
+                          ? "#444"
+                          : "rgba(255, 255, 255, 0.8)",
+                        borderRadius: 5,
+                        borderWidth: 1,
+                        borderColor: darkMode ? "#555" : "#ddd",
+                        paddingVertical: 5,
+                        zIndex: 101,
+                      }}
+                    >
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSortOption("Newest");
+                          setDropdownVisible(false);
+                        }}
+                        style={{
+                          paddingVertical: 10,
+                          paddingHorizontal: 15,
+                        }}
+                      >
+                        <Text
+                          className="text-sm font-sbold"
+                          style={{
+                            color: darkMode ? "#fff" : "#000",
+                          }}
+                        >
+                          Newest
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSortOption("Most Liked");
+                          setDropdownVisible(false);
+                        }}
+                        style={{
+                          paddingVertical: 10,
+                          paddingHorizontal: 15,
+                        }}
+                      >
+                        <Text
+                          className="text-sm font-sbold"
+                          style={{
+                            color: darkMode ? "#fff" : "#000",
+                          }}
+                        >
+                          Most Liked
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
                 {posts.map((post) => (
                   <View
                     key={post.id}
@@ -327,8 +382,108 @@ const Home = () => {
                   </View>
                 ))}
               </View>
-            </ScrollView>
-          </SafeAreaView>
+            </SafeAreaView>
+          </ScrollView>
+
+          {/* Floating Button */}
+          <TouchableOpacity
+            className="absolute flex items-center justify-center w-16 h-16 rounded-full shadow-lg bottom-5 right-5 bg-primary"
+            onPress={() => setModalVisible(true)}
+          >
+            <Image source={images.homeBtn} className="w-8 h-8" />
+          </TouchableOpacity>
+
+          {/* Modal */}
+          <Modal
+            animationType="fade"
+            transparent={true}
+            visible={modalVisible}
+            onRequestClose={() => setModalVisible(false)}
+          >
+            <View className="items-center justify-center flex-1">
+              <Pressable
+                onPress={() => setModalVisible(false)}
+                className="absolute top-0 bottom-0 left-0 right-0 bg-black opacity-50"
+              />
+
+              <View
+                style={{ width: width * 0.9, height: height * 0.45 }}
+                className={`p-6 rounded-lg shadow-lg ${
+                  darkMode ? "bg-darkmode" : "bg-white"
+                }`}
+              >
+                <View className="flex items-center">
+                  <Image
+                    source={{
+                      uri:
+                        currentUser.profileImage ||
+                        "https://via.placeholder.com/50",
+                    }}
+                    className="w-12 h-12 rounded-full"
+                  />
+                  <Text
+                    className={`mt-2 text-lg text-center font-sbold ${
+                      darkMode ? "text-darkmode-lightblue" : "text-black"
+                    }`}
+                  >
+                    {currentUser.firstName} {currentUser.lastName}
+                  </Text>
+                </View>
+
+                {/* Post Content */}
+                <View className="w-full h-32 p-4 mt-4 border rounded-lg border-primary">
+                  <TextInput
+                    placeholder="What's on your mind?"
+                    placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
+                    multiline
+                    textAlignVertical="top"
+                    onChangeText={setContent}
+                    className={`flex-1 text-base font-smedium ${
+                      darkMode ? "text-white" : "text-gray-700"
+                    }`}
+                  />
+                </View>
+
+                {/* Add Place */}
+                <View className="flex-row items-center justify-between mt-6">
+                  <View className="flex-row items-center w-1/2 p-2 border rounded-lg border-primary">
+                    <TextInput
+                      placeholder="Add place"
+                      placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
+                      onChangeText={setLocation}
+                      className={`flex-1 h-5 text-base text-gray-700 font-sregular ${
+                        darkMode ? "text-white" : "text-gray-700"
+                      }`}
+                    />
+                  </View>
+
+                  {/* Post Button */}
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!content.trim() || !location.trim()) {
+                        alert(
+                          "Please fill in both the content and location fields before posting."
+                        );
+                        return;
+                      }
+                      createPost(
+                        currentUser.firstName,
+                        currentUser.lastName,
+                        content,
+                        location
+                      );
+                      setModalVisible(false);
+                      setContent("");
+                      setLocation("");
+                    }}
+                    className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
+                  >
+                    <Text className="text-white font-sbold">Post</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
         </ImageBackground>
       </View>
     </>
