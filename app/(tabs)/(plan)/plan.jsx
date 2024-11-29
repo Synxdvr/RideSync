@@ -17,7 +17,9 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import auth from "@react-native-firebase/auth";
 import DeleteModal from "../../../components/DeleteModal";
+import OfflineConfirm from "../../../components/OfflineConfirm";
 import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -31,6 +33,8 @@ const Plan = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [tripToDelete, setTripToDelete] = useState(null);
+  const [offlineConfirmVisible, setOfflineConfirmVisible] = useState(false);
+  const [offlineTripName, setOfflineTripName] = useState("");
   const navigation = useNavigation();
 
   const fetchTrips = async () => {
@@ -54,15 +58,69 @@ const Plan = () => {
     }
   };
 
+  const loadDownloadedTrips = async () => {
+    try {
+      const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
+      if (downloadedTrips) {
+        const parsedTrips = JSON.parse(downloadedTrips);
+        setTrips((prevTrips) => [...parsedTrips, ...prevTrips]);
+        const downloadStates = parsedTrips.reduce((acc, trip) => {
+          acc[trip.id] = true;
+          return acc;
+        }, {});
+        setDownloadStates(downloadStates);
+      }
+    } catch (error) {
+      console.error("Error loading downloaded trips:", error);
+    }
+  };
+
   useEffect(() => {
+    loadDownloadedTrips();
     fetchTrips();
   }, []);
 
-  const toggleDownload = (tripId) => {
-    setDownloadStates((prevState) => ({
-      ...prevState,
-      [tripId]: !prevState[tripId],
-    }));
+  const toggleDownload = async (tripId) => {
+    const trip = trips.find((trip) => trip.id === tripId);
+    if (downloadStates[tripId]) {
+      // Remove from AsyncStorage
+      try {
+        const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
+        if (downloadedTrips) {
+          const parsedTrips = JSON.parse(downloadedTrips);
+          const updatedTrips = parsedTrips.filter((t) => t.id !== tripId);
+          await AsyncStorage.setItem(
+            "downloadedTrips",
+            JSON.stringify(updatedTrips)
+          );
+          setDownloadStates((prevState) => ({
+            ...prevState,
+            [tripId]: false,
+          }));
+        }
+      } catch (error) {
+        console.error("Error removing trip from AsyncStorage:", error);
+      }
+    } else {
+      // Save to AsyncStorage
+      try {
+        const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
+        const parsedTrips = downloadedTrips ? JSON.parse(downloadedTrips) : [];
+        parsedTrips.push(trip);
+        await AsyncStorage.setItem(
+          "downloadedTrips",
+          JSON.stringify(parsedTrips)
+        );
+        setDownloadStates((prevState) => ({
+          ...prevState,
+          [tripId]: true,
+        }));
+        setOfflineTripName(trip.tripName);
+        setOfflineConfirmVisible(true);
+      } catch (error) {
+        console.error("Error saving trip to AsyncStorage:", error);
+      }
+    }
   };
 
   const toggleBookmark = (tripId) => {
@@ -134,6 +192,7 @@ const Plan = () => {
     setTripToDelete(tripId);
     setModalVisible(true);
   };
+
   const goToList = (tripId) => {
     console.log("Navigating to List screen with tripId:", tripId);
     navigation.navigate("list", { tripId }); // Use the name of your List route
@@ -378,6 +437,12 @@ const Plan = () => {
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
         onDelete={handleDelete}
+      />
+
+      <OfflineConfirm
+        visible={offlineConfirmVisible}
+        onCancel={() => setOfflineConfirmVisible(false)}
+        tripName={offlineTripName}
       />
     </View>
   );
