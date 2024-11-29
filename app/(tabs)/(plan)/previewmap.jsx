@@ -11,6 +11,7 @@ import { TouchableOpacity, Text, View } from "react-native";
 import auth from "@react-native-firebase/auth";
 import { database } from "../../../lib/firebase";
 import { ref, push } from "firebase/database";
+import firestore from "@react-native-firebase/firestore";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
@@ -21,6 +22,45 @@ const PreviewMap = () => {
   const [locations, setLocations] = useState([]);
   const [initialRegion, setInitialRegion] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
+  const [tripId, setTripId] = useState(null);
+
+  const fetchTripIdFromFirestore = async (tripName, userId) => {
+    try {
+      const tripQuery = await firestore()
+        .collection("trips")
+        .where("tripName", "==", tripName)
+        .where("userId", "==", userId)
+        .limit(1)
+        .get();
+
+      if (!tripQuery.empty) {
+        const tripDoc = tripQuery.docs[0];
+        return tripDoc.id;
+      } else {
+        console.error("No trip found with the specified name and userId.");
+        return null;
+      }
+    } catch (error) {
+      console.error("Error fetching tripId from Firestore:", error);
+      return null;
+    }
+  };
+
+  // Fetch tripId
+  useEffect(() => {
+    const fetchTripId = async () => {
+      const userId = auth().currentUser?.uid;
+      if (!userId) {
+        console.error("No authenticated user found");
+        return;
+      }
+
+      const id = await fetchTripIdFromFirestore(tripName, userId);
+      setTripId(id);
+    };
+
+    fetchTripId();
+  }, [tripName]);
 
   useEffect(() => {
     const fetchLatLng = async () => {
@@ -142,6 +182,7 @@ const PreviewMap = () => {
       const newGroupChat = {
         groupName: tripName,
         members: [userId],
+        tripId: tripId,
       };
 
       // Only include the image if it exists
