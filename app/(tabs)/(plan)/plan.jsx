@@ -42,9 +42,13 @@ const Plan = () => {
       const tripsData = tripsSnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-        bookmarked: false, // Initialize bookmarked field
       }));
-      setTrips(tripsData);
+      // Merge the bookmarked state with the fetched trips data
+      const mergedTripsData = tripsData.map((trip) => ({
+        ...trip,
+        bookmarked: bookmarkStates[trip.id] || false,
+      }));
+      setTrips(mergedTripsData);
     } catch (error) {
       console.error("Error fetching trips:", error);
     }
@@ -62,6 +66,10 @@ const Plan = () => {
   };
 
   const toggleBookmark = (tripId) => {
+    setBookmarkStates((prevBookmarkStates) => ({
+      ...prevBookmarkStates,
+      [tripId]: !prevBookmarkStates[tripId],
+    }));
     setTrips((prevTrips) =>
       prevTrips.map((trip) =>
         trip.id === tripId ? { ...trip, bookmarked: !trip.bookmarked } : trip
