@@ -17,6 +17,10 @@ const PlanLayout = () => {
     >
       <Stack.Screen name="plan" options={{ headerShown: false }} initial />
       <Stack.Screen
+        name="list"
+        options={{ title: "List", headerTitleAlign: "center" }}
+      />
+      <Stack.Screen
         name="create"
         options={{ title: "Create Trip", headerTitleAlign: "center" }}
       />
