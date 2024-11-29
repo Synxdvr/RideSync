@@ -32,6 +32,8 @@ const ChatLayout = () => {
   const [membersModalVisible, setMembersModalVisible] = useState(false);
   const [members, setMembers] = useState([]);
   const tripId = tripId; // This is incorrect
+  const [leaveModalVisible, setLeaveModalVisible] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState(null); // Track the selected group for leaving
 
   const joinChat = async () => {
     const userId = auth().currentUser?.uid;
@@ -85,6 +87,46 @@ const ChatLayout = () => {
     } catch (error) {
       console.error("Error joining chat: ", error);
       Alert.alert("Error", "Failed to join the chat.");
+    }
+  };
+
+  // Function to handle leaving the group
+  const leaveGroupChat = async (groupId) => {
+    const userId = auth().currentUser?.uid;
+    if (!userId || !groupId) {
+      Alert.alert("Error", "User or Group information is missing.");
+      return;
+    }
+
+    try {
+      // Reference to the group's members list
+      const membersRef = ref(database, `groupChats/${groupId}/members`);
+      const snapshot = await get(membersRef);
+      const currentMembers = snapshot.val();
+
+      if (Array.isArray(currentMembers)) {
+        const updatedMembers = currentMembers.filter((id) => id !== userId);
+
+        if (updatedMembers.length === 0) {
+          // If no members are left, delete the group chat
+          const groupChatRef = ref(database, `groupChats/${groupId}`);
+          await set(groupChatRef, null); // Deletes the entire group chat
+          Alert.alert(
+            "Success",
+            "You have left the group, and the group has been deleted."
+          );
+        } else {
+          // Update the members list in the database
+          await set(membersRef, updatedMembers);
+          Alert.alert("Success", "You have left the group.");
+        }
+        navigation.navigate("chatscreen");
+      } else {
+        Alert.alert("Error", "You are not part of this group.");
+      }
+    } catch (error) {
+      console.error("Error leaving group chat:", error);
+      Alert.alert("Error", "Failed to leave the group.");
     }
   };
 
@@ -326,12 +368,15 @@ const ChatLayout = () => {
                     {/* Leave Group Option */}
                     <Menu.Item
                       onPress={() => {
-                        fetchGroupMembers(groupId);
-                        setMembersModalVisible(true);
+                        setSelectedGroup({
+                          id: groupId,
+                          name: route.params?.groupName,
+                        });
+                        setLeaveModalVisible(true);
                         setMenuVisible(false);
                       }}
-                      title="Members"
-                      leadingIcon="account-multiple"
+                      title="Leave Group"
+                      leadingIcon="account-multiple-remove"
                     />
                   </Menu>
                 </View>
@@ -363,7 +408,48 @@ const ChatLayout = () => {
           </View>
         </View>
       </Modal>
-
+      {/* Leave Group Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={leaveModalVisible}
+        onRequestClose={() => setLeaveModalVisible(false)}
+      >
+        <View className="flex-1 items-center justify-center bg-black bg-opacity-50">
+          <View
+            className={`p-6 mx-5 rounded-3xl ${
+              darkMode ? "bg-darkmode-lightgray" : "bg-white"
+            }`}
+          >
+            <Text
+              className={`text-2xl text-center mb-7 font-sbold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              Are you sure you want to leave {selectedGroup?.name}?
+            </Text>
+            <View className="flex-row justify-evenly">
+              <TouchableOpacity
+                className="p-3 px-5 bg-blue-500 rounded-2xl"
+                onPress={() => setLeaveModalVisible(false)}
+              >
+                <Text className="text-center text-white font-sbold">
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="p-3 px-5 bg-red-500 rounded-2xl"
+                onPress={() => {
+                  leaveGroupChat(selectedGroup?.id);
+                  setLeaveModalVisible(false);
+                }}
+              >
+                <Text className="text-center text-white font-sbold">Leave</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       {/* Join Chat Modal */}
       <Modal
         animationType="slide"
