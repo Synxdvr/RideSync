@@ -17,19 +17,21 @@ const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
 const PreviewMap = () => {
   const { darkMode } = useContext(DarkModeContext);
-  const { attractions, tripName, tripImage } = useLocalSearchParams();
+  const { attractions, tripName, tripImage, tripStart } =
+    useLocalSearchParams();
   const parsedAttractions = JSON.parse(attractions);
   const [locations, setLocations] = useState([]);
   const [initialRegion, setInitialRegion] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
   const [tripId, setTripId] = useState(null);
 
-  const fetchTripIdFromFirestore = async (tripName, userId) => {
+  const fetchTripIdFromFirestore = async (tripName, userId, tripStart) => {
     try {
       const tripQuery = await firestore()
         .collection("trips")
         .where("tripName", "==", tripName)
         .where("userId", "==", userId)
+        .where("startDate", "==", tripStart)
         .limit(1)
         .get();
 
