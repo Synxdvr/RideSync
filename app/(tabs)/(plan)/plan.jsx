@@ -17,6 +17,7 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import auth from "@react-native-firebase/auth";
 import DeleteModal from "../../../components/DeleteModal";
+import { useNavigation } from "@react-navigation/native";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -30,6 +31,7 @@ const Plan = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [tripToDelete, setTripToDelete] = useState(null);
+  const navigation = useNavigation();
 
   const fetchTrips = async () => {
     try {
@@ -124,6 +126,10 @@ const Plan = () => {
     setTripToDelete(tripId);
     setModalVisible(true);
   };
+  const goToList = (tripId) => {
+    console.log("Navigating to List screen with tripId:", tripId);
+    navigation.navigate("list", { tripId }); // Use the name of your List route
+  };
 
   const handleDelete = () => {
     if (tripToDelete) {
@@ -184,6 +190,7 @@ const Plan = () => {
               <TouchableOpacity
                 key={trip.id}
                 className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+                onPress={() => goToList(trip.id)}
                 onLongPress={() => confirmDeleteTrip(trip.id)}
               >
                 {trip.image ? (
@@ -247,6 +254,7 @@ const Plan = () => {
               <TouchableOpacity
                 key={trip.id}
                 className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+                onPress={() => goToList(trip.id)}
                 onLongPress={() => confirmDeleteTrip(trip.id)}
               >
                 {trip.image ? (
