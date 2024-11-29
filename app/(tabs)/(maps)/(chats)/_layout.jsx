@@ -20,6 +20,7 @@ import auth from "@react-native-firebase/auth";
 import { database } from "../../../../lib/firebase";
 import firestore from "@react-native-firebase/firestore";
 import { Menu } from "react-native-paper";
+import List from "../../(plan)/list";
 
 const ChatLayout = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -30,6 +31,7 @@ const ChatLayout = () => {
   const [groupIdToShow, setGroupIdToShow] = useState("");
   const [membersModalVisible, setMembersModalVisible] = useState(false);
   const [members, setMembers] = useState([]);
+  const tripId = tripId; // This is incorrect
 
   const joinChat = async () => {
     const userId = auth().currentUser?.uid;
@@ -119,6 +121,42 @@ const ChatLayout = () => {
       }
     } catch (error) {
       console.error("Error fetching group members:", error);
+    }
+  };
+
+  const fetchTripId = async (groupId) => {
+    try {
+      if (!groupId) {
+        console.error("Group ID is required");
+        return null;
+      }
+
+      // Reference to the group chat in the database
+      const groupChatRef = ref(database, `groupChats/${groupId}`);
+
+      // Fetch group data
+      const snapshot = await get(groupChatRef);
+
+      if (snapshot.exists()) {
+        const groupData = snapshot.val();
+
+        // Extract tripId from the group data
+        const tripId = groupData.tripId;
+
+        if (tripId) {
+          console.log("Trip ID fetched successfully:", tripId);
+          return tripId;
+        } else {
+          console.error("No tripId found for the given group ID");
+          return null;
+        }
+      } else {
+        console.error("Group not found");
+        return null;
+      }
+    } catch (error) {
+      console.error("Error fetching tripId:", error);
+      return null;
     }
   };
 
@@ -229,8 +267,63 @@ const ChatLayout = () => {
                       title="Invite"
                       leadingIcon="key"
                     />
-
+                    {/* View Plan Option */}
+                    <Menu.Item
+                      onPress={async () => {
+                        const groupId = route.params?.groupId; // Get the groupId from the route
+                        if (groupId) {
+                          try {
+                            // Fetch group data from Firebase
+                            const snapshot = await get(
+                              ref(database, `groupChats/${groupId}`)
+                            );
+                            if (snapshot.exists()) {
+                              const groupData = snapshot.val();
+                              const tripId = groupData.tripId;
+                              if (tripId) {
+                                console.log(
+                                  "Navigating to list with tripId:",
+                                  tripId
+                                );
+                                navigation.navigate("(tabs)", {
+                                  screen: "(plan)",
+                                  params: {
+                                    screen: "list",
+                                    params: { tripId: tripId },
+                                  },
+                                });
+                              } else {
+                                Alert.alert(
+                                  "Error",
+                                  "No trip associated with this group."
+                                );
+                              }
+                            } else {
+                              Alert.alert("Error", "Group not found.");
+                            }
+                          } catch (error) {
+                            console.error("Error fetching group data:", error);
+                            Alert.alert("Error", "Failed to fetch group data.");
+                          }
+                        } else {
+                          Alert.alert("Error", "Invalid group ID.");
+                        }
+                        setMenuVisible(false); // Close the menu
+                      }}
+                      title="View Plan"
+                      leadingIcon="map"
+                    />
                     {/* Members Option */}
+                    <Menu.Item
+                      onPress={() => {
+                        fetchGroupMembers(groupId);
+                        setMembersModalVisible(true);
+                        setMenuVisible(false);
+                      }}
+                      title="Members"
+                      leadingIcon="account-multiple"
+                    />
+                    {/* Leave Group Option */}
                     <Menu.Item
                       onPress={() => {
                         fetchGroupMembers(groupId);
