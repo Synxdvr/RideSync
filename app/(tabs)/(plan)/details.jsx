@@ -238,6 +238,7 @@ const Details = () => {
           ),
           tripName: parsedTripData.tripName,
           tripImage: parsedTripData.image,
+          tripStart: parsedTripData.startDate,
         },
       });
 
