@@ -20,15 +20,23 @@ const EmailSettings = () => {
   const [verificationSent, setVerificationSent] = useState(false);
   const navigation = useNavigation(); // Navigation
 
-  const handleVerifyAndUpdateEmail = async () => {
+  const isValidEmail = (email) => /\S+@\S+\.\S+/.test(email);
+
+  const handleVerifyEmail = async () => {
     if (!newEmail || !password) {
       Alert.alert("Error", "Please fill in all fields.");
       return;
     }
 
+    if (!isValidEmail(newEmail)) {
+      Alert.alert("Error", "Please enter a valid email address.");
+      return;
+    }
+
     try {
-      // Re-authenticate the user
       const user = auth().currentUser;
+
+      // Re-authenticate the user
       const credential = auth.EmailAuthProvider.credential(
         user.email,
         password
@@ -36,24 +44,34 @@ const EmailSettings = () => {
       await user.reauthenticateWithCredential(credential);
 
       // Send a verification email to the new email address
-      await user.verifyBeforeUpdateEmail(newEmail); // No actionCodeSettings needed
+      await user.verifyBeforeUpdateEmail(newEmail);
       setVerificationSent(true);
 
       Alert.alert(
         "Verification Email Sent",
-        `A verification email has been sent to ${newEmail}. Please verify to update your email address.`
+        `A verification email has been sent to ${newEmail}. Please verify it to proceed.`
       );
+    } catch (error) {
+      console.error("Error sending verification email:", error);
+      Alert.alert("Error", error.message);
+    }
+  };
 
-      // Update Firestore after email verification
+  const handleUpdateEmail = async () => {
+    try {
+      const user = auth().currentUser;
+
+      // Update Firestore with the current email (not newEmail)
       const userRef = firestore().collection("users").doc(user.uid);
       await userRef.update({
-        email: newEmail,
-        createdAt: firestore.FieldValue.serverTimestamp(), // Update createdAt
+        email: user.email, // Use the current user's email
+        updatedAt: firestore.FieldValue.serverTimestamp(), // Track the update timestamp
       });
 
-      Alert.alert("Success", "Firestore updated successfully.");
+      Alert.alert("Success", "Email successfully updated in Firestore.");
+      navigation.goBack();
     } catch (error) {
-      console.error("Error updating email:", error);
+      console.error("Error updating email in Firestore:", error);
       Alert.alert("Error", error.message);
     }
   };
@@ -100,13 +118,13 @@ const EmailSettings = () => {
           <View className="items-center mt-6">
             <TouchableOpacity
               className="items-center w-full p-4 mb-4 rounded-lg bg-primary"
-              onPress={handleVerifyAndUpdateEmail}
+              onPress={handleVerifyEmail}
               keyboardShouldPersistTaps="always"
             >
               <Text
                 className={`font-sbold ${darkMode ? "text-white" : "text-black"}`}
               >
-                Verify and Update Email
+                Verify Email
               </Text>
             </TouchableOpacity>
             {verificationSent && (
@@ -114,6 +132,18 @@ const EmailSettings = () => {
                 Verification email sent. Please check your inbox.
               </Text>
             )}
+
+            <TouchableOpacity
+              className="items-center w-full p-4 mb-4 rounded-lg bg-primary"
+              onPress={handleUpdateEmail}
+              keyboardShouldPersistTaps="always"
+            >
+              <Text
+                className={`font-sbold ${darkMode ? "text-white" : "text-black"}`}
+              >
+                Update Email
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
