@@ -7,8 +7,10 @@ import {
 } from "@react-native-google-signin/google-signin";
 import auth from "@react-native-firebase/auth";
 import firestore from "@react-native-firebase/firestore";
+import { useGlobalContext } from "../../context/GlobalProvider";
 
 const getstarted = () => {
+  const { setIsLogged } = useGlobalContext();
   const handleGoogleSignIn = async () => {
     try {
       console.log("Checking Play Services...");
