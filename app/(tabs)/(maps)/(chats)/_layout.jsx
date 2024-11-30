@@ -228,21 +228,6 @@ const ChatLayout = () => {
             fontSize: 26,
           },
           headerTitleAlign: "center",
-          headerLeft: ({ canGoBack }) =>
-            canGoBack ? (
-              <TouchableOpacity onPress={() => navigation.goBack()}>
-                <View
-                  style={{
-                    backgroundColor: "#0997C2",
-                    borderRadius: 20,
-                    padding: 5,
-                    marginLeft: 10,
-                  }}
-                >
-                  <Ionicons name="chevron-back" size={24} color="white" />
-                </View>
-              </TouchableOpacity>
-            ) : null,
         }}
       >
         <Stack.Screen
