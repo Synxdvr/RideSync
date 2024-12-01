@@ -175,19 +175,12 @@ const Details = () => {
     try {
       console.log("Parsed trip data:", parsedTripData);
 
-      // Generate custom timestamp
-      const customCreatedAt = new Date();
-      console.log("Custom timestamp generated:", customCreatedAt);
-
       // Create trip in Firestore and get the tripId
-      console.log("Creating trip document in Firestore...");
       const tripRef = firestore().collection("trips").doc();
       const tripId = tripRef.id; // Retrieve the generated tripId
-      console.log("Generated tripId:", tripId);
 
-      // Save trip data
       await tripRef.set({
-        createdAt: firestore.FieldValue.serverTimestamp(), // Firebase timestamp
+        createdAt: firestore.FieldValue.serverTimestamp(),
         tripName: parsedTripData.tripName || "",
         startDate: firestore.Timestamp.fromDate(
           new Date(parsedTripData.startDate)
@@ -196,33 +189,34 @@ const Details = () => {
         isEvent: parsedTripData.isEvent || false,
         description: parsedTripData.description || "",
         image: parsedTripData.image || null,
-        userId: parsedTripData.userId || userId, // Ensure userId is saved
+        userId: parsedTripData.userId || userId,
       });
+
       console.log("Trip data saved successfully to Firestore.");
 
-      // Create Group Chat
-      console.log("Creating group chat...");
-      const groupChatRef = ref(database, "groupChats/");
-      const newGroupChat = {
-        groupName: parsedTripData.tripName || "",
-        members: [userId],
-        tripId: tripId, // Link trip ID to the group
-        createdAt: customCreatedAt.toISOString(),
-      };
-
-      // Iterate over each day in tempDays
+      console.log("Saving unique days...");
       for (let i = 0; i < tempDays.length; i++) {
         const day = tempDays[i];
+        console.log(`Processing Day ${day.day}...`);
 
-        // Check if the day document exists to avoid duplicates
+        // Check if the day document already exists
         const dayQuery = await tripRef
           .collection("days")
           .where("dayNumber", "==", day.day)
           .get();
+
         let dayRef;
+
         if (!dayQuery.empty) {
-          dayRef = dayQuery.docs[0].ref; // Use the existing document
+          console.log(`Day ${day.day} already exists. Updating...`);
+          dayRef = dayQuery.docs[0].ref;
+
+          // Update the existing day document
+          await dayRef.update({
+            dayDate: firestore.Timestamp.fromDate(day.date),
+          });
         } else {
+          console.log(`Creating new Day ${day.day}...`);
           dayRef = await tripRef.collection("days").add({
             createdAt: firestore.FieldValue.serverTimestamp(),
             dayDate: firestore.Timestamp.fromDate(day.date),
@@ -230,63 +224,25 @@ const Details = () => {
           });
         }
 
-        // Fetch and order existing attractions by 'createdAt'
-        const attractionsQuery = await dayRef
-          .collection("attractions")
-          .orderBy("createdAt", "asc")
-          .get();
-
-        // Get existing attractions and sort them by 'createdAt'
-        let attractions = attractionsQuery.docs.map((doc) => doc.data());
-
-        if (parsedTripData.image) {
-          newGroupChat.groupImg = parsedTripData.image;
-        }
-
-        // Push to Firebase Realtime Database
-        const newGroupChatRef = await push(groupChatRef, newGroupChat);
-        const groupId = newGroupChatRef.key; // Retrieve the group chat ID
-        console.log("Group chat created successfully with ID:", groupId);
-
-        // Link Group Chat ID to the Trip in Firestore
-        console.log("Linking group chat ID to the trip in Firestore...");
-        await tripRef.update({ groupChatId: groupId });
-        console.log("Group chat ID linked successfully to the trip.");
-
-        // Iterate over each day in tempDays
-        console.log("Starting to save days and attractions...");
-        for (let i = 0; i < tempDays.length; i++) {
-          const day = tempDays[i];
-          console.log(`Processing Day ${day.day}...`);
-
-          const dayRef = await tripRef.collection("days").add({
-            createdAt: firestore.FieldValue.serverTimestamp(),
-            dayDate: firestore.Timestamp.fromDate(day.date),
-            dayNumber: day.day,
-          });
-        }
-
-        console.log(`Day ${day.day} saved successfully.`);
-
+        // Save attractions for the day
+        console.log(`Saving attractions for Day ${day.day}...`);
         for (let j = 0; j < day.attractions.length; j++) {
           const attraction = day.attractions[j];
           console.log(`Saving attraction ${j + 1} for Day ${day.day}...`);
+
           await dayRef.collection("attractions").add({
             placeName: attraction.name || "",
             placeImage: attraction.image || null,
             placeAddress: attraction.address || "",
-            createdAt: firestore.FieldValue.serverTimestamp(), // Firebase timestamp
+            createdAt: firestore.FieldValue.serverTimestamp(),
           });
-          console.log(
-            `Attraction ${j + 1} saved for Day ${day.day}:`,
-            attraction
-          );
         }
       }
-      console.log("All days and attractions saved successfully.");
 
-      // Pass the group chat ID to preview map
+      console.log("All days and attractions saved successfully.");
       console.log("Navigating to preview map...");
+
+      // Navigate to preview map
       router.push({
         pathname: "/previewmap",
         params: {
@@ -300,6 +256,7 @@ const Details = () => {
           tripImage: parsedTripData.image,
         },
       });
+
       console.log("Navigation to preview map initiated.");
     } catch (error) {
       console.error("Error saving to Firestore:", error);

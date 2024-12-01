@@ -4,7 +4,7 @@ import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
 import { getDistance } from "geolib";
 import LottieView from "lottie-react-native";
-import { ref, set, onValue } from "firebase/database";
+import { ref, set, onValue, off } from "firebase/database";
 import { database } from "../../../lib/firebase";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import { DarkModeContext } from "../../../context/Darkmode";
@@ -29,6 +29,7 @@ const TripStart = () => {
   const mapRef = useRef(null);
 
   useEffect(() => {
+    console.log("tripId:", tripId);
     if (authLoading) return;
 
     // Fetch user profile and attractions
@@ -40,6 +41,11 @@ const TripStart = () => {
 
     // Fetch other group members' locations
     fetchGroupMembersLocations();
+
+    return () => {
+      // Cleanup listeners
+      cleanupListeners();
+    };
   }, [authLoading]);
 
   const fetchProfileImage = async () => {
@@ -56,14 +62,29 @@ const TripStart = () => {
 
   const fetchTodaysAttractions = async () => {
     try {
-      const today = new Date().toDateString();
+      const today = new Date(); // Get today's date as a Date object
+      today.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
+
       const tripDoc = await firestore().collection("trips").doc(tripId).get();
+
+      if (!tripDoc.exists) {
+        console.error("Trip document does not exist");
+        return;
+      }
+
       const daysSnapshot = await tripDoc.ref.collection("days").get();
+      console.log("Days snapshot:", daysSnapshot.docs);
 
       for (const dayDoc of daysSnapshot.docs) {
         const dayData = dayDoc.data();
-        if (dayData?.dayDate && typeof dayData.dayDate.toDate === "function") {
-          if (dayData.dayDate.toDate().toDateString() === today) {
+
+        // Ensure dayDate is a Firestore Timestamp before processing
+        if (dayData?.dayDate && dayData.dayDate.toDate) {
+          const dayDate = dayData.dayDate.toDate(); // Convert Firestore Timestamp to JavaScript Date
+          dayDate.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
+
+          if (dayDate.getTime() === today.getTime()) {
+            // Fetch today's attractions
             const attractionsSnapshot = await dayDoc.ref
               .collection("attractions")
               .get();
@@ -71,9 +92,12 @@ const TripStart = () => {
               id: doc.id,
               ...doc.data(),
             }));
+            console.log("Today's attractions:", attractions);
             setCurrentAttractions(attractions);
             break;
           }
+        } else {
+          console.warn("Invalid or missing dayDate:", dayData);
         }
       }
     } catch (error) {
@@ -83,14 +107,14 @@ const TripStart = () => {
 
   const initLocationTracking = async () => {
     try {
-      let { status } = await Location.requestForegroundPermissionsAsync();
+      const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
         console.error("Location permission denied");
         setLoading(false);
         return;
       }
 
-      let loc = await Location.getCurrentPositionAsync({});
+      const loc = await Location.getCurrentPositionAsync({});
       setLocation(loc.coords);
       setLoading(false);
 
@@ -123,41 +147,50 @@ const TripStart = () => {
     }
   };
 
-  const fetchGroupMembersLocations = async () => {
+  const fetchGroupMembersLocations = () => {
     try {
-      const tripDoc = await firestore().collection("trips").doc(tripId).get();
-      const groupChatId = tripDoc.data()?.groupChatId;
+      firestore()
+        .collection("trips")
+        .doc(tripId)
+        .get()
+        .then((tripDoc) => {
+          const groupChatId = tripDoc.data()?.groupChatId;
+          if (!groupChatId) return;
 
-      const membersRef = ref(database, `groupChats/${groupChatId}/members`);
-      onValue(membersRef, async (snapshot) => {
-        const memberIds = snapshot.val();
-        if (memberIds) {
-          const validLocations = await Promise.all(
-            Object.keys(memberIds).map(async (memberId) => {
-              const locRef = ref(database, `locations/${memberId}`);
-              const locationSnapshot = await new Promise((resolve) =>
-                onValue(locRef, (snap) => resolve(snap.val()))
-              );
-              if (locationSnapshot?.latitude && locationSnapshot?.longitude) {
-                const userDoc = await firestore()
-                  .collection("users")
-                  .doc(memberId)
-                  .get();
-                return {
-                  ...locationSnapshot,
-                  userId: memberId,
-                  profileImage: userDoc?.data()?.profileImage || "",
-                };
-              }
-              return null;
-            })
-          );
-          setOtherUsersLocations(validLocations.filter(Boolean));
-        }
-      });
+          const membersRef = ref(database, `groupChats/${groupChatId}/members`);
+          onValue(membersRef, (snapshot) => {
+            const memberIds = snapshot.val();
+            if (memberIds) {
+              const newLocations = [];
+              Object.keys(memberIds).forEach((memberId) => {
+                const locRef = ref(database, `locations/${memberId}`);
+                onValue(
+                  locRef,
+                  (locationSnapshot) => {
+                    const locationData = locationSnapshot.val();
+                    if (locationData?.latitude && locationData?.longitude) {
+                      newLocations.push({
+                        ...locationData,
+                        userId: memberId,
+                        profileImage: "",
+                      });
+                      setOtherUsersLocations([...newLocations]);
+                    }
+                  },
+                  { onlyOnce: false } // Keep listener open for live updates
+                );
+              });
+            }
+          });
+        });
     } catch (error) {
       console.error("Error fetching group members' locations:", error.message);
     }
+  };
+
+  const cleanupListeners = () => {
+    // Remove all Firebase listeners to prevent memory leaks
+    off(ref(database, `locations`));
   };
 
   const navigateToNextAttraction = (index = 0) => {
