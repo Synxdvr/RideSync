@@ -1,0 +1,249 @@
+import React, { useState, useEffect, useRef, useContext } from "react";
+import { View, Image } from "react-native";
+import MapView, { Marker } from "react-native-maps";
+import * as Location from "expo-location";
+import { getDistance } from "geolib";
+import LottieView from "lottie-react-native";
+import { ref, set, onValue } from "firebase/database";
+import { database } from "../../../lib/firebase";
+import { useGlobalContext } from "../../../context/GlobalProvider";
+import { DarkModeContext } from "../../../context/Darkmode";
+import animations from "../../../constants/animations";
+import darkModeMapStyle from "../../../constants/darkModeMap";
+import firestore from "@react-native-firebase/firestore";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { CenterButton, LiveLocHeader } from "../../../components";
+import { useRoute } from "@react-navigation/native";
+
+const TripStart = () => {
+  const route = useRoute();
+  const { tripId } = route.params;
+  const { user, loading: authLoading } = useGlobalContext();
+  const { darkMode } = useContext(DarkModeContext);
+
+  const [location, setLocation] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [otherUsersLocations, setOtherUsersLocations] = useState([]);
+  const [currentAttractions, setCurrentAttractions] = useState([]);
+  const [profileImage, setProfileImage] = useState(null);
+  const mapRef = useRef(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    // Fetch user profile and attractions
+    fetchProfileImage();
+    fetchTodaysAttractions();
+
+    // Watch user location
+    initLocationTracking();
+
+    // Fetch other group members' locations
+    fetchGroupMembersLocations();
+  }, [authLoading]);
+
+  const fetchProfileImage = async () => {
+    if (!user) return;
+    try {
+      const userDoc = await firestore().collection("users").doc(user.uid).get();
+      if (userDoc.exists) {
+        setProfileImage(userDoc.data().profileImage);
+      }
+    } catch (error) {
+      console.error("Error fetching profile image:", error.message);
+    }
+  };
+
+  const fetchTodaysAttractions = async () => {
+    try {
+      const today = new Date().toDateString();
+      const tripDoc = await firestore().collection("trips").doc(tripId).get();
+      const daysSnapshot = await tripDoc.ref.collection("days").get();
+
+      for (const dayDoc of daysSnapshot.docs) {
+        const dayData = dayDoc.data();
+        if (dayData?.dayDate && typeof dayData.dayDate.toDate === "function") {
+          if (dayData.dayDate.toDate().toDateString() === today) {
+            const attractionsSnapshot = await dayDoc.ref
+              .collection("attractions")
+              .get();
+            const attractions = attractionsSnapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }));
+            setCurrentAttractions(attractions);
+            break;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching today's attractions:", error.message);
+    }
+  };
+
+  const initLocationTracking = async () => {
+    try {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        console.error("Location permission denied");
+        setLoading(false);
+        return;
+      }
+
+      let loc = await Location.getCurrentPositionAsync({});
+      setLocation(loc.coords);
+      setLoading(false);
+
+      Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.Highest,
+          timeInterval: 10000,
+          distanceInterval: 10,
+        },
+        (newLocation) => {
+          setLocation(newLocation.coords);
+          saveLocationToFirebase(newLocation.coords);
+        }
+      );
+    } catch (error) {
+      console.error("Error initializing location tracking:", error.message);
+    }
+  };
+
+  const saveLocationToFirebase = async (coords) => {
+    if (!user) return;
+    try {
+      await set(ref(database, `locations/${user.uid}`), {
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        timestamp: Date.now(),
+      });
+    } catch (error) {
+      console.error("Error saving location:", error.message);
+    }
+  };
+
+  const fetchGroupMembersLocations = async () => {
+    try {
+      const tripDoc = await firestore().collection("trips").doc(tripId).get();
+      const groupChatId = tripDoc.data()?.groupChatId;
+
+      const membersRef = ref(database, `groupChats/${groupChatId}/members`);
+      onValue(membersRef, async (snapshot) => {
+        const memberIds = snapshot.val();
+        if (memberIds) {
+          const validLocations = await Promise.all(
+            Object.keys(memberIds).map(async (memberId) => {
+              const locRef = ref(database, `locations/${memberId}`);
+              const locationSnapshot = await new Promise((resolve) =>
+                onValue(locRef, (snap) => resolve(snap.val()))
+              );
+              if (locationSnapshot?.latitude && locationSnapshot?.longitude) {
+                const userDoc = await firestore()
+                  .collection("users")
+                  .doc(memberId)
+                  .get();
+                return {
+                  ...locationSnapshot,
+                  userId: memberId,
+                  profileImage: userDoc?.data()?.profileImage || "",
+                };
+              }
+              return null;
+            })
+          );
+          setOtherUsersLocations(validLocations.filter(Boolean));
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching group members' locations:", error.message);
+    }
+  };
+
+  const navigateToNextAttraction = (index = 0) => {
+    if (!currentAttractions[index]) return;
+
+    const attraction = currentAttractions[index];
+    const distance = getDistance(location, {
+      latitude: attraction.placeLatitude,
+      longitude: attraction.placeLongitude,
+    });
+
+    if (distance < 50 && index + 1 < currentAttractions.length) {
+      navigateToNextAttraction(index + 1);
+    } else {
+      mapRef.current.animateToRegion({
+        latitude: attraction.placeLatitude,
+        longitude: attraction.placeLongitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (currentAttractions.length > 0 && location) {
+      navigateToNextAttraction();
+    }
+  }, [currentAttractions, location]);
+
+  if (loading || !location) {
+    return (
+      <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+        <View className="items-center justify-center flex-1">
+          <LottieView
+            source={animations.mapsLoading}
+            autoPlay
+            loop
+            className="w-full h-full"
+          />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+      <MapView
+        ref={mapRef}
+        className="flex-1"
+        initialRegion={{
+          latitude: location.latitude,
+          longitude: location.longitude,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+        customMapStyle={darkMode ? darkModeMapStyle : []}
+      >
+        <Marker coordinate={location}>
+          <Image
+            source={{ uri: profileImage || "default-profile-image-url" }}
+            className="w-12 h-12 rounded-full"
+          />
+        </Marker>
+        {otherUsersLocations.map((userLoc, idx) => (
+          <Marker
+            key={idx}
+            coordinate={{
+              latitude: userLoc.latitude,
+              longitude: userLoc.longitude,
+            }}
+          >
+            <Image
+              source={{
+                uri: userLoc.profileImage || "default-profile-image-url",
+              }}
+              className="w-12 h-12 border-2 rounded-full"
+            />
+          </Marker>
+        ))}
+      </MapView>
+      <SafeAreaView className="absolute top-0 left-0 right-0 z-10">
+        <LiveLocHeader darkMode={darkMode} />
+      </SafeAreaView>
+      <CenterButton mapRef={mapRef} location={location} darkMode={darkMode} />
+    </View>
+  );
+};
+
+export default TripStart;

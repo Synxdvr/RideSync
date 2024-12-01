@@ -50,6 +50,7 @@ const PlanLayout = () => {
       />
       <Stack.Screen name="suggest" options={{ headerShown: false }} />
       <Stack.Screen name="previewmap" options={{ headerShown: false }} />
+      <Stack.Screen name="tripstart" options={{ headerShown: false }} />
     </Stack>
   );
 };
