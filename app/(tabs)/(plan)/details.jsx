@@ -194,6 +194,15 @@ const Details = () => {
 
       console.log("Trip data saved successfully to Firestore.");
 
+      // Create Group Chat
+      console.log("Creating group chat...");
+      const groupChatRef = ref(database, "groupChats/");
+      const newGroupChat = {
+        groupName: parsedTripData.tripName || "",
+        members: [userId],
+        tripId: tripId, // Link trip ID to the group
+      };
+
       console.log("Saving unique days...");
       for (let i = 0; i < tempDays.length; i++) {
         const day = tempDays[i];
@@ -237,6 +246,20 @@ const Details = () => {
             createdAt: firestore.FieldValue.serverTimestamp(),
           });
         }
+
+        if (parsedTripData.image) {
+          newGroupChat.groupImg = parsedTripData.image;
+        }
+
+        // Push to Firebase Realtime Database
+        const newGroupChatRef = await push(groupChatRef, newGroupChat);
+        const groupId = newGroupChatRef.key; // Retrieve the group chat ID
+        console.log("Group chat created successfully with ID:", groupId);
+
+        // Link Group Chat ID to the Trip in Firestore
+        console.log("Linking group chat ID to the trip in Firestore...");
+        await tripRef.update({ groupChatId: groupId });
+        console.log("Group chat ID linked successfully to the trip.");
       }
 
       console.log("All days and attractions saved successfully.");

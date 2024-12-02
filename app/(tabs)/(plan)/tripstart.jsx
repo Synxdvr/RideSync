@@ -2,63 +2,31 @@ import React, { useState, useEffect, useRef, useContext } from "react";
 import { View, Image } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
-import { getDistance } from "geolib";
 import LottieView from "lottie-react-native";
-import { ref, set, onValue, off } from "firebase/database";
+import { get, ref, set, onValue } from "firebase/database";
 import { database } from "../../../lib/firebase";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import { DarkModeContext } from "../../../context/Darkmode";
 import animations from "../../../constants/animations";
 import darkModeMapStyle from "../../../constants/darkModeMap";
+import { CenterButton, LiveLocHeader } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CenterButton, LiveLocHeader } from "../../../components";
 import { useRoute } from "@react-navigation/native";
+import { getDistance } from "geolib";
 
 const TripStart = () => {
-  const route = useRoute();
-  const { tripId } = route.params;
   const { user, loading: authLoading } = useGlobalContext();
   const { darkMode } = useContext(DarkModeContext);
-
   const [location, setLocation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [otherUsersLocations, setOtherUsersLocations] = useState([]);
   const [currentAttractions, setCurrentAttractions] = useState([]);
+  const [groupMembers, setGroupMembers] = useState([]);
   const [profileImage, setProfileImage] = useState(null);
   const mapRef = useRef(null);
-
-  useEffect(() => {
-    console.log("tripId:", tripId);
-    if (authLoading) return;
-
-    // Fetch user profile and attractions
-    fetchProfileImage();
-    fetchTodaysAttractions();
-
-    // Watch user location
-    initLocationTracking();
-
-    // Fetch other group members' locations
-    fetchGroupMembersLocations();
-
-    return () => {
-      // Cleanup listeners
-      cleanupListeners();
-    };
-  }, [authLoading]);
-
-  const fetchProfileImage = async () => {
-    if (!user) return;
-    try {
-      const userDoc = await firestore().collection("users").doc(user.uid).get();
-      if (userDoc.exists) {
-        setProfileImage(userDoc.data().profileImage);
-      }
-    } catch (error) {
-      console.error("Error fetching profile image:", error.message);
-    }
-  };
+  const route = useRoute();
+  const { tripId } = route.params;
 
   const fetchTodaysAttractions = async () => {
     try {
@@ -104,18 +72,87 @@ const TripStart = () => {
       console.error("Error fetching today's attractions:", error.message);
     }
   };
+  const fetchGroupMembers = async (groupId) => {
+    if (!groupId) return;
 
-  const initLocationTracking = async () => {
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
+      const membersRef = ref(database, `groupChats/${groupId}/members`);
+      const snapshot = await get(membersRef);
+      const memberIds = snapshot.val();
+
+      if (Array.isArray(memberIds)) {
+        const fetchedMembers = await Promise.all(
+          memberIds.map(async (userId) => {
+            const userDoc = await firestore()
+              .collection("users")
+              .doc(userId)
+              .get();
+            if (userDoc.exists) {
+              const userData = userDoc.data();
+              return {
+                userId,
+                userName: `${userData.firstName} ${userData.lastName}`,
+                profileImage:
+                  userData.profileImage || "https://via.placeholder.com/50",
+              };
+            }
+            return { userId, userName: "Unknown User", profileImage: "" };
+          })
+        );
+        setGroupMembers(fetchedMembers.map((member) => member.userId));
+      } else {
+        setGroupMembers([]);
+      }
+    } catch (error) {
+      console.error("Error fetching group members:", error);
+    }
+  };
+
+  useEffect(() => {
+    console.log("tripId:", tripId);
+    if (authLoading) return;
+
+    const fetchProfileImage = async () => {
+      if (user) {
+        try {
+          const userDoc = await firestore()
+            .collection("users")
+            .doc(user.uid)
+            .get();
+          if (userDoc.exists) {
+            const userData = userDoc.data();
+            setProfileImage(userData.profileImage);
+          } else {
+            console.error("User document does not exist.");
+          }
+        } catch (error) {
+          console.error("Error fetching user profile image:", error);
+        }
+      } else {
+        console.error("User is not logged in.");
+      }
+    };
+
+    const fetchGroupChatId = async () => {
+      const tripDoc = await firestore().collection("trips").doc(tripId).get();
+      const groupChatId = tripDoc.data()?.groupChatId;
+      await fetchGroupMembers(groupChatId);
+    };
+
+    fetchProfileImage();
+    fetchGroupChatId();
+    fetchTodaysAttractions();
+
+    (async () => {
+      let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        console.error("Location permission denied");
+        console.error("Permission to access location was denied");
         setLoading(false);
         return;
       }
 
-      const loc = await Location.getCurrentPositionAsync({});
-      setLocation(loc.coords);
+      let location = await Location.getCurrentPositionAsync({});
+      setLocation(location.coords);
       setLoading(false);
 
       Location.watchPositionAsync(
@@ -129,101 +166,59 @@ const TripStart = () => {
           saveLocationToFirebase(newLocation.coords);
         }
       );
-    } catch (error) {
-      console.error("Error initializing location tracking:", error.message);
-    }
-  };
+    })();
+
+    const locationsRef = ref(database, "locations");
+    onValue(locationsRef, async (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        const locationsArray = await Promise.all(
+          Object.entries(data)
+            .filter(([userId]) => groupMembers.includes(userId)) // Filter by group members
+            .map(async ([userId, locationData]) => {
+              const userDoc = await firestore()
+                .collection("users")
+                .doc(userId)
+                .get();
+              if (userDoc.exists) {
+                const userData = userDoc.data();
+                return {
+                  ...locationData,
+                  profileImage: userData.profileImage,
+                };
+              }
+              return locationData;
+            })
+        );
+        setOtherUsersLocations(locationsArray);
+      }
+    });
+  }, [authLoading, user, groupMembers]);
 
   const saveLocationToFirebase = async (coords) => {
     if (!user) return;
+
+    const userId = user.uid;
     try {
-      await set(ref(database, `locations/${user.uid}`), {
+      await set(ref(database, "locations/" + userId), {
         latitude: coords.latitude,
         longitude: coords.longitude,
         timestamp: Date.now(),
       });
+      console.log("Location saved successfully:", coords);
     } catch (error) {
-      console.error("Error saving location:", error.message);
+      console.error("Error saving location:", error);
     }
   };
-
-  const fetchGroupMembersLocations = () => {
-    try {
-      firestore()
-        .collection("trips")
-        .doc(tripId)
-        .get()
-        .then((tripDoc) => {
-          const groupChatId = tripDoc.data()?.groupChatId;
-          if (!groupChatId) return;
-
-          const membersRef = ref(database, `groupChats/${groupChatId}/members`);
-          onValue(membersRef, (snapshot) => {
-            const memberIds = snapshot.val();
-            if (memberIds) {
-              const newLocations = [];
-              Object.keys(memberIds).forEach((memberId) => {
-                const locRef = ref(database, `locations/${memberId}`);
-                onValue(
-                  locRef,
-                  (locationSnapshot) => {
-                    const locationData = locationSnapshot.val();
-                    if (locationData?.latitude && locationData?.longitude) {
-                      newLocations.push({
-                        ...locationData,
-                        userId: memberId,
-                        profileImage: "",
-                      });
-                      setOtherUsersLocations([...newLocations]);
-                    }
-                  },
-                  { onlyOnce: false } // Keep listener open for live updates
-                );
-              });
-            }
-          });
-        });
-    } catch (error) {
-      console.error("Error fetching group members' locations:", error.message);
-    }
-  };
-
-  const cleanupListeners = () => {
-    // Remove all Firebase listeners to prevent memory leaks
-    off(ref(database, `locations`));
-  };
-
-  const navigateToNextAttraction = (index = 0) => {
-    if (!currentAttractions[index]) return;
-
-    const attraction = currentAttractions[index];
-    const distance = getDistance(location, {
-      latitude: attraction.placeLatitude,
-      longitude: attraction.placeLongitude,
-    });
-
-    if (distance < 50 && index + 1 < currentAttractions.length) {
-      navigateToNextAttraction(index + 1);
-    } else {
-      mapRef.current.animateToRegion({
-        latitude: attraction.placeLatitude,
-        longitude: attraction.placeLongitude,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-      });
-    }
-  };
-
-  useEffect(() => {
-    if (currentAttractions.length > 0 && location) {
-      navigateToNextAttraction();
-    }
-  }, [currentAttractions, location]);
 
   if (loading || !location) {
     return (
       <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
-        <View className="items-center justify-center flex-1">
+        <View
+          className={`items-center justify-center flex-1 ${
+            darkMode ? "bg-darkmode" : "bg-white"
+          }`}
+        >
           <LottieView
             source={animations.mapsLoading}
             autoPlay
@@ -240,6 +235,7 @@ const TripStart = () => {
       <MapView
         ref={mapRef}
         className="flex-1"
+        showsCompass={false}
         initialRegion={{
           latitude: location.latitude,
           longitude: location.longitude,
@@ -249,25 +245,37 @@ const TripStart = () => {
         customMapStyle={darkMode ? darkModeMapStyle : []}
       >
         <Marker coordinate={location}>
-          <Image
-            source={{ uri: profileImage || "default-profile-image-url" }}
-            className="w-12 h-12 rounded-full"
-          />
+          {profileImage ? (
+            <Image
+              source={{ uri: profileImage }}
+              className="w-12 h-12 rounded-full"
+            />
+          ) : (
+            <Image
+              source={require("../../../assets/images/exampleimage/1.png")}
+              className="w-12 h-12 rounded-full"
+            />
+          )}
         </Marker>
-        {otherUsersLocations.map((userLoc, idx) => (
+        {otherUsersLocations.map((userLocation, index) => (
           <Marker
-            key={idx}
+            key={index}
             coordinate={{
-              latitude: userLoc.latitude,
-              longitude: userLoc.longitude,
+              latitude: userLocation.latitude,
+              longitude: userLocation.longitude,
             }}
           >
-            <Image
-              source={{
-                uri: userLoc.profileImage || "default-profile-image-url",
-              }}
-              className="w-12 h-12 border-2 rounded-full"
-            />
+            {userLocation.profileImage ? (
+              <Image
+                source={{ uri: userLocation.profileImage }}
+                className="w-12 h-12 border-2 rounded-full"
+              />
+            ) : (
+              <Image
+                source={require("../../../assets/images/exampleimage/1.png")}
+                className="w-12 h-12 border-2 rounded-full"
+              />
+            )}
           </Marker>
         ))}
       </MapView>
