@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import { View, Image } from "react-native";
 import MapView, { Marker } from "react-native-maps";
+import MapViewDirections from "react-native-maps-directions";
 import * as Location from "expo-location";
 import LottieView from "lottie-react-native";
 import { get, ref, set, onValue } from "firebase/database";
@@ -15,6 +16,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { getDistance } from "geolib";
 
+const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+
 const TripStart = () => {
   const { user, loading: authLoading } = useGlobalContext();
   const { darkMode } = useContext(DarkModeContext);
@@ -22,12 +25,17 @@ const TripStart = () => {
   const [loading, setLoading] = useState(true);
   const [otherUsersLocations, setOtherUsersLocations] = useState([]);
   const [currentAttractions, setCurrentAttractions] = useState([]);
+  const [currentDestination, setCurrentDestination] = useState(null); // Added state for the current destination.
+  const [destinationIndex, setDestinationIndex] = useState(0); // Added index to track the current attraction.
+  const [distanceToDestination, setDistanceToDestination] = useState(0); // Added state for distance to destination.
+  const [nextRouteReady, setNextRouteReady] = useState(false); // Added for "End Route"
   const [groupMembers, setGroupMembers] = useState([]);
   const [profileImage, setProfileImage] = useState(null);
   const mapRef = useRef(null);
   const route = useRoute();
   const { tripId } = route.params;
 
+  //FETCH TODAYS ATTRACTIONS and GROUP MEMBER'S LOCATION
   const fetchTodaysAttractions = async () => {
     try {
       const today = new Date(); // Get today's date as a Date object
@@ -107,7 +115,6 @@ const TripStart = () => {
       console.error("Error fetching group members:", error);
     }
   };
-
   useEffect(() => {
     console.log("tripId:", tripId);
     if (authLoading) return;
@@ -211,6 +218,33 @@ const TripStart = () => {
     }
   };
 
+  //LIVE NAVIGATION
+  // const geocodeAddress = async (address) => {
+  //   let results = await Location.geocodeAsync(address);
+  //   if (results && results.length > 0) {
+  //     return {
+  //       latitude: results[0].latitude,
+  //       longitude: results[0].longitude,
+  //     };
+  //   } else {
+  //     console.error("Geocoding failed for address:", address);
+  //     return null;
+  //   }
+  // };
+  // useEffect(() => {
+  //   const setupInitialDestination = async () => {
+  //     if (currentAttractions.length > 0) {
+  //       const firstAttraction = currentAttractions[0];
+  //       const coords = await geocodeAddress(firstAttraction.placeAddress);
+  //       setCurrentDestination(coords);
+  //     }
+  //   };
+
+  //   if (currentAttractions.length > 0) {
+  //     setupInitialDestination();
+  //   }
+  // }, [currentAttractions]);
+  //FRONTEND
   if (loading || !location) {
     return (
       <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
@@ -233,6 +267,7 @@ const TripStart = () => {
   return (
     <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <MapView
+        apikey={GOOGLE_MAPS_APIKEY}
         ref={mapRef}
         className="flex-1"
         showsCompass={false}
@@ -279,9 +314,7 @@ const TripStart = () => {
           </Marker>
         ))}
       </MapView>
-      <SafeAreaView className="absolute top-0 left-0 right-0 z-10">
-        <LiveLocHeader darkMode={darkMode} />
-      </SafeAreaView>
+      <SafeAreaView className="absolute top-0 left-0 right-0 z-10"></SafeAreaView>
       <CenterButton mapRef={mapRef} location={location} darkMode={darkMode} />
     </View>
   );
