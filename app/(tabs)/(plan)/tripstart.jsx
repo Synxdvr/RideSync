@@ -15,6 +15,7 @@ import firestore from "@react-native-firebase/firestore";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { getDistance } from "geolib";
+import Geocoder from "react-native-geocoding";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
@@ -36,6 +37,7 @@ const TripStart = () => {
   const { tripId } = route.params;
 
   //FETCH TODAYS ATTRACTIONS and GROUP MEMBER'S LOCATION
+  //Fetch Attraction
   const fetchTodaysAttractions = async () => {
     try {
       const today = new Date(); // Get today's date as a Date object
@@ -68,8 +70,16 @@ const TripStart = () => {
               id: doc.id,
               ...doc.data(),
             }));
-            console.log("Today's attractions:", attractions);
-            setCurrentAttractions(attractions);
+            console.log("Today's attractions before geocoding:", attractions);
+
+            const attractionsWithLatLng = await geocodeAddress(attractions);
+
+            console.log(
+              "Today's attractions with Lat/Lng:",
+              attractionsWithLatLng
+            );
+
+            setCurrentAttractions(attractionsWithLatLng);
             break;
           }
         } else {
@@ -80,6 +90,44 @@ const TripStart = () => {
       console.error("Error fetching today's attractions:", error.message);
     }
   };
+  //Convert Address to Lat and Long
+  const geocodeAddress = async (attractions) => {
+    const updatedAttractions = await Promise.all(
+      attractions.map(async (attraction) => {
+        try {
+          const response = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
+              attraction.placeAddress
+            )}&key=AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY`
+          );
+          const data = await response.json();
+
+          if (data.status === "OK") {
+            const location = data.results[0].geometry.location;
+            return {
+              ...attraction,
+              latitude: location.lat,
+              longitude: location.lng,
+            };
+          } else {
+            console.warn(
+              `Geocoding failed for address: ${attraction.placeAddress}, status: ${data.status}`
+            );
+            return attraction; // Return the original attraction if geocoding fails
+          }
+        } catch (error) {
+          console.error(
+            `Error geocoding address: ${attraction.placeAddress}`,
+            error.message
+          );
+          return attraction; // Return the original attraction if an error occurs
+        }
+      })
+    );
+
+    return updatedAttractions;
+  };
+  //Fetch Group Members
   const fetchGroupMembers = async (groupId) => {
     if (!groupId) return;
 
@@ -217,33 +265,6 @@ const TripStart = () => {
       console.error("Error saving location:", error);
     }
   };
-
-  //LIVE NAVIGATION
-  // const geocodeAddress = async (address) => {
-  //   let results = await Location.geocodeAsync(address);
-  //   if (results && results.length > 0) {
-  //     return {
-  //       latitude: results[0].latitude,
-  //       longitude: results[0].longitude,
-  //     };
-  //   } else {
-  //     console.error("Geocoding failed for address:", address);
-  //     return null;
-  //   }
-  // };
-  // useEffect(() => {
-  //   const setupInitialDestination = async () => {
-  //     if (currentAttractions.length > 0) {
-  //       const firstAttraction = currentAttractions[0];
-  //       const coords = await geocodeAddress(firstAttraction.placeAddress);
-  //       setCurrentDestination(coords);
-  //     }
-  //   };
-
-  //   if (currentAttractions.length > 0) {
-  //     setupInitialDestination();
-  //   }
-  // }, [currentAttractions]);
   //FRONTEND
   if (loading || !location) {
     return (
@@ -312,6 +333,18 @@ const TripStart = () => {
               />
             )}
           </Marker>
+        ))}
+        {/* Today's attractions markers */}
+        {currentAttractions.map((attraction, index) => (
+          <Marker
+            key={attraction.id}
+            coordinate={{
+              latitude: attraction.latitude,
+              longitude: attraction.longitude,
+            }}
+            title={attraction.placeName}
+            description={attraction.placeAddress}
+          ></Marker>
         ))}
       </MapView>
       <SafeAreaView className="absolute top-0 left-0 right-0 z-10"></SafeAreaView>
