@@ -64,9 +64,9 @@ const EventDetails = () => {
         // Add the user to the group chat
         currentMembers.push(userId);
         await set(membersRef, currentMembers);
-        Alert.alert("Success", "You have joined the chat!");
+        Alert.alert("Success", "You have joined the Event!");
       } else {
-        Alert.alert("Info", "You are already a member of this chat.");
+        Alert.alert("Info", "You are already a member of this Event.");
       }
     } catch (error) {
       console.error("Error joining chat:", error);
