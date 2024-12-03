@@ -16,9 +16,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { getDistance } from "geolib";
 import Geocoder from "react-native-geocoding";
-import NavDrawer from "../../../components/NavDrawer";
+import NavDrawer2 from "../../../components/NavDrawer2";
 import TurnDrawer from "../../../components/TurnDrawer";
 import NavCenterButton from "../../../components/NavCenterButton";
+import * as Speech from "expo-speech";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
@@ -40,6 +41,7 @@ const TripStart = () => {
   const [region, setRegion] = useState(null); // Region for the map
   const [strokeWidth, setStrokeWidth] = useState(6); // Default stroke width
   const [heading, setHeading] = useState(0); // Heading for the user's current direction
+  const locationSubscription = useRef(null); // To track the subscription globally
 
   const mapRef = useRef(null);
   const route = useRoute();
@@ -245,6 +247,7 @@ const TripStart = () => {
       let location = await Location.getCurrentPositionAsync({});
       setLocation(location.coords);
 
+      // Set initial region for the map
       const initialRegion = {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
@@ -253,7 +256,7 @@ const TripStart = () => {
       };
       setRegion(initialRegion);
 
-      // Animate camera if mapRef is available
+      // Animate camera to initial location if mapRef exists
       if (mapRef.current) {
         mapRef.current.animateCamera({
           center: {
@@ -266,10 +269,12 @@ const TripStart = () => {
           zoom: 18,
         });
       }
+
+      // Loading complete
       setLoading(false);
 
       // Start watching location
-      await Location.watchPositionAsync(
+      const subscription = await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.Highest,
           timeInterval: 10000,
@@ -279,6 +284,7 @@ const TripStart = () => {
           setLocation(newLocation.coords);
           saveLocationToFirebase(newLocation.coords);
 
+          // Animate camera to new location if mapRef exists
           if (mapRef.current) {
             mapRef.current.animateCamera({
               center: {
@@ -292,11 +298,16 @@ const TripStart = () => {
           }
         }
       );
+
+      // Save subscription for cleanup
+      locationSubscription.current = subscription;
     } catch (error) {
       console.error("Error initializing and watching location:", error);
       setLoading(false);
     }
   };
+
+  let firebaseListener;
 
   useEffect(() => {
     console.log("tripId:", tripId);
@@ -329,12 +340,8 @@ const TripStart = () => {
       await fetchGroupMembers(groupChatId);
     };
 
-    fetchProfileImage();
-    fetchGroupChatId();
-    fetchTodaysAttractions();
-    initializeAndWatchLocation();
     const locationsRef = ref(database, "locations");
-    onValue(locationsRef, async (snapshot) => {
+    firebaseListener = onValue(locationsRef, async (snapshot) => {
       const data = snapshot.val();
       if (data) {
         const locationsArray = await Promise.all(
@@ -358,6 +365,20 @@ const TripStart = () => {
         setOtherUsersLocations(locationsArray);
       }
     });
+
+    fetchProfileImage();
+    fetchGroupChatId();
+    fetchTodaysAttractions();
+    initializeAndWatchLocation();
+
+    // Cleanup function
+    return () => {
+      console.log("Cleaning up Firebase listener");
+      firebaseListener && onValue(locationsRef, null); // Call the listener removal function
+      console.log("Cleaning up location watcher");
+      locationSubscription.current && locationSubscription.current.remove(); // Stop location updates
+      Speech.stop();
+    };
   }, [authLoading, user, groupMembers]);
 
   const saveLocationToFirebase = async (coords) => {
@@ -474,7 +495,7 @@ const TripStart = () => {
               />
             )}
         </MapView>
-        <NavDrawer
+        <NavDrawer2
           distance={distanceToDestination}
           duration={duration}
           eta={eta}
