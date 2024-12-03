@@ -16,6 +16,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { getDistance } from "geolib";
 import Geocoder from "react-native-geocoding";
+import NavDrawer from "../../../components/NavDrawer";
+import TurnDrawer from "../../../components/TurnDrawer";
+import NavCenterButton from "../../../components/NavCenterButton";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
