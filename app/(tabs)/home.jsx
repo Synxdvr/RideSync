@@ -434,6 +434,7 @@ const Home = () => {
                 <View className="w-full h-32 p-4 mt-4 border rounded-lg border-primary">
                   <TextInput
                     placeholder="What's on your mind?"
+                    maxLength={300}
                     placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
                     multiline
                     textAlignVertical="top"
@@ -449,6 +450,7 @@ const Home = () => {
                   <View className="flex-row items-center w-1/2 p-2 border rounded-lg border-primary">
                     <TextInput
                       placeholder="Add place"
+                      maxLength={30}
                       placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
                       onChangeText={setLocation}
                       className={`flex-1 h-5 text-base text-gray-700 font-sregular ${
