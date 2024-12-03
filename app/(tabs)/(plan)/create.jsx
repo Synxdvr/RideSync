@@ -174,6 +174,7 @@ const Create = () => {
           }`}
           value={tripName}
           onChangeText={setTripName}
+          maxLength={30}
         />
         {/* Start Date Input */}
         <Text
@@ -261,6 +262,7 @@ const Create = () => {
             </Text>
             <TextInput
               className={`px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top ${darkMode ? "text-white" : "text-black"}`}
+              maxLength={500}
               value={description}
               onChangeText={setDescription}
               multiline

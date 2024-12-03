@@ -183,6 +183,7 @@ const EditProfile = () => {
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="First Name"
+                maxLength={100}
                 className={`flex-1 p-2 mr-2 border border-gray-300 rounded font-sregular ${
                   darkMode ? "text-white" : "text-black"
                 }`}
@@ -191,6 +192,7 @@ const EditProfile = () => {
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder="Last Name"
+                maxLength={100}
                 className={`flex-1 p-2 border border-gray-300 rounded font-sregular ${
                   darkMode ? "text-white" : "text-black"
                 }`}
