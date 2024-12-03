@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { View, Image } from "react-native";
-import MapView, { Marker } from "react-native-maps";
+import { View, Image, StyleSheet } from "react-native";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import MapViewDirections from "react-native-maps-directions";
 import * as Location from "expo-location";
 import LottieView from "lottie-react-native";
@@ -27,11 +27,17 @@ const TripStart = () => {
   const [otherUsersLocations, setOtherUsersLocations] = useState([]);
   const [currentAttractions, setCurrentAttractions] = useState([]);
   const [currentDestination, setCurrentDestination] = useState(null); // Added state for the current destination.
-  const [destinationIndex, setDestinationIndex] = useState(0); // Added index to track the current attraction.
-  const [distanceToDestination, setDistanceToDestination] = useState(0); // Added state for distance to destination.
-  const [nextRouteReady, setNextRouteReady] = useState(false); // Added for "End Route"
-  const [groupMembers, setGroupMembers] = useState([]);
+  const [destinationIndex, setDestinationIndex] = useState(0); // Index for navigation
+  const [distanceToDestination, setDistanceToDestination] = useState(0);
+  const [duration, setDuration] = useState(""); // Duration to the next attraction
+  const [eta, setEta] = useState(""); // ETA for the next attraction
   const [profileImage, setProfileImage] = useState(null);
+  const [groupMembers, setGroupMembers] = useState([]);
+  const [routeWaypoints, setRouteWaypoints] = useState([]); // For checkpoints
+  const [region, setRegion] = useState(null); // Region for the map
+  const [strokeWidth, setStrokeWidth] = useState(6); // Default stroke width
+  const [heading, setHeading] = useState(0); // Heading for the user's current direction
+
   const mapRef = useRef(null);
   const route = useRoute();
   const { tripId } = route.params;
@@ -80,6 +86,7 @@ const TripStart = () => {
             );
 
             setCurrentAttractions(attractionsWithLatLng);
+            prepareNavigationRoute(attractionsWithLatLng);
             break;
           }
         } else {
@@ -127,6 +134,49 @@ const TripStart = () => {
 
     return updatedAttractions;
   };
+  //Calculate ETA
+  const calculateEta = (duration) => {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + Math.round(duration));
+    return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+  //Format Duration
+  const formatDuration = (duration) => {
+    const roundedDuration = Math.round(duration);
+    if (roundedDuration >= 60) {
+      const hours = Math.floor(roundedDuration / 60);
+      const minutes = roundedDuration % 60;
+      return `${hours} hr ${minutes} min`;
+    }
+    return `${roundedDuration} min`;
+  };
+
+  //Define Navigation
+  const prepareNavigationRoute = (attractions) => {
+    if (attractions.length < 2) {
+      console.error("At least two attractions are required for navigation.");
+      return;
+    }
+
+    const lastAttraction = attractions[attractions.length - 1];
+
+    // Validate latitude and longitude
+    if (lastAttraction && lastAttraction.latitude && lastAttraction.longitude) {
+      setCurrentDestination({
+        latitude: lastAttraction.latitude,
+        longitude: lastAttraction.longitude,
+      }); // Set final destination
+    } else {
+      console.error("Invalid destination latitude or longitude");
+    }
+
+    const waypoints = attractions.slice(0, -1).map((checkpoint) => ({
+      latitude: checkpoint.latitude,
+      longitude: checkpoint.longitude,
+    }));
+    setRouteWaypoints(waypoints); // Save checkpoints (waypoints)
+  };
+
   //Fetch Group Members
   const fetchGroupMembers = async (groupId) => {
     if (!groupId) return;
@@ -163,6 +213,88 @@ const TripStart = () => {
       console.error("Error fetching group members:", error);
     }
   };
+
+  //Handle Region Change
+  const handleRegionChangeComplete = (newRegion) => {
+    // Calculate the zoom level based on longitudeDelta
+    const zoomLevel = Math.log2(
+      360 * (newRegion.width / 256 / newRegion.longitudeDelta)
+    );
+
+    // Adjust the stroke width based on the zoom level
+    if (zoomLevel > 15) {
+      setStrokeWidth(20); // Wider line for closer zoom
+    } else {
+      setStrokeWidth(5); // Narrower line for distant zoom
+    }
+  };
+
+  const initializeAndWatchLocation = async () => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        console.error("Permission to access location was denied");
+        setLoading(false);
+        return;
+      }
+
+      // Get current location
+      let location = await Location.getCurrentPositionAsync({});
+      setLocation(location.coords);
+
+      const initialRegion = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        latitudeDelta: 0.01, // Adjust for zoom level
+        longitudeDelta: 0.01,
+      };
+      setRegion(initialRegion);
+
+      // Animate camera if mapRef is available
+      if (mapRef.current) {
+        mapRef.current.animateCamera({
+          center: {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          },
+          pitch: 50,
+          heading: location.coords.heading || 0,
+          altitude: 1000,
+          zoom: 18,
+        });
+      }
+      setLoading(false);
+
+      // Start watching location
+      await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.Highest,
+          timeInterval: 10000,
+          distanceInterval: 10,
+        },
+        (newLocation) => {
+          setLocation(newLocation.coords);
+          saveLocationToFirebase(newLocation.coords);
+
+          if (mapRef.current) {
+            mapRef.current.animateCamera({
+              center: {
+                latitude: newLocation.coords.latitude,
+                longitude: newLocation.coords.longitude,
+              },
+              heading: newLocation.coords.heading || 0,
+              pitch: 50,
+              zoom: 18,
+            });
+          }
+        }
+      );
+    } catch (error) {
+      console.error("Error initializing and watching location:", error);
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     console.log("tripId:", tripId);
     if (authLoading) return;
@@ -197,32 +329,7 @@ const TripStart = () => {
     fetchProfileImage();
     fetchGroupChatId();
     fetchTodaysAttractions();
-
-    (async () => {
-      let { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        console.error("Permission to access location was denied");
-        setLoading(false);
-        return;
-      }
-
-      let location = await Location.getCurrentPositionAsync({});
-      setLocation(location.coords);
-      setLoading(false);
-
-      Location.watchPositionAsync(
-        {
-          accuracy: Location.Accuracy.Highest,
-          timeInterval: 10000,
-          distanceInterval: 10,
-        },
-        (newLocation) => {
-          setLocation(newLocation.coords);
-          saveLocationToFirebase(newLocation.coords);
-        }
-      );
-    })();
-
+    initializeAndWatchLocation();
     const locationsRef = ref(database, "locations");
     onValue(locationsRef, async (snapshot) => {
       const data = snapshot.val();
@@ -287,68 +394,107 @@ const TripStart = () => {
 
   return (
     <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
-      <MapView
-        apikey={GOOGLE_MAPS_APIKEY}
-        ref={mapRef}
-        className="flex-1"
-        showsCompass={false}
-        initialRegion={{
-          latitude: location.latitude,
-          longitude: location.longitude,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
-        }}
-        customMapStyle={darkMode ? darkModeMapStyle : []}
-      >
-        <Marker coordinate={location}>
-          {profileImage ? (
-            <Image
-              source={{ uri: profileImage }}
-              className="w-12 h-12 rounded-full"
-            />
-          ) : (
-            <Image
-              source={require("../../../assets/images/exampleimage/1.png")}
-              className="w-12 h-12 rounded-full"
-            />
-          )}
-        </Marker>
-        {otherUsersLocations.map((userLocation, index) => (
-          <Marker
-            key={index}
-            coordinate={{
-              latitude: userLocation.latitude,
-              longitude: userLocation.longitude,
-            }}
-          >
-            {userLocation.profileImage ? (
+      {/* New Stuff */}
+      <>
+        <MapView
+          style={{ ...StyleSheet.absoluteFillObject }}
+          ref={mapRef}
+          provider={PROVIDER_GOOGLE}
+          initialRegion={region}
+          showsUserLocation={true}
+          showsMyLocationButton={false}
+          rotateEnabled={true}
+          showsCompass={false}
+          pitchEnabled={false}
+          heading={heading}
+          customMapStyle={darkMode ? darkModeMapStyle : []}
+          onRegionChangeComplete={handleRegionChangeComplete}
+        >
+          {/* Self markers */}
+          <Marker coordinate={location}>
+            {profileImage ? (
               <Image
-                source={{ uri: userLocation.profileImage }}
-                className="w-12 h-12 border-2 rounded-full"
+                source={{ uri: profileImage }}
+                className="w-12 h-12 rounded-full"
               />
             ) : (
               <Image
                 source={require("../../../assets/images/exampleimage/1.png")}
-                className="w-12 h-12 border-2 rounded-full"
+                className="w-12 h-12 rounded-full"
               />
             )}
           </Marker>
-        ))}
-        {/* Today's attractions markers */}
-        {currentAttractions.map((attraction, index) => (
-          <Marker
-            key={attraction.id}
-            coordinate={{
-              latitude: attraction.latitude,
-              longitude: attraction.longitude,
-            }}
-            title={attraction.placeName}
-            description={attraction.placeAddress}
-          ></Marker>
-        ))}
-      </MapView>
-      <SafeAreaView className="absolute top-0 left-0 right-0 z-10"></SafeAreaView>
-      <CenterButton mapRef={mapRef} location={location} darkMode={darkMode} />
+          {/* Group member markers */}
+          {otherUsersLocations.map((userLocation, index) => (
+            <Marker
+              key={index}
+              coordinate={{
+                latitude: userLocation.latitude,
+                longitude: userLocation.longitude,
+              }}
+            >
+              {userLocation.profileImage ? (
+                <Image
+                  source={{ uri: userLocation.profileImage }}
+                  className="w-12 h-12 border-2 rounded-full"
+                />
+              ) : (
+                <Image
+                  source={require("../../../assets/images/exampleimage/1.png")}
+                  className="w-12 h-12 border-2 rounded-full"
+                />
+              )}
+            </Marker>
+          ))}
+          {currentDestination &&
+            currentDestination.latitude &&
+            currentDestination.longitude && (
+              <MapViewDirections
+                origin={{
+                  latitude: location.latitude,
+                  longitude: location.longitude,
+                }}
+                destination={{
+                  latitude: currentDestination.latitude,
+                  longitude: currentDestination.longitude,
+                }}
+                waypoints={routeWaypoints} // Use checkpoints as waypoints
+                apikey={GOOGLE_MAPS_APIKEY}
+                strokeWidth={strokeWidth}
+                strokeColor="blue"
+                onReady={(result) => {
+                  setDistanceToDestination(result.distance);
+                  setDuration(formatDuration(result.duration));
+                  setEta(calculateEta(result.duration));
+                }}
+                onEnd={() => console.log("Navigation complete!")}
+              />
+            )}
+        </MapView>
+        <NavDrawer
+          distance={distanceToDestination}
+          duration={duration}
+          eta={eta}
+        />
+        <TurnDrawer
+          origin={region}
+          destination={
+            currentDestination &&
+            currentDestination.latitude &&
+            currentDestination.longitude
+              ? {
+                  latitude: currentDestination.latitude,
+                  longitude: currentDestination.longitude,
+                }
+              : null // Or handle invalid data gracefully
+          }
+        />
+        <NavCenterButton
+          mapRef={mapRef}
+          location={region}
+          darkMode={darkMode}
+        />
+      </>
     </View>
   );
 };
