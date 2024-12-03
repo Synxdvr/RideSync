@@ -17,52 +17,12 @@ const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
 const PreviewMap = () => {
   const { darkMode } = useContext(DarkModeContext);
-  const { attractions, tripName, tripImage, tripStart } =
-    useLocalSearchParams();
+  const { attractions, tripName } = useLocalSearchParams();
   const parsedAttractions = JSON.parse(attractions);
   const [locations, setLocations] = useState([]);
   const [initialRegion, setInitialRegion] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
   const [tripId, setTripId] = useState(null);
-
-  const fetchTripIdFromFirestore = async (tripName, userId, tripStart) => {
-    try {
-      const tripQuery = await firestore()
-        .collection("trips")
-        .where("tripName", "==", tripName)
-        .where("userId", "==", userId)
-        .where("startDate", "==", tripStart)
-        .limit(1)
-        .get();
-
-      if (!tripQuery.empty) {
-        const tripDoc = tripQuery.docs[0];
-        return tripDoc.id;
-      } else {
-        console.error("No trip found with the specified name and userId.");
-        return null;
-      }
-    } catch (error) {
-      console.error("Error fetching tripId from Firestore:", error);
-      return null;
-    }
-  };
-
-  // Fetch tripId
-  useEffect(() => {
-    const fetchTripId = async () => {
-      const userId = auth().currentUser?.uid;
-      if (!userId) {
-        console.error("No authenticated user found");
-        return;
-      }
-
-      const id = await fetchTripIdFromFirestore(tripName, userId);
-      setTripId(id);
-    };
-
-    fetchTripId();
-  }, [tripName]);
 
   useEffect(() => {
     const fetchLatLng = async () => {
@@ -168,37 +128,7 @@ const PreviewMap = () => {
   }, []);
 
   const handleDone = async () => {
-    if (!tripName) {
-      console.error("Trip Name is missing");
-      return;
-    }
-
-    const userId = auth().currentUser?.uid;
-    if (!userId) {
-      console.error("No authenticated user found");
-      return;
-    }
-
-    try {
-      const groupChatRef = ref(database, "groupChats/");
-      const newGroupChat = {
-        groupName: tripName,
-        members: [userId],
-        tripId: tripId,
-      };
-
-      // Only include the image if it exists
-      if (tripImage) {
-        newGroupChat.groupImg = tripImage;
-      }
-
-      await push(groupChatRef, newGroupChat);
-
-      console.log("Group chat created successfully!");
-      router.replace("plan");
-    } catch (error) {
-      console.error("Error creating group chat:", error);
-    }
+    router.replace("plan");
   };
 
   const mapStyle = useMemo(

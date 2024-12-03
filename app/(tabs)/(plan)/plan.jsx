@@ -181,8 +181,36 @@ const Plan = () => {
 
   const deleteTrip = async (tripId) => {
     try {
-      await firestore().collection("trips").doc(tripId).delete();
+      const tripRef = firestore().collection("trips").doc(tripId);
+
+      // Fetch all 'days' documents within the trip
+      const daysSnapshot = await tripRef.collection("days").get();
+
+      for (const dayDoc of daysSnapshot.docs) {
+        const dayRef = tripRef.collection("days").doc(dayDoc.id);
+
+        // Fetch all 'attractions' documents within the day
+        const attractionsSnapshot = await dayRef
+          .collection("attractions")
+          .get();
+
+        // Delete each 'attraction' document
+        const attractionBatch = firestore().batch();
+        attractionsSnapshot.docs.forEach((attractionDoc) => {
+          attractionBatch.delete(attractionDoc.ref);
+        });
+        await attractionBatch.commit(); // Commit the batch for 'attractions'
+
+        // Delete the 'day' document
+        await dayRef.delete();
+      }
+
+      // Delete the main 'trip' document
+      await tripRef.delete();
+
+      // Update the UI or state
       setTrips((prevTrips) => prevTrips.filter((trip) => trip.id !== tripId));
+      console.log("Trip and its sub-collections deleted successfully.");
     } catch (error) {
       console.error("Error deleting trip:", error);
     }

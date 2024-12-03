@@ -19,6 +19,7 @@ const EmailSettings = () => {
   const [password, setPassword] = useState(""); // Password state for re-authentication
   const [verificationSent, setVerificationSent] = useState(false);
   const navigation = useNavigation(); // Navigation
+  const [emailDisabled, setEmailDisabled] = useState(false); // Disable email input once verification is sent
 
   const isValidEmail = (email) => /\S+@\S+\.\S+/.test(email);
 
@@ -129,7 +130,8 @@ const EmailSettings = () => {
             </TouchableOpacity>
             {verificationSent && (
               <Text className="text-center text-green-500">
-                Verification email sent. Please check your inbox.
+                Verification email sent. Please check your inbox. Press "Update
+                Email" after verification.
               </Text>
             )}
 

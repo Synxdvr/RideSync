@@ -12,6 +12,7 @@ import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { DarkModeContext } from "../../../context/Darkmode";
 import firestore from "@react-native-firebase/firestore";
 import { useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 
 const List = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -20,6 +21,7 @@ const List = () => {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentDay, setCurrentDay] = useState(1);
+  const navigation = useNavigation();
 
   useEffect(() => {
     if (tripId) fetchLocations();
@@ -59,6 +61,11 @@ const List = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const goToTripStart = () => {
+    console.log("Navigating to List screen with tripId:", tripId);
+    navigation.navigate("tripstart", { tripId }); // Use the name of your List route
   };
 
   const renderDayNavigation = () => (
@@ -179,8 +186,11 @@ const List = () => {
         {renderDayNavigation()}
         {renderAttractionCards()}
       </ScrollView>
-      <TouchableOpacity className="items-center py-5 mt-5 mr-2 mb-2 border rounded-lg px-28 border-primary">
-        <Text className="font-sbold text-primary">Next</Text>
+      <TouchableOpacity
+        className="items-center py-5 mt-5 mr-2 mb-2 border rounded-lg px-28 border-primary"
+        onPress={goToTripStart}
+      >
+        <Text className="font-sbold text-primary">Start</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

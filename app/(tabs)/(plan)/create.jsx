@@ -260,7 +260,7 @@ const Create = () => {
               Description
             </Text>
             <TextInput
-              className="px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top"
+              className={`px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top ${darkMode ? "text-white" : "text-black"}`}
               value={description}
               onChangeText={setDescription}
               multiline

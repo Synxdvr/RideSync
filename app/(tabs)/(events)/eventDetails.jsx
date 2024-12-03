@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MapView, { Marker } from "react-native-maps";
@@ -15,6 +16,9 @@ import { DarkModeContext } from "../../../context/Darkmode";
 import firestore from "@react-native-firebase/firestore";
 import animations from "../../../constants/animations";
 import LottieView from "lottie-react-native";
+import { database } from "../../../lib/firebase";
+import auth from "@react-native-firebase/auth";
+import { ref, get, set } from "firebase/database";
 
 const EventDetails = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -22,6 +26,53 @@ const EventDetails = () => {
   const [loading, setLoading] = useState(true);
   const route = useRoute();
   const { id } = route.params || {};
+
+  const joinChat = async () => {
+    const userId = auth().currentUser?.uid;
+    if (!userId) {
+      console.error("No authenticated user found");
+      return;
+    }
+
+    const groupChatId = eventData.groupChatId; // Retrieve from event data
+    if (!groupChatId) {
+      Alert.alert("Error", "No group chat associated with this event.");
+      return;
+    }
+
+    try {
+      const groupChatRef = ref(database, `groupChats/${groupChatId}`);
+      const group = await get(groupChatRef);
+      if (!group.exists()) {
+        Alert.alert("Error", "Group chat does not exist.");
+        return;
+      }
+
+      //fetch members
+      const membersRef = ref(database, `groupChats/${groupChatId}/members`);
+      const snapshot = await get(membersRef);
+      let currentMembers = snapshot.val() || [];
+
+      // Check if the group chat already has 10 members
+      if (currentMembers.length >= 10) {
+        Alert.alert("Error", "The group chat is full. Cannot join.");
+        return;
+      }
+
+      // Check if the user is already a member
+      if (!currentMembers.includes(userId)) {
+        // Add the user to the group chat
+        currentMembers.push(userId);
+        await set(membersRef, currentMembers);
+        Alert.alert("Success", "You have joined the Event!");
+      } else {
+        Alert.alert("Info", "You are already a member of this Event.");
+      }
+    } catch (error) {
+      console.error("Error joining chat:", error);
+      Alert.alert("Error", "Failed to join the chat.");
+    }
+  };
 
   const formatDate = (timestamp) => {
     if (timestamp && timestamp._seconds) {
@@ -89,6 +140,7 @@ const EventDetails = () => {
                 image: data.image ? { uri: data.image } : eventImage,
                 firstPlace,
                 lastPlace,
+                groupChatId: data.groupChatId,
                 location: data.location || {
                   latitude: 0,
                   longitude: 0,
@@ -211,7 +263,9 @@ const EventDetails = () => {
         </View>
         <View className="flex-row justify-around mx-2 mt-10">
           <TouchableOpacity className="bg-primary px-16 py-0.5 rounded-full justify-center">
-            <Text className="text-lg text-white font-sbold">Join</Text>
+            <Text className="text-lg text-white font-sbold" onPress={joinChat}>
+              Join
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
