@@ -7,7 +7,7 @@ import * as Speech from "expo-speech";
 const handleEndRoute = () => {
   Speech.stop();
   Speech.speak("");
-  router.push("plan");
+  router.back();
 };
 
 const NavDrawer2 = ({ distance, duration, eta }) => {
