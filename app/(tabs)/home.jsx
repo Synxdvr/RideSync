@@ -241,13 +241,14 @@ const Home = () => {
                         top: 35,
                         left: 0, // Align dropdown options with the left side
                         backgroundColor: darkMode
-                          ? "#444"
-                          : "rgba(255, 255, 255, 0.8)",
+                          ? "rgba(66, 68, 68, 0.9)"
+                          : "rgba(255, 255, 255, 0.9)",
                         borderRadius: 5,
                         borderWidth: 1,
                         borderColor: darkMode ? "#555" : "#ddd",
                         paddingVertical: 5,
                         zIndex: 101,
+                        width: 100,
                       }}
                     >
                       <TouchableOpacity
@@ -256,8 +257,10 @@ const Home = () => {
                           setDropdownVisible(false);
                         }}
                         style={{
-                          paddingVertical: 10,
-                          paddingHorizontal: 15,
+                          paddingVertical: 5,
+                          paddingHorizontal: 10,
+                          borderBottomWidth: 0.5,
+                          borderBottomColor: darkMode ? "#555" : "#ddd",
                         }}
                       >
                         <Text
@@ -275,8 +278,8 @@ const Home = () => {
                           setDropdownVisible(false);
                         }}
                         style={{
-                          paddingVertical: 10,
-                          paddingHorizontal: 15,
+                          paddingVertical: 5,
+                          paddingHorizontal: 10,
                         }}
                       >
                         <Text
