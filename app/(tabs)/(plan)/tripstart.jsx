@@ -156,28 +156,42 @@ const TripStart = () => {
 
   //Define Navigation
   const prepareNavigationRoute = (attractions) => {
-    if (attractions.length < 2) {
-      console.error("At least two attractions are required for navigation.");
-      return;
-    }
+    if (attractions.length >= 2) {
+      const lastAttraction = attractions[attractions.length - 1];
 
-    const lastAttraction = attractions[attractions.length - 1];
+      // Validate latitude and longitude
+      if (
+        lastAttraction &&
+        lastAttraction.latitude &&
+        lastAttraction.longitude
+      ) {
+        setCurrentDestination({
+          latitude: lastAttraction.latitude,
+          longitude: lastAttraction.longitude,
+        }); // Set final destination
+      } else {
+        console.error("Invalid destination latitude or longitude");
+      }
 
-    // Validate latitude and longitude
-    if (lastAttraction && lastAttraction.latitude && lastAttraction.longitude) {
-      setCurrentDestination({
-        latitude: lastAttraction.latitude,
-        longitude: lastAttraction.longitude,
-      }); // Set final destination
+      const waypoints = attractions.slice(0, -1).map((checkpoint) => ({
+        latitude: checkpoint.latitude,
+        longitude: checkpoint.longitude,
+      }));
+      setRouteWaypoints(waypoints); // Save checkpoints (waypoints)
+    } else if (attractions.length === 1) {
+      const attraction = attractions[0];
+      if (attraction && attraction.latitude && attraction.longitude) {
+        setCurrentDestination({
+          latitude: attraction.latitude,
+          longitude: attraction.longitude,
+        }); // Set destination when only one attraction
+        setRouteWaypoints([]); // No waypoints needed
+      } else {
+        console.error("Invalid attraction latitude or longitude");
+      }
     } else {
-      console.error("Invalid destination latitude or longitude");
+      console.error("No attractions provided");
     }
-
-    const waypoints = attractions.slice(0, -1).map((checkpoint) => ({
-      latitude: checkpoint.latitude,
-      longitude: checkpoint.longitude,
-    }));
-    setRouteWaypoints(waypoints); // Save checkpoints (waypoints)
   };
 
   //Fetch Group Members
