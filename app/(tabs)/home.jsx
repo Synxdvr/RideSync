@@ -143,6 +143,24 @@ const Home = () => {
   // Like function
   const toggleLike = async (postId) => {
     const userId = auth().currentUser.uid;
+
+    // Optimistically update the local state
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              likes: post.likedBy.includes(userId)
+                ? post.likes - 1
+                : post.likes + 1,
+              likedBy: post.likedBy.includes(userId)
+                ? post.likedBy.filter((id) => id !== userId)
+                : [...post.likedBy, userId],
+            }
+          : post
+      )
+    );
+
     const postRef = firestore().collection("posts").doc(postId);
     const postDoc = await postRef.get();
 
