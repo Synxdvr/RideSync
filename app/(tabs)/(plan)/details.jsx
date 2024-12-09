@@ -31,7 +31,7 @@ const Details = () => {
   try {
     parsedTripData = JSON.parse(tripData);
   } catch (error) {
-    console.error("Error parsing tripData:", error);
+    Alert.alert("Error parsing tripData:", error);
     return null;
   }
 
@@ -165,7 +165,9 @@ const Details = () => {
     // Validate Day 1 attractions
     if (!day1 || day1.attractions.length === 0) {
       console.log("Validation failed: Day 1 does not have any attractions.");
-      alert("Please add at least one attraction to Day 1 before proceeding.");
+      Alert.alert(
+        "Please add at least one attraction to Day 1 before proceeding."
+      );
       return;
     }
 
@@ -281,7 +283,7 @@ const Details = () => {
 
       console.log("Navigation to preview map initiated.");
     } catch (error) {
-      console.error("Error saving to Firestore:", error);
+      Alert.alert("Error saving to Firestore:", error);
     } finally {
       console.log("Resetting loading state.");
       setLoading(false); // Stop loading state
