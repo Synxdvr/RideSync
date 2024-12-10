@@ -42,7 +42,16 @@ export default function TalkButton() {
 
       const unsubscribe = onChildAdded(voiceTextsRef, (snapshot) => {
         const data = snapshot.val();
-        if (data && data.text && data.userId !== currentUser.uid) {
+        const messageTime = new Date(data.timestamp);
+        const currentTime = new Date();
+        const timeDifference = (currentTime - messageTime) / 60000; // Difference in minutes
+
+        if (
+          data &&
+          data.text &&
+          timeDifference <= 2 &&
+          data.userId !== currentUser.uid
+        ) {
           handleTranslateToSpeech(data.text);
         }
       });
@@ -133,7 +142,6 @@ export default function TalkButton() {
           color="white"
         />
       </Pressable>
-      {isCapturing && <ActivityIndicator size="large" color="#0000ff" />}
     </View>
   );
 }
