@@ -27,8 +27,8 @@ const { width, height } = Dimensions.get("window");
 const Home = () => {
   const { darkMode } = useContext(DarkModeContext);
   const [modalVisible, setModalVisible] = useState(false);
-  const [dropdownVisible, setDropdownVisible] = useState(false); // Dropdown visibility state
-  const [sortOption, setSortOption] = useState("Newest"); // State for dropdown menu
+  const [dropdownVisible, setDropdownVisible] = useState(false);
+  const [sortOption, setSortOption] = useState("Newest");
   const [content, setContent] = useState("");
   const [location, setLocation] = useState("");
   const [posts, setPosts] = useState([]);
@@ -43,7 +43,7 @@ const Home = () => {
 
   const handleScroll = (event) => {
     const scrollY = event.nativeEvent.contentOffset.y;
-    setShowScrollToTop(scrollY > 100); // Show button if scrolled down 100px
+    setShowScrollToTop(scrollY > 100);
   };
 
   const scrollToTop = () => {
@@ -77,7 +77,7 @@ const Home = () => {
           postData.id = doc.id;
           postData.createdAtFormatted = postData.createdAt
             ? formatTimestamp(postData.createdAt.toDate())
-            : "Unknown"; // Format date
+            : "Unknown";
           return postData;
         })
       );
@@ -229,7 +229,7 @@ const Home = () => {
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
             onScroll={handleScroll}
-            scrollEventThrottle={16} // Ensures smooth scroll updates
+            scrollEventThrottle={16}
           >
             <SafeAreaView className="flex-1 mt-2">
               <View className="flex flex-col items-center px-4 pb-20">
@@ -245,7 +245,7 @@ const Home = () => {
                   style={{
                     position: "absolute",
                     top: 30,
-                    left: 20, // Change from right to left
+                    left: 20,
                     zIndex: 100,
                   }}
                 >
@@ -273,7 +273,7 @@ const Home = () => {
                       style={{
                         position: "absolute",
                         top: 35,
-                        left: 0, // Align dropdown options with the left side
+                        left: 0,
                         backgroundColor: darkMode
                           ? "rgba(66, 68, 68, 0.9)"
                           : "rgba(255, 255, 255, 0.9)",
@@ -458,6 +458,16 @@ const Home = () => {
                   darkMode ? "bg-darkmode" : "bg-white"
                 }`}
               >
+                <TouchableOpacity
+                  style={{ position: "absolute", top: 10, right: 10 }}
+                  onPress={() => setModalVisible(false)}
+                >
+                  <Icon
+                    name="times"
+                    size={24}
+                    color={darkMode ? "#CCE7F5" : "#A0AEC0"}
+                  />
+                </TouchableOpacity>
                 <View className="flex items-center">
                   <Image
                     source={{
