@@ -28,6 +28,7 @@ const EventDetails = () => {
   const { id } = route.params || {};
 
   const joinChat = async () => {
+    console.log("Clicked");
     const userId = auth().currentUser?.uid;
     if (!userId) {
       console.error("No authenticated user found");
@@ -262,10 +263,11 @@ const EventDetails = () => {
           </View>
         </View>
         <View className="flex-row justify-around mx-2 mt-10">
-          <TouchableOpacity className="bg-primary px-16 py-0.5 rounded-full justify-center">
-            <Text className="text-lg text-white font-sbold" onPress={joinChat}>
-              Join
-            </Text>
+          <TouchableOpacity
+            className="bg-primary px-16 py-0.5 rounded-full justify-center"
+            onPress={joinChat}
+          >
+            <Text className="text-lg text-white font-sbold">Join</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
