@@ -12,6 +12,8 @@ import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import auth from "@react-native-firebase/auth";
 import firestore from "@react-native-firebase/firestore";
+import TAndC from "../../components/TAndC";
+import PrivacyPolicy from "../../components/PrivacyPolicy";
 import PhilippinesPhoneInput from "./PhilippinesPhoneInput";
 
 const signup = () => {
@@ -24,6 +26,8 @@ const signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
 
   // Error States
   const [firstNameError, setFirstNameError] = useState("");
@@ -251,6 +255,24 @@ const signup = () => {
             {signupError && (
               <Text className="text-xs text-red-500">{signupError}</Text>
             )}
+
+            <Text className="text-xs text-center text-gray-500 mt-4">
+              By Signing up, you agree to the{" "}
+              <Text
+                className="text-primary underline"
+                onPress={() => setTermsModalVisible(true)}
+              >
+                Terms of Service
+              </Text>{" "}
+              and{" "}
+              <Text
+                className="text-primary underline"
+                onPress={() => setPrivacyModalVisible(true)}
+              >
+                Privacy Policy
+              </Text>
+              .
+            </Text>
           </View>
 
           <View className="items-center justify-center flex-1">
@@ -263,6 +285,15 @@ const signup = () => {
           </View>
         </View>
       </ScrollView>
+
+      <TAndC
+        visible={termsModalVisible}
+        onCancel={() => setTermsModalVisible(false)}
+      />
+      <PrivacyPolicy
+        visible={privacyModalVisible}
+        onCancel={() => setPrivacyModalVisible(false)}
+      />
     </KeyboardAvoidingView>
   );
 };

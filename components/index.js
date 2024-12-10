@@ -12,6 +12,8 @@ import LogoutConfirmation from "./LogoutConfirmation";
 import NavCenterButton from "./NavCenterButton";
 import DeleteModal from "./DeleteModal";
 import TalkButton from "./TalkButton";
+import TAndC from "./TAndC";
+import PrivacyPolicy from "./PrivacyPolicy";
 
 export {
   Header,
@@ -28,4 +30,6 @@ export {
   NavCenterButton,
   DeleteModal,
   TalkButton,
+  TAndC,
+  PrivacyPolicy,
 };
