@@ -16,6 +16,7 @@ import { database } from "../../../../lib/firebase";
 import { Ionicons } from "@expo/vector-icons";
 import { DarkModeContext } from "../../../../context/Darkmode";
 import { useNavigation } from "@react-navigation/native";
+import { TalkButton } from "../../../../components";
 
 const ChatPage = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -233,12 +234,7 @@ const ChatPage = () => {
         >
           <Ionicons name="send" size={24} color="white" />
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("voicechat", { groupId })}
-          className="p-2 ml-3 rounded-full bg-primary"
-        >
-          <Ionicons name="mic" size={24} color="white" />
-        </TouchableOpacity>
+        <TalkButton />
       </View>
     </View>
   );
