@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import {
   View,
   Text,
@@ -38,6 +38,19 @@ const Home = () => {
   });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const scrollRef = useRef(null);
+
+  const handleScroll = (event) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    setShowScrollToTop(scrollY > 100); // Show button if scrolled down 100px
+  };
+
+  const scrollToTop = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ y: 0, animated: true });
+    }
+  };
 
   const fetchPosts = async (sort = "Newest") => {
     try {
@@ -130,6 +143,24 @@ const Home = () => {
   // Like function
   const toggleLike = async (postId) => {
     const userId = auth().currentUser.uid;
+
+    // Optimistically update the local state
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              likes: post.likedBy.includes(userId)
+                ? post.likes - 1
+                : post.likes + 1,
+              likedBy: post.likedBy.includes(userId)
+                ? post.likedBy.filter((id) => id !== userId)
+                : [...post.likedBy, userId],
+            }
+          : post
+      )
+    );
+
     const postRef = firestore().collection("posts").doc(postId);
     const postDoc = await postRef.get();
 
@@ -188,6 +219,7 @@ const Home = () => {
           className="bg-center bg-cover"
         >
           <ScrollView
+            ref={scrollRef}
             className={`flex-1 ${
               darkMode
                 ? "bg-gradient-to-t from-gray-800 to-gray-900"
@@ -196,6 +228,8 @@ const Home = () => {
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
+            onScroll={handleScroll}
+            scrollEventThrottle={16} // Ensures smooth scroll updates
           >
             <SafeAreaView className="flex-1 mt-2">
               <View className="flex flex-col items-center px-4 pb-20">
@@ -241,13 +275,14 @@ const Home = () => {
                         top: 35,
                         left: 0, // Align dropdown options with the left side
                         backgroundColor: darkMode
-                          ? "#444"
-                          : "rgba(255, 255, 255, 0.8)",
+                          ? "rgba(66, 68, 68, 0.9)"
+                          : "rgba(255, 255, 255, 0.9)",
                         borderRadius: 5,
                         borderWidth: 1,
                         borderColor: darkMode ? "#555" : "#ddd",
                         paddingVertical: 5,
                         zIndex: 101,
+                        width: 100,
                       }}
                     >
                       <TouchableOpacity
@@ -256,8 +291,10 @@ const Home = () => {
                           setDropdownVisible(false);
                         }}
                         style={{
-                          paddingVertical: 10,
-                          paddingHorizontal: 15,
+                          paddingVertical: 5,
+                          paddingHorizontal: 10,
+                          borderBottomWidth: 0.5,
+                          borderBottomColor: darkMode ? "#555" : "#ddd",
                         }}
                       >
                         <Text
@@ -275,8 +312,8 @@ const Home = () => {
                           setDropdownVisible(false);
                         }}
                         style={{
-                          paddingVertical: 10,
-                          paddingHorizontal: 15,
+                          paddingVertical: 5,
+                          paddingHorizontal: 10,
                         }}
                       >
                         <Text
@@ -392,6 +429,15 @@ const Home = () => {
           >
             <Image source={images.homeBtn} className="w-8 h-8" />
           </TouchableOpacity>
+
+          {showScrollToTop && (
+            <TouchableOpacity
+              className="absolute flex items-center justify-center w-12 h-12 rounded-full shadow-lg bottom-5 left-5 bg-primary opacity-80"
+              onPress={scrollToTop}
+            >
+              <Icon name="arrow-up" size={20} color="white" />
+            </TouchableOpacity>
+          )}
 
           {/* Modal */}
           <Modal

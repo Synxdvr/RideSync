@@ -156,28 +156,42 @@ const TripStart = () => {
 
   //Define Navigation
   const prepareNavigationRoute = (attractions) => {
-    if (attractions.length < 2) {
-      console.error("At least two attractions are required for navigation.");
-      return;
-    }
+    if (attractions.length >= 2) {
+      const lastAttraction = attractions[attractions.length - 1];
 
-    const lastAttraction = attractions[attractions.length - 1];
+      // Validate latitude and longitude
+      if (
+        lastAttraction &&
+        lastAttraction.latitude &&
+        lastAttraction.longitude
+      ) {
+        setCurrentDestination({
+          latitude: lastAttraction.latitude,
+          longitude: lastAttraction.longitude,
+        }); // Set final destination
+      } else {
+        console.error("Invalid destination latitude or longitude");
+      }
 
-    // Validate latitude and longitude
-    if (lastAttraction && lastAttraction.latitude && lastAttraction.longitude) {
-      setCurrentDestination({
-        latitude: lastAttraction.latitude,
-        longitude: lastAttraction.longitude,
-      }); // Set final destination
+      const waypoints = attractions.slice(0, -1).map((checkpoint) => ({
+        latitude: checkpoint.latitude,
+        longitude: checkpoint.longitude,
+      }));
+      setRouteWaypoints(waypoints); // Save checkpoints (waypoints)
+    } else if (attractions.length === 1) {
+      const attraction = attractions[0];
+      if (attraction && attraction.latitude && attraction.longitude) {
+        setCurrentDestination({
+          latitude: attraction.latitude,
+          longitude: attraction.longitude,
+        }); // Set destination when only one attraction
+        setRouteWaypoints([]); // No waypoints needed
+      } else {
+        console.error("Invalid attraction latitude or longitude");
+      }
     } else {
-      console.error("Invalid destination latitude or longitude");
+      console.error("No attractions provided");
     }
-
-    const waypoints = attractions.slice(0, -1).map((checkpoint) => ({
-      latitude: checkpoint.latitude,
-      longitude: checkpoint.longitude,
-    }));
-    setRouteWaypoints(waypoints); // Save checkpoints (waypoints)
   };
 
   //Fetch Group Members
@@ -266,9 +280,11 @@ const TripStart = () => {
           zoom: 18,
         });
       }
+
       setLoading(false);
 
       // Start watching location
+
       await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.Highest,
@@ -298,48 +314,57 @@ const TripStart = () => {
     }
   };
 
+  const fetchGroupChatId = async () => {
+    const tripDoc = await firestore().collection("trips").doc(tripId).get();
+    const groupChatId = tripDoc.data()?.groupChatId;
+    await fetchGroupMembers(groupChatId);
+  };
+
+  const fetchProfileImage = async () => {
+    if (user) {
+      try {
+        const userDoc = await firestore()
+          .collection("users")
+          .doc(user.uid)
+          .get();
+        if (userDoc.exists) {
+          const userData = userDoc.data();
+          setProfileImage(userData.profileImage);
+        } else {
+          console.error("User document does not exist.");
+        }
+      } catch (error) {
+        console.error("Error fetching user profile image:", error);
+      }
+    } else {
+      console.error("User is not logged in.");
+    }
+  };
+
   useEffect(() => {
-    console.log("tripId:", tripId);
     if (authLoading) return;
 
-    const fetchProfileImage = async () => {
-      if (user) {
-        try {
-          const userDoc = await firestore()
-            .collection("users")
-            .doc(user.uid)
-            .get();
-          if (userDoc.exists) {
-            const userData = userDoc.data();
-            setProfileImage(userData.profileImage);
-          } else {
-            console.error("User document does not exist.");
-          }
-        } catch (error) {
-          console.error("Error fetching user profile image:", error);
-        }
-      } else {
-        console.error("User is not logged in.");
-      }
+    const initialize = async () => {
+      await fetchProfileImage();
+      await fetchGroupChatId();
+      await fetchTodaysAttractions();
+      initializeAndWatchLocation();
     };
 
-    const fetchGroupChatId = async () => {
-      const tripDoc = await firestore().collection("trips").doc(tripId).get();
-      const groupChatId = tripDoc.data()?.groupChatId;
-      await fetchGroupMembers(groupChatId);
-    };
+    initialize();
+  }, [authLoading]);
 
-    fetchProfileImage();
-    fetchGroupChatId();
-    fetchTodaysAttractions();
-    initializeAndWatchLocation();
+  useEffect(() => {
+    if (!location) return;
+
     const locationsRef = ref(database, "locations");
-    onValue(locationsRef, async (snapshot) => {
+
+    const unsubscribe = onValue(locationsRef, async (snapshot) => {
       const data = snapshot.val();
       if (data) {
         const locationsArray = await Promise.all(
           Object.entries(data)
-            .filter(([userId]) => groupMembers.includes(userId)) // Filter by group members
+            .filter(([userId]) => groupMembers.includes(userId))
             .map(async ([userId, locationData]) => {
               const userDoc = await firestore()
                 .collection("users")
@@ -358,7 +383,9 @@ const TripStart = () => {
         setOtherUsersLocations(locationsArray);
       }
     });
-  }, [authLoading, user, groupMembers]);
+
+    return () => unsubscribe();
+  }, [location, groupMembers]);
 
   const saveLocationToFirebase = async (coords) => {
     if (!user) return;
