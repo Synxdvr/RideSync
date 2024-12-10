@@ -225,6 +225,7 @@ const ChatPage = () => {
           }`}
           value={newMessage}
           onChangeText={setNewMessage}
+          maxLength={500}
         />
         <TouchableOpacity
           onPress={handleSend}

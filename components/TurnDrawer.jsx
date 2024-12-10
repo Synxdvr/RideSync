@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useContext } from "react";
-import { View, Text } from "react-native";
+import { View, Text, Switch } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Location from "expo-location";
 import { getDistance } from "geolib";
+import * as Speech from "expo-speech";
 import { DarkModeContext } from "../context/Darkmode";
+import axios from "axios";
 
 const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
 
@@ -13,6 +15,8 @@ const TurnDrawer = ({ origin, destination }) => {
   const [steps, setSteps] = useState([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [userLocation, setUserLocation] = useState(null);
+  const [hasSpoken, setHasSpoken] = useState(false);
+  const [isEnglish, setIsEnglish] = useState(true);
 
   useEffect(() => {
     if (origin && destination) {
@@ -54,6 +58,13 @@ const TurnDrawer = ({ origin, destination }) => {
           }
         );
 
+        if (distanceToNextStep < 500 && !hasSpoken) {
+          speakInstruction(nextStep.html_instructions);
+          setHasSpoken(true); // Prevent repeated speech
+        } else if (distanceToNextStep > 500) {
+          setHasSpoken(false); // Reset for the next instruction
+        }
+
         if (distanceToNextStep < 1000) {
           // If within 1 km of the next step
           setCurrentStepIndex(nextStepIndex);
@@ -72,13 +83,52 @@ const TurnDrawer = ({ origin, destination }) => {
       const result = await response.json();
       if (result.routes.length > 0) {
         const steps = result.routes[0].legs[0].steps;
-        console.log(steps);
         setSteps(steps);
         setCurrentStepIndex(0);
       }
     } catch (error) {
       console.error("Error fetching directions:", error);
     }
+  };
+
+  const speakInstruction = (instruction) => {
+    const instructionText = setInstruction(instruction, 4);
+    const textToSpeak = isEnglish
+      ? instructionText
+      : translateToTagalog(instructionText);
+
+    Speech.speak(textToSpeak, {
+      language: isEnglish ? "en-US" : "tl-PH",
+    });
+  };
+
+  const translateToTagalog = (text) => {
+    const translations = {
+      "Turn left": "Lumiko pakaliwa",
+      "Turn right": "Lumiko pakanan",
+      "Go straight": "Dumeretso",
+      "Slight left": "Bahagyang pakaliwa",
+      "Slight right": "Bahagyang pakanan",
+      "Make a U-turn": "Gumawa ng U-turn",
+      "In 500 meters": "Sa 500 metro",
+      "In 1 kilometer": "Sa 1 kilometro",
+      "Into the roundabout": "Pasok sa rotunda",
+      "At the roundabout": "Sa rotunda",
+      "Exit the roundabout": "Labas sa rotunda",
+      "Keep left": "Manatili sa kaliwa",
+      "Keep right": "Manatili sa kanan",
+      // Add more translations as needed
+    };
+
+    // Attempt to match a key in the translations object
+    for (const [english, tagalog] of Object.entries(translations)) {
+      if (text.includes(english)) {
+        return text.replace(english, tagalog);
+      }
+    }
+
+    // Return the original text if no translation is found
+    return text;
   };
 
   const getIconName = (maneuver) => {
@@ -121,6 +171,19 @@ const TurnDrawer = ({ origin, destination }) => {
         darkMode ? "bg-darkmode-lightgray" : "bg-white"
       }`}
     >
+      <View className="flex-row items-center justify-between mb-2">
+        <Text
+          className={`text-lg font-bold ${
+            darkMode ? "text-white" : "text-black"
+          }`}
+        >
+          Language: {isEnglish ? "English" : "Tagalog"}
+        </Text>
+        <Switch
+          value={!isEnglish}
+          onValueChange={() => setIsEnglish(!isEnglish)}
+        />
+      </View>
       {currentStep && (
         <View className="flex-row items-center mb-2">
           <MaterialIcons

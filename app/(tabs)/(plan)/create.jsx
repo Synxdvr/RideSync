@@ -31,7 +31,7 @@ const Create = () => {
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
@@ -174,6 +174,7 @@ const Create = () => {
           }`}
           value={tripName}
           onChangeText={setTripName}
+          maxLength={30}
         />
         {/* Start Date Input */}
         <Text
@@ -260,7 +261,8 @@ const Create = () => {
               Description
             </Text>
             <TextInput
-              className="px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top"
+              className={`px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top ${darkMode ? "text-white" : "text-black"}`}
+              maxLength={500}
               value={description}
               onChangeText={setDescription}
               multiline

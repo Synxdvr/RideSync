@@ -2,8 +2,10 @@ import { router } from "expo-router";
 import React, { useContext } from "react";
 import { View, Text, TouchableHighlight } from "react-native";
 import { DarkModeContext } from "../context/Darkmode";
+import * as Speech from "expo-speech";
 
 const handleEndRoute = () => {
+  Speech.stop();
   router.push("maps");
 };
 
