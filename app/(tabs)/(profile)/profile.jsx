@@ -13,6 +13,8 @@ import { router } from "expo-router";
 import auth from "@react-native-firebase/auth";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import firestore from "@react-native-firebase/firestore";
+import TAndCProfile from "../../../components/TAndCProfile";
+import PrivacyPolicyProfile from "../../../components/PrivacyPolicyProfile";
 import { DarkModeContext } from "../../../context/Darkmode";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LogoutConfirmation } from "../../../components";
@@ -24,6 +26,8 @@ const Profile = () => {
   const { setIsLogged, setUser } = useGlobalContext();
   const [profileImage, setProfileImage] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [termsModalVisible, setTermsModalVisible] = useState(false);
+  const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     try {
@@ -187,7 +191,10 @@ const Profile = () => {
         </TouchableOpacity>
 
         {/* Additional Settings */}
-        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+        <TouchableOpacity
+          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          onPress={() => setTermsModalVisible(true)}
+        >
           <Text
             className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
               darkMode ? "text-white" : "text-black"
@@ -202,7 +209,10 @@ const Profile = () => {
           />
         </TouchableOpacity>
 
-        <TouchableOpacity className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+        <TouchableOpacity
+          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          onPress={() => setPrivacyModalVisible(true)}
+        >
           <Text
             className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
               darkMode ? "text-white" : "text-black"
@@ -231,6 +241,14 @@ const Profile = () => {
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
         onConfirm={handleConfirmLogout}
+      />
+      <TAndCProfile
+        visible={termsModalVisible}
+        onCancel={() => setTermsModalVisible(false)}
+      />
+      <PrivacyPolicyProfile
+        visible={privacyModalVisible}
+        onCancel={() => setPrivacyModalVisible(false)}
       />
     </ScrollView>
   );

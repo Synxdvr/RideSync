@@ -13,7 +13,9 @@ import NavCenterButton from "./NavCenterButton";
 import DeleteModal from "./DeleteModal";
 import TalkButton from "./TalkButton";
 import TAndC from "./TAndC";
+import TAndCProfile from "./TAndCProfile";
 import PrivacyPolicy from "./PrivacyPolicy";
+import PrivacyPolicyProfile from "./PrivacyPolicyProfile";
 
 export {
   Header,
@@ -31,5 +33,7 @@ export {
   DeleteModal,
   TalkButton,
   TAndC,
+  TAndCProfile,
   PrivacyPolicy,
+  PrivacyPolicyProfile,
 };
