@@ -49,7 +49,7 @@ export default function TalkButton() {
         if (
           data &&
           data.text &&
-          timeDifference <= 2 &&
+          timeDifference <= 0.1 &&
           data.userId !== currentUser.uid
         ) {
           handleTranslateToSpeech(data.text);
