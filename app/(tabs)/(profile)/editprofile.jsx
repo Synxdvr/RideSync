@@ -29,6 +29,7 @@ const EditProfile = () => {
   const [profileImage, setProfileImage] = useState(null);
   const [error, setError] = useState("");
   const currentUser = auth().currentUser;
+  const [selectedOption, setSelectedOption] = useState("");
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -41,6 +42,7 @@ const EditProfile = () => {
           const userData = userDoc.data();
           setFirstName(userData.firstName);
           setLastName(userData.lastName);
+          setSelectedOption(userData.vehicleType || "");
         }
       }
     };
@@ -104,6 +106,7 @@ const EditProfile = () => {
 
       if (firstName) updates.firstName = firstName;
       if (lastName) updates.lastName = lastName;
+      if (selectedOption) updates.vehicleType = selectedOption;
 
       if (Object.keys(updates).length > 0) {
         await firestore()
@@ -158,7 +161,39 @@ const EditProfile = () => {
               )}
             </TouchableOpacity>
           </View>
+          {/* Mode of Transportation Full Name */}
+          <View className="mb-4">
+            <Text
+              className={`text-xl font-sbold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              Preferred Vehicle
+            </Text>
 
+            {["Car", "Motorcycle", "Bicycle"].map((option) => (
+              <TouchableOpacity
+                key={option}
+                onPress={() => setSelectedOption(option)}
+                className="flex-row items-center mt-2"
+              >
+                <View
+                  className={`w-5 h-5 rounded-full border-2 ${
+                    selectedOption === option
+                      ? "bg-primary border-primary"
+                      : "border-gray-400"
+                  }`}
+                />
+                <Text
+                  className={`ml-2 font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                >
+                  {option}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           {/* Full Name */}
           <View className="flex-row items-center justify-between mb-4">
             <Text
