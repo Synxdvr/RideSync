@@ -134,6 +134,10 @@ const Create = () => {
     if (selectedDate) setEndDate(selectedDate);
   };
 
+  const today = new Date();
+  const maxDate = new Date();
+  maxDate.setFullYear(today.getFullYear() + 1);
+
   return (
     <View className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <ScrollView className="flex-1">
@@ -201,6 +205,8 @@ const Create = () => {
             value={startDate}
             mode="date"
             display="default"
+            minimumDate={today}
+            maximumDate={maxDate}
             onChange={onStartDateChange}
           />
         )}
@@ -229,6 +235,8 @@ const Create = () => {
             value={endDate}
             mode="date"
             display="default"
+            minimumDate={today}
+            maximumDate={maxDate}
             onChange={onEndDateChange}
           />
         )}
