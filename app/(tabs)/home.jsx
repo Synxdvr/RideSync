@@ -211,6 +211,11 @@ const Home = () => {
     setLocationError(text.trim() ? "" : "Location is required.");
   };
 
+  const resetValidation = () => {
+    setContentError("");
+    setLocationError("");
+  };
+
   if (loading) {
     return (
       <LottieView
@@ -439,7 +444,10 @@ const Home = () => {
           {/* Floating Button */}
           <TouchableOpacity
             className="absolute flex items-center justify-center w-16 h-16 rounded-full shadow-lg bottom-5 right-5 bg-primary"
-            onPress={() => setModalVisible(true)}
+            onPress={() => {
+              setModalVisible(true);
+              resetValidation();
+            }}
           >
             <Image source={images.homeBtn} className="w-8 h-8" />
           </TouchableOpacity>
@@ -458,11 +466,17 @@ const Home = () => {
             animationType="fade"
             transparent={true}
             visible={modalVisible}
-            onRequestClose={() => setModalVisible(false)}
+            onRequestClose={() => {
+              setModalVisible(false);
+              resetValidation();
+            }}
           >
             <View className="items-center justify-center flex-1">
               <Pressable
-                onPress={() => setModalVisible(false)}
+                onPress={() => {
+                  setModalVisible(false);
+                  resetValidation();
+                }}
                 className="absolute top-0 bottom-0 left-0 right-0 bg-black opacity-50"
               />
 
@@ -474,7 +488,10 @@ const Home = () => {
               >
                 <TouchableOpacity
                   style={{ position: "absolute", top: 10, right: 10 }}
-                  onPress={() => setModalVisible(false)}
+                  onPress={() => {
+                    setModalVisible(false);
+                    resetValidation();
+                  }}
                 >
                   <Icon
                     name="times"
@@ -540,13 +557,6 @@ const Home = () => {
                       }`}
                     />
                   </View>
-                  {locationError ? (
-                    <Text className="text-red-500 text-xs mt-1">
-                      {locationError}
-                    </Text>
-                  ) : null}
-
-                  {/* Post Button */}
                   <TouchableOpacity
                     onPress={() => {
                       createPost(
@@ -570,6 +580,11 @@ const Home = () => {
                     <Text className="text-white font-sbold">Post</Text>
                   </TouchableOpacity>
                 </View>
+                {locationError ? (
+                  <Text className="text-red-500 text-xs mt-1">
+                    {locationError}
+                  </Text>
+                ) : null}
               </View>
             </View>
           </Modal>
