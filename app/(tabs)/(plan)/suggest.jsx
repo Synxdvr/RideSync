@@ -212,7 +212,7 @@ const Suggest = () => {
                     onChangeText={handleTextChange(setDestination)}
                   />
                 </View>
-                <View style={{ height: 20 }}>
+                <View style={{ height: 20, zIndex: -1 }}>
                   {errors.destination && (
                     <Text className="text-red-500 text-xs">{errors.destination}</Text>
                   )}
@@ -232,7 +232,7 @@ const Suggest = () => {
                     onChangeText={handleTextChange(setActivity)}
                   />
                 </View>
-                <View style={{ height: 20 }}>
+                <View style={{ height: 20, zIndex: -1 }}>
                   {errors.activity && (
                     <Text className="text-red-500 text-xs">{errors.activity}</Text>
                   )}
@@ -262,7 +262,7 @@ const Suggest = () => {
                   />
                 </View>
               </View>
-              <View style={{ height: 20 }}>
+              <View style={{ height: 20, zIndex: -1 }}>
                 {errors.budget && (
                   <Text className="text-red-500 text-xs">{errors.budget}</Text>
                 )}
@@ -270,9 +270,10 @@ const Suggest = () => {
 
               {/* Dropdown for "Who are you going with?" */}
               <View
-                className={`flex-row items-center px-4 py-3 mb-2 rounded-full ${
+                className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${
                   darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                 }`}
+                style={{ zIndex: 1 }}
               >
                 <Text
                   className={`font-smedium ${
@@ -317,7 +318,7 @@ const Suggest = () => {
                   }}
                 />
               </View>
-              <View style={{ height: 20 }}>
+              <View style={{ height: 20, zIndex: -1 }}>
                 {errors.whoWith && (
                   <Text className="text-red-500 text-xs">{errors.whoWith}</Text>
                 )}
