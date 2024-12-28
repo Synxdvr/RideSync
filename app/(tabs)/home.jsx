@@ -39,6 +39,9 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const [charCount, setCharCount] = useState(0);
+  const [contentError, setContentError] = useState("");
+  const [locationError, setLocationError] = useState("");
   const scrollRef = useRef(null);
 
   const handleScroll = (event) => {
@@ -195,6 +198,17 @@ const Home = () => {
     setRefreshing(true);
     await fetchPosts(sortOption);
     setRefreshing(false);
+  };
+
+  const handleContentChange = (text) => {
+    setContent(text);
+    setCharCount(text.length);
+    setContentError(text.trim() ? "" : "Content is required.");
+  };
+
+  const handleLocationChange = (text) => {
+    setLocation(text);
+    setLocationError(text.trim() ? "" : "Location is required.");
   };
 
   if (loading) {
@@ -494,11 +508,23 @@ const Home = () => {
                     placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
                     multiline
                     textAlignVertical="top"
-                    onChangeText={setContent}
+                    onChangeText={handleContentChange}
                     className={`flex-1 text-base font-smedium ${
                       darkMode ? "text-white" : "text-gray-700"
                     }`}
                   />
+                  <Text
+                    className={`text-right mt-1 ${
+                      darkMode ? "text-white" : "text-gray-700"
+                    }`}
+                  >
+                    {charCount} / 300 characters
+                  </Text>
+                  {contentError ? (
+                    <Text className="text-red-500 text-xs mt-1">
+                      {contentError}
+                    </Text>
+                  ) : null}
                 </View>
 
                 {/* Add Place */}
@@ -508,22 +534,21 @@ const Home = () => {
                       placeholder="Add place"
                       maxLength={30}
                       placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
-                      onChangeText={setLocation}
+                      onChangeText={handleLocationChange}
                       className={`flex-1 h-5 text-base text-gray-700 font-sregular ${
                         darkMode ? "text-white" : "text-gray-700"
                       }`}
                     />
                   </View>
+                  {locationError ? (
+                    <Text className="text-red-500 text-xs mt-1">
+                      {locationError}
+                    </Text>
+                  ) : null}
 
                   {/* Post Button */}
                   <TouchableOpacity
                     onPress={() => {
-                      if (!content.trim() || !location.trim()) {
-                        alert(
-                          "Please fill in both the content and location fields before posting."
-                        );
-                        return;
-                      }
                       createPost(
                         currentUser.firstName,
                         currentUser.lastName,
@@ -533,8 +558,14 @@ const Home = () => {
                       setModalVisible(false);
                       setContent("");
                       setLocation("");
+                      setCharCount(0);
                     }}
-                    className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
+                    className={`flex items-center justify-center w-20 h-10 ml-4 border rounded-lg ${
+                      !content.trim() || !location.trim()
+                        ? "bg-gray-400 border-gray-400"
+                        : "bg-primary border-primary"
+                    }`}
+                    disabled={!content.trim() || !location.trim()} // Disable button if content or location is empty
                   >
                     <Text className="text-white font-sbold">Post</Text>
                   </TouchableOpacity>
