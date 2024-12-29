@@ -31,6 +31,8 @@ const EditProfile = () => {
   const [profileImage, setProfileImage] = useState(null);
   const [error, setError] = useState("");
   const [isSaveDisabled, setIsSaveDisabled] = useState(true);
+  const [validationErrors, setValidationErrors] = useState({});
+  const [isValidationTriggered, setIsValidationTriggered] = useState(false);
   const currentUser = auth().currentUser;
 
   useEffect(() => {
@@ -61,6 +63,41 @@ const EditProfile = () => {
       confirmNewPassword.trim() !== "";
     setIsSaveDisabled(!isFormChanged);
   }, [firstName, lastName, password, newPassword, confirmNewPassword]);
+
+  useEffect(() => {
+    validateFields();
+  }, [firstName, lastName, password, newPassword, confirmNewPassword]);
+
+  const validateFields = () => {
+    let errors = {};
+
+    if (!/^[a-zA-Z'-]+$/.test(firstName)) {
+      errors.firstName = "First name can only contain letters, apostrophes, and hyphens.";
+    }
+
+    if (!/^[a-zA-Z'-]+$/.test(lastName)) {
+      errors.lastName = "Last name can only contain letters, apostrophes, and hyphens.";
+    }
+
+    if (newPassword && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(newPassword)) {
+      errors.newPassword = "Password must be at least 8 characters long and include uppercase, lowercase, number, and special character.";
+    }
+
+    if (newPassword && newPassword !== confirmNewPassword) {
+      errors.confirmNewPassword = "Passwords do not match.";
+    }
+
+    if (newPassword.trim() === "") {
+      errors.newPassword = "New password cannot be empty.";
+    }
+
+    if (confirmNewPassword.trim() === "") {
+      errors.confirmNewPassword = "Confirm new password cannot be empty.";
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const pickImage = () => {
     launchImageLibrary(
@@ -99,18 +136,26 @@ const EditProfile = () => {
     try {
       await currentUser.reauthenticateWithCredential(credentials);
       console.log("Reauthenticated successfully.");
+      return true;
     } catch (error) {
       console.error("Error reauthenticating:", error);
-      setError("Reauthentication failed. Please try again.");
-      throw error;
+      setValidationErrors((prevErrors) => ({
+        ...prevErrors,
+        password: "Current password is incorrect. Please try again.",
+      }));
+      return false;
     }
   };
 
   const handleProfileUpdate = async () => {
     setError("");
+    setIsValidationTriggered(true);
 
-    if (newPassword && newPassword !== confirmNewPassword) {
-      setError("New passwords do not match.");
+    if (!validateFields()) {
+      return;
+    }
+
+    if (password && !(await reauthenticateUser())) {
       return;
     }
 
@@ -128,7 +173,6 @@ const EditProfile = () => {
       }
 
       if (password && newPassword) {
-        await reauthenticateUser();
         await currentUser.updatePassword(newPassword);
         console.log("Password updated successfully.");
       }
@@ -153,6 +197,7 @@ const EditProfile = () => {
       setNewPassword("");
       setConfirmNewPassword("");
       setIsSaveDisabled(true);
+      setIsValidationTriggered(false);
     } catch (error) {
       console.error("Error updating profile:", error);
       if (error.code === "auth/requires-recent-login") {
@@ -213,24 +258,38 @@ const EditProfile = () => {
 
           {editName && (
             <View className="flex-row justify-between mb-4">
-              <TextInput
-                value={firstName}
-                onChangeText={setFirstName}
-                placeholder="First Name"
-                maxLength={15}
-                className={`flex-1 p-2 mr-2 border border-gray-300 rounded font-sregular ${
-                  darkMode ? "text-white" : "text-black"
-                }`}
-              />
-              <TextInput
-                value={lastName}
-                onChangeText={setLastName}
-                placeholder="Last Name"
-                maxLength={25}
-                className={`flex-1 p-2 border border-gray-300 rounded font-sregular ${
-                  darkMode ? "text-white" : "text-black"
-                }`}
-              />
+              <View className="flex-1 mr-2">
+                <TextInput
+                  value={firstName}
+                  onChangeText={setFirstName}
+                  placeholder="First Name"
+                  maxLength={15}
+                  className={`p-2 border border-gray-300 rounded font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                />
+                {validationErrors.firstName && (
+                  <Text className="text-red-500 text-xs">
+                    {validationErrors.firstName}
+                  </Text>
+                )}
+              </View>
+              <View className="flex-1">
+                <TextInput
+                  value={lastName}
+                  onChangeText={setLastName}
+                  placeholder="Last Name"
+                  maxLength={25}
+                  className={`p-2 border border-gray-300 rounded font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                />
+                {validationErrors.lastName && (
+                  <Text className="text-red-500 text-xs">
+                    {validationErrors.lastName}
+                  </Text>
+                )}
+              </View>
             </View>
           )}
 
@@ -264,6 +323,11 @@ const EditProfile = () => {
                   darkMode ? "text-white" : "text-black"
                 }`}
               />
+              {isValidationTriggered && validationErrors.password && (
+                <Text className="text-red-500 text-xs mb-4">
+                  {validationErrors.password}
+                </Text>
+              )}
               <TextInput
                 value={newPassword}
                 onChangeText={setNewPassword}
@@ -272,6 +336,11 @@ const EditProfile = () => {
                 secureTextEntry
                 className="p-2 mb-4 border border-gray-300 rounded font-sregular"
               />
+              {isValidationTriggered && validationErrors.newPassword && (
+                <Text className="text-red-500 text-xs mb-4">
+                  {validationErrors.newPassword}
+                </Text>
+              )}
               <TextInput
                 value={confirmNewPassword}
                 onChangeText={setConfirmNewPassword}
@@ -280,6 +349,11 @@ const EditProfile = () => {
                 secureTextEntry
                 className="p-2 mb-4 border border-gray-300 rounded font-sregular"
               />
+              {isValidationTriggered && validationErrors.confirmNewPassword && (
+                <Text className="text-red-500 text-xs mb-4">
+                  {validationErrors.confirmNewPassword}
+                </Text>
+              )}
             </>
           )}
 
