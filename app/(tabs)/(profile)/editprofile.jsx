@@ -19,6 +19,8 @@ import storage from "@react-native-firebase/storage";
 
 const EditProfile = () => {
   const { darkMode } = useContext(DarkModeContext);
+  const [initialFirstName, setInitialFirstName] = useState("");
+  const [initialLastName, setInitialLastName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [editName, setEditName] = useState(false);
@@ -28,6 +30,7 @@ const EditProfile = () => {
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [profileImage, setProfileImage] = useState(null);
   const [error, setError] = useState("");
+  const [isSaveDisabled, setIsSaveDisabled] = useState(true);
   const currentUser = auth().currentUser;
 
   useEffect(() => {
@@ -39,13 +42,25 @@ const EditProfile = () => {
           .get();
         if (userDoc.exists) {
           const userData = userDoc.data();
+          setInitialFirstName(userData.firstName);
+          setInitialLastName(userData.lastName);
           setFirstName(userData.firstName);
           setLastName(userData.lastName);
         }
       }
     };
     fetchUserData();
-  }, []);
+  }, [currentUser]);
+
+  useEffect(() => {
+    const isFormChanged =
+      firstName.trim() !== initialFirstName.trim() ||
+      lastName.trim() !== initialLastName.trim() ||
+      password.trim() !== "" ||
+      newPassword.trim() !== "" ||
+      confirmNewPassword.trim() !== "";
+    setIsSaveDisabled(!isFormChanged);
+  }, [firstName, lastName, password, newPassword, confirmNewPassword]);
 
   const pickImage = () => {
     launchImageLibrary(
@@ -119,6 +134,25 @@ const EditProfile = () => {
       }
 
       Alert.alert("Success", "Profile updated successfully.");
+
+      // Fetch updated user data
+      const userDoc = await firestore()
+        .collection("users")
+        .doc(currentUser.uid)
+        .get();
+      if (userDoc.exists) {
+        const userData = userDoc.data();
+        setInitialFirstName(userData.firstName);
+        setInitialLastName(userData.lastName);
+        setFirstName(userData.firstName);
+        setLastName(userData.lastName);
+      }
+
+      // Reset form fields to initial values
+      setPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setIsSaveDisabled(true);
     } catch (error) {
       console.error("Error updating profile:", error);
       if (error.code === "auth/requires-recent-login") {
@@ -183,7 +217,7 @@ const EditProfile = () => {
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="First Name"
-                maxLength={100}
+                maxLength={15}
                 className={`flex-1 p-2 mr-2 border border-gray-300 rounded font-sregular ${
                   darkMode ? "text-white" : "text-black"
                 }`}
@@ -192,7 +226,7 @@ const EditProfile = () => {
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder="Last Name"
-                maxLength={100}
+                maxLength={25}
                 className={`flex-1 p-2 border border-gray-300 rounded font-sregular ${
                   darkMode ? "text-white" : "text-black"
                 }`}
@@ -257,7 +291,10 @@ const EditProfile = () => {
           {/* Submit Button */}
           <TouchableOpacity
             onPress={handleProfileUpdate}
-            className="py-3 rounded bg-primary"
+            className={`py-3 rounded ${
+              isSaveDisabled ? "bg-gray-400" : "bg-primary"
+            }`}
+            disabled={isSaveDisabled}
           >
             <Text className="text-center text-white font-sbold">
               Save Changes
