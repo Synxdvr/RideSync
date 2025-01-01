@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import {
   View,
   Text,
@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Alert,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
@@ -27,7 +26,43 @@ const Create = () => {
   const [image, setImage] = useState(null);
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const [isNextDisabled, setIsNextDisabled] = useState(true);
+  const [errors, setErrors] = useState({});
   const navigation = useNavigation();
+
+  useEffect(() => {
+    validateNextButton();
+  }, [tripName, startDate, endDate, isEvent, description]);
+
+  const validateNextButton = () => {
+    let errors = {};
+
+    if (!tripName.trim()) {
+      errors.tripName = "Trip Name is required.";
+    }
+
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0); // Set currentDate to midnight
+    const normalizedStartDate = new Date(startDate);
+    normalizedStartDate.setHours(0, 0, 0, 0); // Set startDate to midnight
+
+    if (normalizedStartDate > endDate) {
+      errors.date = "Start Date must be earlier than or equal to End Date.";
+    }
+
+    const differenceInTime = endDate.getTime() - startDate.getTime();
+    const differenceInDays = differenceInTime / (1000 * 3600 * 24);
+    if (differenceInDays > 7) {
+      errors.date = "End Date must not be more than 7 days after the Start Date.";
+    }
+
+    if (isEvent && !description.trim()) {
+      errors.description = "Description is required for events.";
+    }
+
+    setErrors(errors);
+    setIsNextDisabled(Object.keys(errors).length > 0);
+  };
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -51,55 +86,8 @@ const Create = () => {
     return url;
   };
 
-  const validateInputs = () => {
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0); // Set currentDate to midnight
-    const normalizedStartDate = new Date(startDate);
-    normalizedStartDate.setHours(0, 0, 0, 0); // Set startDate to midnight
-
-    // Check if trip name is provided
-    if (!tripName.trim()) {
-      Alert.alert("Validation Error", "Trip Name is required.");
-      return false;
-    }
-
-    // Check if the start date is before the current date
-    if (normalizedStartDate < currentDate) {
-      Alert.alert(
-        "Validation Error",
-        "Start Date must not be before the current date."
-      );
-      return false;
-    }
-
-    // Check if the start date is before or equal to the end date
-    if (normalizedStartDate > endDate) {
-      Alert.alert(
-        "Validation Error",
-        "Start Date must be earlier than or equal to End Date."
-      );
-      return false;
-    }
-
-    // Check if the end date is within 7 days of the start date
-    const differenceInTime = endDate.getTime() - startDate.getTime();
-    const differenceInDays = differenceInTime / (1000 * 3600 * 24);
-    if (differenceInDays > 7) {
-      Alert.alert(
-        "Validation Error",
-        "End Date must not be more than 7 days after the Start Date."
-      );
-      return false;
-    }
-
-    return true;
-  };
-
   const prepareTripData = async () => {
-    // Validate inputs before proceeding
-    if (!validateInputs()) {
-      return;
-    }
+    if (isNextDisabled) return;
 
     let imageUrl = null;
     if (image) {
@@ -133,6 +121,10 @@ const Create = () => {
     setShowEndDatePicker(false);
     if (selectedDate) setEndDate(selectedDate);
   };
+
+  const today = new Date();
+  const maxDate = new Date();
+  maxDate.setFullYear(today.getFullYear() + 1);
 
   return (
     <View className={`flex-1 p-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
@@ -169,13 +161,19 @@ const Create = () => {
           Trip Name
         </Text>
         <TextInput
-          className={`h-10 px-3 mb-4 border border-gray-300 rounded-lg ${
+          className={`h-10 px-3 mb-1 border border-gray-300 rounded-lg ${
             darkMode ? " text-white" : "text-black"
           }`}
           value={tripName}
-          onChangeText={setTripName}
+          onChangeText={(text) => {
+            setTripName(text);
+            validateNextButton();
+          }}
           maxLength={30}
         />
+        {errors.tripName && (
+          <Text className="text-red-500 text-xs mb-4">{errors.tripName}</Text>
+        )}
         {/* Start Date Input */}
         <Text
           className={`mb-2 font-smedium ${
@@ -185,7 +183,7 @@ const Create = () => {
           Start Date
         </Text>
         <TouchableOpacity
-          className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
+          className="justify-center h-10 px-3 mb-1 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowStartDatePicker(true)}
         >
           <Text
@@ -201,6 +199,8 @@ const Create = () => {
             value={startDate}
             mode="date"
             display="default"
+            minimumDate={today}
+            maximumDate={maxDate}
             onChange={onStartDateChange}
           />
         )}
@@ -213,7 +213,7 @@ const Create = () => {
           End Date
         </Text>
         <TouchableOpacity
-          className="justify-center h-10 px-3 mb-4 border border-gray-300 rounded-lg font-sregular"
+          className="justify-center h-10 px-3 mb-1 border border-gray-300 rounded-lg font-sregular"
           onPress={() => setShowEndDatePicker(true)}
         >
           <Text
@@ -229,14 +229,22 @@ const Create = () => {
             value={endDate}
             mode="date"
             display="default"
+            minimumDate={today}
+            maximumDate={maxDate}
             onChange={onEndDateChange}
           />
+        )}
+        {errors.date && (
+          <Text className="text-red-500 text-xs mb-4">{errors.date}</Text>
         )}
         {/* Checkbox */}
         <View className="flex-row items-center mb-4">
           <CheckBox
             value={isEvent}
-            onValueChange={setIsEvent}
+            onValueChange={(value) => {
+              setIsEvent(value);
+              validateNextButton();
+            }}
             tintColors={{
               true: darkMode ? "#fff" : "#000",
               false: darkMode ? "#fff" : "#000",
@@ -261,12 +269,27 @@ const Create = () => {
               Description
             </Text>
             <TextInput
-              className={`px-3 mb-4 border border-gray-300 rounded-lg h-28 text-top ${darkMode ? "text-white" : "text-black"}`}
+              className={`px-3 mb-1 border border-gray-300 rounded-lg h-28 text-top ${darkMode ? "text-white" : "text-black"}`}
               maxLength={500}
               value={description}
-              onChangeText={setDescription}
+              onChangeText={(text) => {
+                setDescription(text);
+                validateNextButton();
+              }}
               multiline
             />
+            <Text
+              className={`text-right mb-4 ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              {description.length} / 500 characters
+            </Text>
+            {errors.description && (
+              <Text className="text-red-500 text-xs mb-4">
+                {errors.description}
+              </Text>
+            )}
           </View>
         )}
         {/* Next and Cancel Buttons */}
@@ -278,10 +301,13 @@ const Create = () => {
             <Text className="font-sbold text-primary">Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="bg-primary p-4 rounded-lg w-[45%] items-center"
+            className={`p-4 rounded-lg w-[45%] items-center ${
+              isNextDisabled ? "bg-gray-400" : "bg-primary"
+            }`}
             onPress={prepareTripData}
+            disabled={isNextDisabled}
           >
-            <Text className="text-black font-sbold">Next</Text>
+            <Text className="text-white font-sbold">Next</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

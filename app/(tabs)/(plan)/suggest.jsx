@@ -36,25 +36,44 @@ const Suggest = () => {
   const [history, setHistory] = useState([]); // State for history
   const [historyModalVisible, setHistoryModalVisible] = useState(false); // State for history modal visibility
   const [infoModalVisible, setInfoModalVisible] = useState(false); // State for info modal visibility
+  const [errors, setErrors] = useState({}); // State for validation errors
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(true); // State for submit button
 
-  // Function to handle API call to Google Generative AI
+  useEffect(() => {
+    validateFields();
+  }, [destination, activity, budgetMin, budgetMax, whoWith]);
+
+  const validateFields = () => {
+    let errors = {};
+
+    if (!destination.trim()) {
+      errors.destination = "Destination is required.";
+    } else if (!/^[a-zA-Z\s]+$/.test(destination)) {
+      errors.destination = "Destination should not contain numbers or special symbols.";
+    }
+
+    if (!activity.trim()) {
+      errors.activity = "Activity is required.";
+    } else if (!/^[a-zA-Z\s]+$/.test(activity)) {
+      errors.activity = "Activity should not contain numbers or special symbols.";
+    }
+
+    if (!budgetMin.trim() || !budgetMax.trim()) {
+      errors.budget = "Both Min and Max budget are required.";
+    } else if (parseFloat(budgetMin) > parseFloat(budgetMax)) {
+      errors.budget = "Min budget should not be greater than Max budget.";
+    }
+
+    if (!whoWith.trim()) {
+      errors.whoWith = "Please select who you are going with.";
+    }
+
+    setErrors(errors);
+    setIsSubmitDisabled(Object.keys(errors).length > 0);
+  };
+
   const getSuggestions = async () => {
-    if (!activity || !destination || !whoWith || !budgetMin || !budgetMax) {
-      alert("Please fill in all fields.");
-      return;
-    }
-
-    if (!/^[a-zA-Z\s]+$/.test(destination) || !/^[a-zA-Z\s]+$/.test(activity)) {
-      alert(
-        "Destination and Activity should not contain numbers or special symbols."
-      );
-      return;
-    }
-
-    if (parseFloat(budgetMin) > parseFloat(budgetMax)) {
-      alert("Min budget should not be greater than Max budget.");
-      return;
-    }
+    if (isSubmitDisabled) return;
 
     setLoading(true); // Show loading indicator
 
@@ -96,17 +115,9 @@ const Suggest = () => {
     }
   };
 
-  const handleOptionClick = (option) => {
-    setSelectedOptions((prevOptions) =>
-      prevOptions.includes(option)
-        ? prevOptions.filter((item) => item !== option)
-        : [...prevOptions, option]
-    );
-  };
-
   const handleTextChange = (setter) => (text) => {
-    const filteredText = text.replace(/[^a-zA-Z\s]/g, "");
-    setter(filteredText);
+    setter(text);
+    validateFields();
   };
 
   const toggleHistoryModal = () => {
@@ -187,7 +198,7 @@ const Suggest = () => {
               {/* Input Fields */}
               <View className="w-full mb-4">
                 <View
-                  className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${
+                  className={`flex-row items-center px-4 py-3 mb-1 rounded-full ${
                     darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                   }`}
                 >
@@ -201,8 +212,13 @@ const Suggest = () => {
                     onChangeText={handleTextChange(setDestination)}
                   />
                 </View>
+                <View style={{ height: 20, zIndex: -1 }}>
+                  {errors.destination && (
+                    <Text className="text-red-500 text-xs">{errors.destination}</Text>
+                  )}
+                </View>
                 <View
-                  className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${
+                  className={`flex-row items-center px-4 py-3 mb-1 rounded-full ${
                     darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                   }`}
                 >
@@ -216,17 +232,22 @@ const Suggest = () => {
                     onChangeText={handleTextChange(setActivity)}
                   />
                 </View>
+                <View style={{ height: 20, zIndex: -1 }}>
+                  {errors.activity && (
+                    <Text className="text-red-500 text-xs">{errors.activity}</Text>
+                  )}
+                </View>
               </View>
 
               {/* Budget Range Inputs */}
-              <View className="flex-row items-center justify-between mb-4">
+              <View className="flex-row items-center justify-between mb-1">
                 <View className="flex-1 mr-2">
                   <TextInput
                     placeholder="Enter Min Budget"
                     placeholderTextColor={darkMode ? "white" : "black"}
                     className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
                     value={budgetMin}
-                    onChangeText={setBudgetMin}
+                    onChangeText={handleTextChange(setBudgetMin)}
                     keyboardType="numeric"
                   />
                 </View>
@@ -236,17 +257,23 @@ const Suggest = () => {
                     placeholderTextColor={darkMode ? "white" : "black"}
                     className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
                     value={budgetMax}
-                    onChangeText={setBudgetMax}
+                    onChangeText={handleTextChange(setBudgetMax)}
                     keyboardType="numeric"
                   />
                 </View>
               </View>
+              <View style={{ height: 20, zIndex: -1 }}>
+                {errors.budget && (
+                  <Text className="text-red-500 text-xs">{errors.budget}</Text>
+                )}
+              </View>
 
               {/* Dropdown for "Who are you going with?" */}
               <View
-                className={`flex-row items-center px-4 py-3 mb-20 rounded-full ${
+                className={`flex-row items-center px-4 py-3 mb-4 rounded-full ${
                   darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                 }`}
+                style={{ zIndex: 1 }}
               >
                 <Text
                   className={`font-smedium ${
@@ -291,11 +318,19 @@ const Suggest = () => {
                   }}
                 />
               </View>
+              <View style={{ height: 20, zIndex: -1 }}>
+                {errors.whoWith && (
+                  <Text className="text-red-500 text-xs">{errors.whoWith}</Text>
+                )}
+              </View>
 
               {/* Suggest Button */}
               <TouchableOpacity
-                className="self-center mt-20 mb-2 px-8 py-3 rounded-lg bg-primary border-primary"
+                className={`self-center mt-40 mb-2 px-8 py-3 rounded-lg ${
+                  isSubmitDisabled ? "bg-gray-400" : "bg-primary"
+                }`}
                 onPress={getSuggestions}
+                disabled={isSubmitDisabled}
               >
                 <Text className="text-white font-smedium">Get Suggestions</Text>
               </TouchableOpacity>
