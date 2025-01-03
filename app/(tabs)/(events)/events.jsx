@@ -107,6 +107,9 @@ const Events = () => {
   };
 
   const fetchTrips = async () => {
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+
     try {
       const tripsCollection = await firestore()
         .collection("trips")
@@ -117,6 +120,13 @@ const Events = () => {
         tripsCollection.docs.map(async (doc) => {
           const tripData = doc.data();
           const tripId = doc.id;
+
+          const eventEndDate = new Date(tripData.endDate._seconds * 1000);
+          eventEndDate.setHours(23, 59, 59, 999);
+
+          if (eventEndDate < currentDate) {
+            // Skip events that have already ended Di ko pa magawa brb dito
+          }
 
           const { firstPlace, lastPlace } =
             await fetchFirstAndLastPlace(tripId);

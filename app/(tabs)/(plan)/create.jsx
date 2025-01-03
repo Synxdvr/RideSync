@@ -29,16 +29,21 @@ const Create = () => {
   const [isNextDisabled, setIsNextDisabled] = useState(true);
   const [errors, setErrors] = useState({});
   const navigation = useNavigation();
+  const [selectedOption, setSelectedOption] = useState("");
 
   useEffect(() => {
     validateNextButton();
-  }, [tripName, startDate, endDate, isEvent, description]);
+  }, [tripName, startDate, endDate, isEvent, description, selectedOption]);
 
   const validateNextButton = () => {
     let errors = {};
 
     if (!tripName.trim()) {
       errors.tripName = "Trip Name is required.";
+    }
+
+    if (!selectedOption) {
+      errors.selectedOption = "Please select a vehicle option.";
     }
 
     const currentDate = new Date();
@@ -53,7 +58,8 @@ const Create = () => {
     const differenceInTime = endDate.getTime() - startDate.getTime();
     const differenceInDays = differenceInTime / (1000 * 3600 * 24);
     if (differenceInDays > 7) {
-      errors.date = "End Date must not be more than 7 days after the Start Date.";
+      errors.date =
+        "End Date must not be more than 7 days after the Start Date.";
     }
 
     if (isEvent && !description.trim()) {
@@ -101,6 +107,7 @@ const Create = () => {
       isEvent,
       description: isEvent ? description : "",
       image: imageUrl,
+      vehicle: selectedOption,
       createdAt: firestore.FieldValue.serverTimestamp(),
     };
 
@@ -237,6 +244,46 @@ const Create = () => {
         {errors.date && (
           <Text className="text-red-500 text-xs mb-4">{errors.date}</Text>
         )}
+
+        {/* Mode of Transportation */}
+        <View className="mb-4">
+          <Text
+            className={`text-xl font-sbold ${
+              darkMode ? "text-white" : "text-black"
+            }`}
+          >
+            Preferred Vehicle
+          </Text>
+
+          {["Car", "Motorcycle", "Bicycle"].map((option) => (
+            <TouchableOpacity
+              key={option}
+              onPress={() => setSelectedOption(option)}
+              className="flex-row items-center mt-2"
+            >
+              <View
+                className={`w-5 h-5 rounded-full border-2 ${
+                  selectedOption === option
+                    ? "bg-primary border-primary"
+                    : "border-gray-400"
+                }`}
+              />
+              <Text
+                className={`ml-2 font-sregular ${
+                  darkMode ? "text-white" : "text-black"
+                }`}
+              >
+                {option}
+              </Text>
+            </TouchableOpacity>
+          ))}
+          {errors.selectedOption && (
+            <Text className="text-red-500 text-xs mb-4">
+              {errors.selectedOption}
+            </Text>
+          )}
+        </View>
+
         {/* Checkbox */}
         <View className="flex-row items-center mb-4">
           <CheckBox
