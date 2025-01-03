@@ -21,6 +21,7 @@ import Icon from "react-native-vector-icons/FontAwesome";
 import { DarkModeContext } from "../../context/Darkmode";
 import animations from "../../constants/animations";
 import LottieView from "lottie-react-native";
+import InternetConnectionChecker from "../../components/InternetConnectionChecker";
 
 const { width, height } = Dimensions.get("window");
 
@@ -229,6 +230,7 @@ const Home = () => {
 
   return (
     <>
+      <InternetConnectionChecker />
       <StatusBar barStyle={darkMode ? "light-content" : "dark-content"} />
       <View className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
         {/* Background Image */}
