@@ -376,8 +376,7 @@ const Home = () => {
                               : "text-gray-600"
                           }`}
                         >
-                          {post.firstName || "User"}{" "}
-                          {post.lastName || "Deleted"}
+                          {post.firstName || ""} {post.lastName || ""}
                         </Text>
 
                         <Text
