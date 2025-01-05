@@ -63,6 +63,9 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
               query: location,
               type: type,
               key: API_KEY,
+              location: "12.8797,121.7740", // Center of the Philippines
+              radius: 1000000, // Radius to cover the entire Philippines
+              region: "ph", // Restricts search results to the Philippines
             },
           }
         )
@@ -100,7 +103,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const handleSearch = (text) => {
     setSearchText(text);
     if (text.length > 2) {
-      fetchPlaces(text);
+      fetchPlaces(`${text}, Philippines`); // Ensure the search stays in the Philippines
     } else if (text.length === 0) {
       fetchPlaces("Metro Manila");
     }
