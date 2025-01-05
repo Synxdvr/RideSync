@@ -24,7 +24,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const [expandedCategories, setExpandedCategories] = useState({});
   const [error, setError] = useState(null);
 
-  const API_KEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+  const API_KEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
   const route = useRoute();
   const { tripId, dayId } = route.params;
   const navigation = useNavigation();
