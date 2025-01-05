@@ -10,7 +10,7 @@ import { useRoute } from "@react-navigation/native";
 import { DarkModeContext } from "../../context/Darkmode";
 import darkModeMapStyle from "../../constants/darkModeMap";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+const GOOGLE_MAPS_APIKEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
 
 const liveNavigation = () => {
   const { darkMode } = useContext(DarkModeContext);

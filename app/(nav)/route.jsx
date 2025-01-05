@@ -11,7 +11,7 @@ import { router } from "expo-router";
 import { DarkModeContext } from "../../context/Darkmode";
 import darkModeMapStyle from "../../constants/darkModeMap";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyBBjUZ43TPwlKJEXVZELyGV8cvybqtDUKY";
+const GOOGLE_MAPS_APIKEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
 
 const Route = () => {
   const { darkMode } = useContext(DarkModeContext);
