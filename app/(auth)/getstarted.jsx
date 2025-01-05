@@ -1,4 +1,4 @@
-import { Text, View, Image, TouchableOpacity } from "react-native";
+import { Text, View, Image, Alert, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import images from "../../constants/images";
 import {
