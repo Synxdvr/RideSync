@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { View, Image, StyleSheet } from "react-native";
+import { View, Image, StyleSheet, Alert } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import MapViewDirections from "react-native-maps-directions";
 import * as Location from "expo-location";
@@ -13,14 +13,14 @@ import darkModeMapStyle from "../../../constants/darkModeMap";
 import { CenterButton, LiveLocHeader } from "../../../components";
 import firestore from "@react-native-firebase/firestore";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, useNavigation } from "@react-navigation/native";
 import { getDistance } from "geolib";
 import Geocoder from "react-native-geocoding";
 import NavDrawer2 from "../../../components/NavDrawer2";
 import TurnDrawer from "../../../components/TurnDrawer";
 import NavCenterButton from "../../../components/NavCenterButton";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
+const GOOGLE_MAPS_APIKEY = "AIzaSyD7OxGrkDKkqvXqjM_bYUp8MfGu81iuyI4";
 
 const TripStart = () => {
   const { user, loading: authLoading } = useGlobalContext();
@@ -40,66 +40,14 @@ const TripStart = () => {
   const [region, setRegion] = useState(null); // Region for the map
   const [strokeWidth, setStrokeWidth] = useState(6); // Default stroke width
   const [heading, setHeading] = useState(0); // Heading for the user's current direction
+  const [isTripPlannedForToday, setIsTripPlannedForToday] = useState(false);
+  const navigation = useNavigation(); // Instantiate navigation using the hook
 
   const mapRef = useRef(null);
   const route = useRoute();
   const { tripId } = route.params;
 
   //FETCH TODAYS ATTRACTIONS and GROUP MEMBER'S LOCATION
-  //Fetch Attraction
-  const fetchTodaysAttractions = async () => {
-    try {
-      const today = new Date(); // Get today's date as a Date object
-      today.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
-
-      const tripDoc = await firestore().collection("trips").doc(tripId).get();
-
-      if (!tripDoc.exists) {
-        console.error("Trip document does not exist");
-        return;
-      }
-
-      const daysSnapshot = await tripDoc.ref.collection("days").get();
-      console.log("Days snapshot:", daysSnapshot.docs);
-
-      for (const dayDoc of daysSnapshot.docs) {
-        const dayData = dayDoc.data();
-
-        // Ensure dayDate is a Firestore Timestamp before processing
-        if (dayData?.dayDate && dayData.dayDate.toDate) {
-          const dayDate = dayData.dayDate.toDate(); // Convert Firestore Timestamp to JavaScript Date
-          dayDate.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
-
-          if (dayDate.getTime() === today.getTime()) {
-            // Fetch today's attractions
-            const attractionsSnapshot = await dayDoc.ref
-              .collection("attractions")
-              .get();
-            const attractions = attractionsSnapshot.docs.map((doc) => ({
-              id: doc.id,
-              ...doc.data(),
-            }));
-            console.log("Today's attractions before geocoding:", attractions);
-
-            const attractionsWithLatLng = await geocodeAddress(attractions);
-
-            console.log(
-              "Today's attractions with Lat/Lng:",
-              attractionsWithLatLng
-            );
-
-            setCurrentAttractions(attractionsWithLatLng);
-            prepareNavigationRoute(attractionsWithLatLng);
-            break;
-          }
-        } else {
-          console.warn("Invalid or missing dayDate:", dayData);
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching today's attractions:", error.message);
-    }
-  };
   //Convert Address to Lat and Long
   const geocodeAddress = async (attractions) => {
     const updatedAttractions = await Promise.all(
@@ -108,7 +56,7 @@ const TripStart = () => {
           const response = await fetch(
             `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
               attraction.placeAddress
-            )}&key=AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA`
+            )}&key=AIzaSyD7OxGrkDKkqvXqjM_bYUp8MfGu81iuyI4`
           );
           const data = await response.json();
 
@@ -137,6 +85,70 @@ const TripStart = () => {
 
     return updatedAttractions;
   };
+  //Fetch Attraction
+  const fetchTodaysAttractions = async () => {
+    try {
+      const today = new Date(); // Get today's date as a Date object
+      today.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
+
+      const tripDoc = await firestore().collection("trips").doc(tripId).get();
+
+      if (!tripDoc.exists) {
+        console.error("Trip document does not exist");
+        return;
+      }
+
+      const daysSnapshot = await tripDoc.ref.collection("days").get();
+      let tripFound = false; // Flag to check if there's a trip planned for today
+      console.log("Days snapshot:", daysSnapshot.docs);
+
+      for (const dayDoc of daysSnapshot.docs) {
+        const dayData = dayDoc.data();
+
+        // Ensure dayDate is a Firestore Timestamp before processing
+        if (dayData?.dayDate && dayData.dayDate.toDate) {
+          const dayDate = dayData.dayDate.toDate(); // Convert Firestore Timestamp to JavaScript Date
+          dayDate.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
+
+          if (dayDate.getTime() === today.getTime()) {
+            const attractionsSnapshot = await dayDoc.ref
+              .collection("attractions")
+              .get();
+            if (!attractionsSnapshot.empty) {
+              const attractions = attractionsSnapshot.docs.map((doc) => ({
+                id: doc.id,
+                ...doc.data(),
+              }));
+              console.log("Today's attractions before geocoding:", attractions);
+
+              const attractionsWithLatLng = await geocodeAddress(attractions);
+              console.log(
+                "Today's attractions with Lat/Lng:",
+                attractionsWithLatLng
+              );
+
+              setCurrentAttractions(attractionsWithLatLng);
+              prepareNavigationRoute(attractionsWithLatLng);
+              tripFound = true;
+              break;
+            } else {
+              console.warn("No attractions available for today.");
+            }
+          }
+        } else {
+          console.warn("Invalid or missing dayDate:", dayData);
+        }
+      }
+
+      if (!tripFound) {
+        Alert.alert("No trip or attractions found for today");
+        navigation.goBack(); // Use navigation.goBack() to return to the previous screen
+      }
+    } catch (error) {
+      console.error("Error fetching today's attractions:", error.message);
+    }
+  };
+
   //Calculate ETA
   const calculateEta = (duration) => {
     const now = new Date();
