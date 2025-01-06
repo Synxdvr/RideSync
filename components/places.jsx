@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import {
   View,
   Text,
@@ -8,12 +8,12 @@ import {
   TextInput,
   Image,
   ActivityIndicator,
+  Animated,
 } from "react-native";
 import CustomModal from "react-native-modal";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
-import firestore from "@react-native-firebase/firestore";
-import { useRoute, useNavigation } from "@react-navigation/native";
+import { useRoute } from "@react-navigation/native";
 import { DarkModeContext } from "../context/Darkmode";
 
 const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
@@ -27,7 +27,9 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const API_KEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
   const route = useRoute();
   const { tripId, dayId } = route.params;
-  const navigation = useNavigation();
+
+  const opacity = useState(new Animated.Value(0))[0];
+  const scrollViewRefs = useRef({}); // References to ScrollView for each category
 
   useEffect(() => {
     fetchPlaces("Metro Manila");
@@ -56,19 +58,16 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       ];
 
       const promises = placeTypes.map((type) =>
-        axios.get(
-          "https://maps.googleapis.com/maps/api/place/textsearch/json",
-          {
-            params: {
-              query: location,
-              type: type,
-              key: API_KEY,
-              location: "12.8797,121.7740", // Center of the Philippines
-              radius: 1000000, // Radius to cover the entire Philippines
-              region: "ph", // Restricts search results to the Philippines
-            },
-          }
-        )
+        axios.get("https://maps.googleapis.com/maps/api/place/textsearch/json", {
+          params: {
+            query: location,
+            type: type,
+            key: API_KEY,
+            location: "12.8797,121.7740",
+            radius: 1000000,
+            region: "ph",
+          },
+        })
       );
 
       const responses = await Promise.all(promises);
@@ -92,6 +91,13 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       });
 
       setPlacesData(placesWithImages);
+
+      // Smooth transition after loading data
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }).start();
     } catch (error) {
       setError("Failed to fetch places. Please try again later.");
       console.error("Failed to fetch places:", error);
@@ -103,7 +109,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
   const handleSearch = (text) => {
     setSearchText(text);
     if (text.length > 2) {
-      fetchPlaces(`${text}, Philippines`); // Ensure the search stays in the Philippines
+      fetchPlaces(`${text}, Philippines`);
     } else if (text.length === 0) {
       fetchPlaces("Metro Manila");
     }
@@ -116,10 +122,10 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
 
   const categorizedPlaces = (places) => {
     const categories = {
-      "Attractions": [],
-      "Accommodations": [],
-      "Dining": [],
-      "Shopping": [],
+      Attractions: [],
+      Accommodations: [],
+      Dining: [],
+      Shopping: [],
       "Vehicle Services": [],
       "Health & Safety": [],
     };
@@ -171,6 +177,13 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
       ...prev,
       [category]: (prev[category] || 3) + 5,
     }));
+
+    // Smooth scroll to ensure new places are visible
+    setTimeout(() => {
+      if (scrollViewRefs.current[category]) {
+        scrollViewRefs.current[category].scrollToEnd({ animated: true });
+      }
+    }, 200);
   };
 
   const handleAddAttraction = async (place) => {
@@ -200,7 +213,6 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
         }`}
       >
         <SafeAreaView className="flex-1">
-          {/* Search Bar */}
           <View
             className={`flex-row items-center p-4 px-4 mb-4 rounded-lg ${
               darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
@@ -211,7 +223,9 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
               placeholderTextColor={darkMode ? "white" : "black"}
               value={searchText}
               onChangeText={handleSearch}
-              className={`flex-1 bg-transparent ${darkMode ? "text-white" : "text-black"}`}
+              className={`flex-1 bg-transparent ${
+                darkMode ? "text-white" : "text-black"
+              }`}
             />
             {searchText.length > 0 && (
               <TouchableOpacity onPress={clearSearch}>
@@ -231,7 +245,11 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
               <ActivityIndicator size="large" color="#0883AA" />
             ) : (
               Object.entries(groupedPlaces).map(([category, places]) => (
-                <View key={category} className="mb-6">
+                <Animated.View
+                  key={category}
+                  style={{ opacity }}
+                  className="mb-6"
+                >
                   <View className="flex-row items-center justify-between mb-2">
                     <Text
                       className={`text-xl font-sbold ${
@@ -241,22 +259,30 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                       {category}
                     </Text>
                     {places.length > 3 && (
-                      <TouchableOpacity onPress={() => handleSeeMore(category)}>
+                      <TouchableOpacity
+                        onPress={() => handleSeeMore(category)}
+                      >
                         <Text className="font-smedium text-primary">
                           See More
                         </Text>
                       </TouchableOpacity>
                     )}
                   </View>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <ScrollView
+                    ref={(ref) => (scrollViewRefs.current[category] = ref)}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                  >
                     {places.length > 0 ? (
                       places
                         .slice(0, expandedCategories[category] || 3)
                         .map((place) => (
                           <View
                             key={place.place_id}
-                            className={`p-3 mr-4 rounded-lg shadow-lg w-50" ${
-                              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
+                            className={`p-3 mr-4 rounded-lg shadow-lg w-50 ${
+                              darkMode
+                                ? "bg-darkmode-lightgray"
+                                : "bg-gray-200"
                             }`}
                             style={{ height: 275 }}
                           >
@@ -268,7 +294,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                               />
                             </View>
                             <Text
-                              className={`text-lg font-smedium" ${
+                              className={`text-lg font-smedium ${
                                 darkMode ? "text-white" : "text-black"
                               }`}
                             >
@@ -300,18 +326,9 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
                       </Text>
                     )}
                   </ScrollView>
-                </View>
+                </Animated.View>
               ))
             )}
-
-            <View className="items-center w-full mt-8 mb-6">
-              <TouchableOpacity
-                className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
-                onPress={toggleModal}
-              >
-                <Text className="text-lg text-white font-sbold">Done</Text>
-              </TouchableOpacity>
-            </View>
           </ScrollView>
         </SafeAreaView>
       </View>
