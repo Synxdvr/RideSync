@@ -58,25 +58,29 @@ const Plan = () => {
     }
   };
 
-  const loadDownloadedTrips = async () => {
-    try {
-      const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
-      if (downloadedTrips) {
-        const parsedTrips = JSON.parse(downloadedTrips);
-        setTrips((prevTrips) => [...parsedTrips, ...prevTrips]);
-        const downloadStates = parsedTrips.reduce((acc, trip) => {
-          acc[trip.id] = true;
-          return acc;
-        }, {});
-        setDownloadStates(downloadStates);
-      }
-    } catch (error) {
-      console.error("Error loading downloaded trips:", error);
-    }
-  };
+  // const loadDownloadedTrips = async () => {
+  //   try {
+  //     const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
+  //     if (downloadedTrips) {
+  //       const parsedTrips = JSON.parse(downloadedTrips).map((trip) => ({
+  //         ...trip,
+  //         startDate: new Date(trip.startDate), // Correctly convert ISO string to Date
+  //         endDate: new Date(trip.endDate), // Assuming endDate follows the same pattern
+  //       }));
+  //       setTrips((prevTrips) => [...parsedTrips, ...prevTrips]);
+  //       const downloadStates = parsedTrips.reduce((acc, trip) => {
+  //         acc[trip.id] = true;
+  //         return acc;
+  //       }, {});
+  //       setDownloadStates(downloadStates);
+  //     }
+  //   } catch (error) {
+  //     console.error("Error loading downloaded trips:", error);
+  //   }
+  // };
 
   useEffect(() => {
-    loadDownloadedTrips();
+    // loadDownloadedTrips();
     fetchTrips();
   }, []);
 
@@ -106,7 +110,12 @@ const Plan = () => {
       try {
         const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
         const parsedTrips = downloadedTrips ? JSON.parse(downloadedTrips) : [];
-        parsedTrips.push(trip);
+        const tripWithConvertedDates = {
+          ...trip,
+          startDate: trip.startDate.toDate().toISOString(), // Convert Firestore Timestamp to ISO string
+          endDate: trip.endDate.toDate().toISOString(), // Assuming you have an endDate and need to do the same
+        };
+        parsedTrips.push(tripWithConvertedDates);
         await AsyncStorage.setItem(
           "downloadedTrips",
           JSON.stringify(parsedTrips)
