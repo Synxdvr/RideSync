@@ -154,7 +154,7 @@ const Plan = () => {
         trip.endDate.toDate().getMonth(),
         trip.endDate.toDate().getDate()
       );
-      return startDateOnly <= currentDateOnly && currentDateOnly <= endDateOnly;
+      return currentDateOnly <= endDateOnly;
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
