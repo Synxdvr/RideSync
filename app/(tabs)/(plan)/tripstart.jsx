@@ -99,7 +99,7 @@ const TripStart = () => {
       }
 
       const daysSnapshot = await tripDoc.ref.collection("days").get();
-      let tripFound = false; // Flag to check if there's a trip planned for toda
+      let tripFound = false; // Flag to check if there's a trip planned for today
       console.log("Days snapshot:", daysSnapshot.docs);
 
       for (const dayDoc of daysSnapshot.docs) {
@@ -111,32 +111,38 @@ const TripStart = () => {
           dayDate.setHours(0, 0, 0, 0); // Set time to midnight for accurate comparison
 
           if (dayDate.getTime() === today.getTime()) {
-            tripFound = true;
-            // Fetch today's attractions
             const attractionsSnapshot = await dayDoc.ref
               .collection("attractions")
               .get();
-            const attractions = attractionsSnapshot.docs.map((doc) => ({
-              id: doc.id,
-              ...doc.data(),
-            }));
-            console.log("Today's attractions before geocoding:", attractions);
+            if (!attractionsSnapshot.empty) {
+              const attractions = attractionsSnapshot.docs.map((doc) => ({
+                id: doc.id,
+                ...doc.data(),
+              }));
+              console.log("Today's attractions before geocoding:", attractions);
 
-            const attractionsWithLatLng = await geocodeAddress(attractions);
+              const attractionsWithLatLng = await geocodeAddress(attractions);
+              console.log(
+                "Today's attractions with Lat/Lng:",
+                attractionsWithLatLng
+              );
 
-            console.log(
-              "Today's attractions with Lat/Lng:",
-              attractionsWithLatLng
-            );
-
-            setCurrentAttractions(attractionsWithLatLng);
-            prepareNavigationRoute(attractionsWithLatLng);
-            break;
+              setCurrentAttractions(attractionsWithLatLng);
+              prepareNavigationRoute(attractionsWithLatLng);
+              tripFound = true;
+              break;
+            } else {
+              console.warn("No attractions available for today.");
+            }
           }
-          setIsTripPlannedForToday(tripFound);
         } else {
           console.warn("Invalid or missing dayDate:", dayData);
         }
+      }
+
+      if (!tripFound) {
+        Alert.alert("No trip or attractions found for today");
+        navigation.goBack(); // Use navigation.goBack() to return to the previous screen
       }
     } catch (error) {
       console.error("Error fetching today's attractions:", error.message);
