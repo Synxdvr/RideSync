@@ -19,6 +19,7 @@ import LottieView from "lottie-react-native";
 import { database } from "../../../lib/firebase";
 import auth from "@react-native-firebase/auth";
 import { ref, get, set } from "firebase/database";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 const EventDetails = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -138,7 +139,7 @@ const EventDetails = () => {
               setEventData({
                 ...data,
                 date: formatDate(data.date),
-                image: data.image ? { uri: data.image } : eventImage,
+                image: { uri: data.image },
                 firstPlace,
                 lastPlace,
                 groupChatId: data.groupChatId,
@@ -194,10 +195,22 @@ const EventDetails = () => {
     <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
       <ScrollView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
         <View className="w-full h-64 rounded-lg">
-          <Image
-            source={eventData.image}
-            className="object-cover w-full h-full"
-          />
+          {eventData.image && eventData.image.uri ? (
+            <Image
+              source={eventData.image}
+              className="object-cover w-full h-full"
+              accessibilityLabel="Event Image"
+            />
+          ) : (
+            <View className="flex items-center justify-center w-full h-64 bg-gray-300 rounded-lg">
+              <MaterialIcons
+                name="image-not-supported"
+                size={24}
+                color="black"
+              />
+              <Text className="text-gray-600">No Image Available</Text>
+            </View>
+          )}
         </View>
 
         {/* Event Info Section */}
@@ -248,7 +261,6 @@ const EventDetails = () => {
             Last Place: {eventData.lastPlace}
           </Text>
         </View>
-
         <View className="items-center mt-4 h-28">
           <View className="w-[87%] border-2 border-primary rounded-lg overflow-hidden">
             <MapView
