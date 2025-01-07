@@ -12,6 +12,7 @@ import {
   ImageBackground,
   RefreshControl,
   StatusBar,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import images from "../../constants/images";
@@ -44,6 +45,8 @@ const Home = () => {
   const [contentError, setContentError] = useState("");
   const [locationError, setLocationError] = useState("");
   const [lastVisible, setLastVisible] = useState(null);
+  const [expandedPosts, setExpandedPosts] = useState({});
+  const [loadingMore, setLoadingMore] = useState(false);
   const scrollRef = useRef(null);
 
   const handleScroll = (event) => {
@@ -59,7 +62,12 @@ const Home = () => {
 
   const fetchPosts = async (sort = "Newest", loadMore = false) => {
     try {
-      setLoading(true);
+      if (loadMore) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
+
       let query = firestore()
         .collection("posts")
         .orderBy(
@@ -104,7 +112,11 @@ const Home = () => {
     } catch (error) {
       console.error("Error fetching posts: ", error);
     } finally {
-      setLoading(false);
+      if (loadMore) {
+        setLoadingMore(false);
+      } else {
+        setLoading(false);
+      }
     }
   };
 
@@ -140,6 +152,25 @@ const Home = () => {
     }
   }, [sortOption]);
 
+  useEffect(() => {
+    const unsubscribe = firestore()
+      .collection("posts")
+      .orderBy("createdAt", "desc")
+      .onSnapshot((snapshot) => {
+        const postsData = snapshot.docs.map((doc) => {
+          const postData = doc.data();
+          postData.id = doc.id;
+          postData.createdAtFormatted = postData.createdAt
+            ? formatTimestamp(postData.createdAt.toDate())
+            : "Unknown";
+          return postData;
+        });
+        setPosts(postsData);
+      });
+
+    return () => unsubscribe();
+  }, []);
+
   //new post
   const createPost = async (firstName, lastName, content, location) => {
     try {
@@ -155,7 +186,6 @@ const Home = () => {
           createdAt: firestore.FieldValue.serverTimestamp(),
         });
       console.log("Post added!");
-      fetchPosts();
     } catch (error) {
       console.error("Error adding post: ", error);
     }
@@ -207,8 +237,6 @@ const Home = () => {
         type: "like",
       });
     }
-
-    fetchPosts();
   };
 
   //refresh
@@ -232,6 +260,13 @@ const Home = () => {
   const resetValidation = () => {
     setContentError("");
     setLocationError("");
+  };
+
+  const toggleExpandPost = (postId) => {
+    setExpandedPosts((prev) => ({
+      ...prev,
+      [postId]: !prev[postId],
+    }));
   };
 
   if (loading) {
@@ -401,8 +436,19 @@ const Home = () => {
                             darkMode ? "text-white" : "text-gray-500"
                           }`}
                         >
-                          {post.content}
+                          {expandedPosts[post.id] || post.content.length <= 100
+                            ? post.content
+                            : `${post.content.substring(0, 100)}...`}
                         </Text>
+                        {post.content.length > 100 && (
+                          <TouchableOpacity
+                            onPress={() => toggleExpandPost(post.id)}
+                          >
+                            <Text className="text-primary font-smedium">
+                              {expandedPosts[post.id] ? "See less" : "See more"}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
                         <Text
                           className={`text-xs font-sregular ${
                             darkMode
@@ -455,14 +501,19 @@ const Home = () => {
                     </View>
                   </View>
                 ))}
-                {lastVisible && (
+                {posts.length >= 10 && lastVisible && posts.length % 10 === 0 && (
                   <TouchableOpacity
                     onPress={() => fetchPosts(sortOption, true)}
                     className="mt-4 p-2 bg-primary rounded-lg"
+                    style={{ width: 150, height: 40, justifyContent: 'center', alignItems: 'center' }}
                   >
-                    <Text className="text-white text-center font-sbold">
-                      Load More
-                    </Text>
+                    {loadingMore ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text className="text-white text-center font-sbold">
+                        Load More
+                      </Text>
+                    )}
                   </TouchableOpacity>
                 )}
               </View>
