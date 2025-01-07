@@ -34,6 +34,10 @@ const Create = () => {
   const [showStartTimePicker, setShowStartTimePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [showEndTimePicker, setShowEndTimePicker] = useState(false);
+  const [showErrors, setShowErrors] = useState({
+    tripName: false,
+    selectedOption: false,
+  });
 
   useEffect(() => {
     validateNextButton();
@@ -183,6 +187,18 @@ const Create = () => {
     }
   };
 
+  const handleTripNameChange = (text) => {
+    setTripName(text);
+    setShowErrors((prev) => ({ ...prev, tripName: true }));
+    validateNextButton();
+  };
+
+  const handleOptionSelect = (option) => {
+    setSelectedOption(option);
+    setShowErrors((prev) => ({ ...prev, selectedOption: true }));
+    validateNextButton();
+  };
+
   const today = new Date();
   const maxDate = new Date();
   maxDate.setFullYear(today.getFullYear() + 1);
@@ -226,13 +242,11 @@ const Create = () => {
             darkMode ? " text-white" : "text-black"
           }`}
           value={tripName}
-          onChangeText={(text) => {
-            setTripName(text);
-            validateNextButton();
-          }}
+          onChangeText={handleTripNameChange}
           maxLength={30}
+          onBlur={() => setShowErrors((prev) => ({ ...prev, tripName: true }))}
         />
-        {errors.tripName && (
+        {showErrors.tripName && errors.tripName && (
           <Text className="text-red-500 text-xs mb-4">{errors.tripName}</Text>
         )}
         {/* Start Date Input */}
@@ -334,7 +348,7 @@ const Create = () => {
           {["Car", "Motorcycle", "Bicycle"].map((option) => (
             <TouchableOpacity
               key={option}
-              onPress={() => setSelectedOption(option)}
+              onPress={() => handleOptionSelect(option)}
               className="flex-row items-center mt-2"
             >
               <View
@@ -353,7 +367,7 @@ const Create = () => {
               </Text>
             </TouchableOpacity>
           ))}
-          {errors.selectedOption && (
+          {showErrors.selectedOption && errors.selectedOption && (
             <Text className="text-red-500 text-xs mb-4">
               {errors.selectedOption}
             </Text>
