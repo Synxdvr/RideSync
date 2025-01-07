@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StatusBar,
   Alert,
+  StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MapView, { Marker } from "react-native-maps";
@@ -27,6 +28,7 @@ const EventDetails = () => {
   const [loading, setLoading] = useState(true);
   const route = useRoute();
   const { id } = route.params || {};
+  const [joinEnabled, setJoinEnabled] = useState(true);
 
   const joinChat = async () => {
     console.log("Clicked");
@@ -84,6 +86,12 @@ const EventDetails = () => {
     return "";
   };
 
+  const styles = StyleSheet.create({
+    disabledButton: {
+      backgroundColor: "#ccc", // Example gray color to indicate disabled state
+    },
+  });
+
   useEffect(() => {
     if (id) {
       const fetchEventDetails = async () => {
@@ -92,6 +100,11 @@ const EventDetails = () => {
           if (eventDoc.exists) {
             const data = eventDoc.data();
             if (data.isEvent) {
+              const eventStartDate = new Date(data.startDate.seconds * 1000); // Make sure this accesses your date format correctly
+              const currentDate = new Date();
+              if (currentDate > eventStartDate) {
+                setJoinEnabled(false);
+              }
               // Fetch first and last places
               const daysSnapshot = await firestore()
                 .collection("trips")
@@ -278,6 +291,8 @@ const EventDetails = () => {
           <TouchableOpacity
             className="bg-primary px-16 py-0.5 rounded-full justify-center"
             onPress={joinChat}
+            disabled={!joinEnabled} // Disable button based on joinEnabled state
+            style={!joinEnabled ? styles.disabledButton : {}}
           >
             <Text className="text-lg text-white font-sbold">Join</Text>
           </TouchableOpacity>

@@ -46,7 +46,7 @@ const Events = () => {
   const formatDate = (timestamp) => {
     if (timestamp && timestamp._seconds) {
       const date = new Date(timestamp._seconds * 1000);
-      return date.toDateString(); // Format as "Day Month Date Year"
+      return `${date.toDateString()}, ${date.toLocaleTimeString()}`; // Includes time
     }
     return "";
   };
@@ -109,11 +109,6 @@ const Events = () => {
 
   const fetchTrips = async () => {
     const currentDate = new Date();
-    const currentDateOnly = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      currentDate.getDate()
-    );
 
     try {
       const tripsCollection = await firestore()
@@ -126,8 +121,8 @@ const Events = () => {
           const tripData = doc.data();
           const tripId = doc.id;
 
+          // Parse end date and set it to 11:59:59 PM
           const eventEndDate = new Date(tripData.endDate._seconds * 1000);
-          eventEndDate.setHours(23, 59, 59, 999);
 
           const { firstPlace, lastPlace } =
             await fetchFirstAndLastPlace(tripId);
@@ -143,6 +138,7 @@ const Events = () => {
               : [],
             firstPlace,
             lastPlace,
+            isPast: currentDate > eventEndDate,
           };
         })
       );
@@ -169,12 +165,8 @@ const Events = () => {
     setRefreshing(false);
   }, [loadData]);
 
-  const upcomingEvents = eventList.filter(
-    (eventList) => new Date(eventList.endDate) >= new Date()
-  );
-  const pastEvents = eventList.filter(
-    (eventList) => new Date(eventList.endDate) < new Date()
-  );
+  const upcomingEvents = eventList.filter((event) => !event.isPast);
+  const pastEvents = eventList.filter((event) => event.isPast);
 
   if (loading) {
     return (
@@ -279,7 +271,12 @@ const Events = () => {
                   <Text
                     className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
                   >
-                    {`${event.startDate} - ${event.endDate}`}
+                    {`${event.startDate} - `}
+                  </Text>
+                  <Text
+                    className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
+                  >
+                    {event.endDate}
                   </Text>
                   <Text className="mb-3 text-gray-500 font-sregular">
                     {event.firstPlace} - {event.lastPlace}
@@ -333,7 +330,12 @@ const Events = () => {
                   <Text
                     className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
                   >
-                    {`${event.startDate} - ${event.endDate}`}
+                    {`${event.startDate} - `}
+                  </Text>
+                  <Text
+                    className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
+                  >
+                    {event.endDate}
                   </Text>
                   <Text className="mb-3 text-gray-500 font-sregular">
                     {event.firstPlace} - {event.lastPlace}
