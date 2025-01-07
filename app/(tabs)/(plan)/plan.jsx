@@ -47,12 +47,8 @@ const Plan = () => {
         id: doc.id,
         ...doc.data(),
       }));
-      // Merge the bookmarked state with the fetched trips data
-      const mergedTripsData = tripsData.map((trip) => ({
-        ...trip,
-        bookmarked: bookmarkStates[trip.id] || false,
-      }));
-      setTrips(mergedTripsData);
+
+      setTrips(tripsData);
     } catch (error) {
       console.error("Error fetching trips:", error);
     }
@@ -112,8 +108,8 @@ const Plan = () => {
         const parsedTrips = downloadedTrips ? JSON.parse(downloadedTrips) : [];
         const tripWithConvertedDates = {
           ...trip,
-          startDate: trip.startDate.toDate().toISOString(), // Convert Firestore Timestamp to ISO string
-          endDate: trip.endDate.toDate().toISOString(), // Assuming you have an endDate and need to do the same
+          startDate: trip.startDate.toDate().toISOString(),
+          endDate: trip.endDate.toDate().toISOString(),
         };
         parsedTrips.push(tripWithConvertedDates);
         await AsyncStorage.setItem(
@@ -132,16 +128,26 @@ const Plan = () => {
     }
   };
 
-  const toggleBookmark = (tripId) => {
-    setBookmarkStates((prevBookmarkStates) => ({
-      ...prevBookmarkStates,
-      [tripId]: !prevBookmarkStates[tripId],
-    }));
-    setTrips((prevTrips) =>
-      prevTrips.map((trip) =>
-        trip.id === tripId ? { ...trip, bookmarked: !trip.bookmarked } : trip
-      )
-    );
+  const toggleBookmark = async (tripId) => {
+    const currentTrip = trips.find((trip) => trip.id === tripId);
+    const newBookmarkState = !currentTrip.bookmarked;
+
+    try {
+      const tripRef = firestore().collection("trips").doc(tripId);
+      await tripRef.set(
+        {
+          bookmarked: newBookmarkState,
+        },
+        { merge: true }
+      );
+      setTrips((prevTrips) =>
+        prevTrips.map((trip) =>
+          trip.id === tripId ? { ...trip, bookmarked: newBookmarkState } : trip
+        )
+      );
+    } catch (error) {
+      console.error("Error updating bookmark status:", error);
+    }
   };
 
   const currentDate = new Date();
