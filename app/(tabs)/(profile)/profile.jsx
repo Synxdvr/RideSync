@@ -80,7 +80,7 @@ const Profile = () => {
 
   return (
     <ScrollView
-      className={`flex-1 transition-colors duration-1000 ease-in-out ${
+      className={`flex-1 transition-colors duration-500 ease-in-out ${
         darkMode ? "bg-darkmode" : "bg-white"
       }`}
       refreshControl={
@@ -88,7 +88,7 @@ const Profile = () => {
       }
     >
       {/* Profile Header */}
-      <SafeAreaView className="items-center mt-10 transition-colors duration-1000 ease-in-out">
+      <SafeAreaView className="items-center mt-10 transition-colors duration-500 ease-in-out">
         {profileImage ? (
           <Image
             source={{ uri: profileImage }}
@@ -103,12 +103,12 @@ const Profile = () => {
         {userData && (
           <>
             <Text
-              className={`mt-4 text-lg font-sbold transition-colors duration-1000 ease-in-out ${
+              className={`mt-4 text-lg font-sbold transition-colors duration-500 ease-in-out ${
                 darkMode ? "text-white" : "text-black"
               }`}
             >{`${userData.firstName} ${userData.lastName}`}</Text>
             <Text
-              className={`text-sm font-sregular transition-colors duration-1000 ease-in-out ${
+              className={`text-sm font-sregular transition-colors duration-500 ease-in-out ${
                 darkMode ? "text-gray-400" : "text-gray-500"
               }`}
             >
@@ -119,13 +119,13 @@ const Profile = () => {
       </SafeAreaView>
 
       {/* Settings List */}
-      <View className="px-5 mt-10 transition-colors duration-1000 ease-in-out">
+      <View className="px-5 mt-10 transition-colors duration-500 ease-in-out">
         <TouchableOpacity
-          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          className="flex-row items-center justify-between py-4 transition-colors duration-500 ease-in-out"
           onPress={() => router.push("editprofile")}
         >
           <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+            className={`text-lg font-smedium transition-colors duration-500 ease-in-out ${
               darkMode ? "text-white" : "text-black"
             }`}
           >
@@ -138,9 +138,9 @@ const Profile = () => {
           />
         </TouchableOpacity>
 
-        <View className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out">
+        <View className="flex-row items-center justify-between py-4 transition-colors duration-500 ease-in-out">
           <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+            className={`text-lg font-smedium transition-colors duration-500 ease-in-out ${
               darkMode ? "text-white" : "text-black"
             }`}
           >
@@ -149,17 +149,17 @@ const Profile = () => {
           <Switch
             value={darkMode}
             onValueChange={toggleDarkMode}
-            trackColor={{ false: "violet", true: "#352555" }}
-            thumbColor={darkMode ? "purple" : "#352555"}
+            trackColor={{ false: "gray", true: "#0883AA" }}
+            thumbColor={darkMode ? "#2CA8A8" : "#0883AA"}
           />
         </View>
 
         <TouchableOpacity
-          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          className="flex-row items-center justify-between py-4 transition-colors duration-500 ease-in-out"
           onPress={() => router.push("emailsettings")}
         >
           <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+            className={`text-lg font-smedium transition-colors duration-500 ease-in-out ${
               darkMode ? "text-white" : "text-black"
             }`}
           >
@@ -173,11 +173,11 @@ const Profile = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          className="flex-row items-center justify-between py-4 transition-colors duration-500 ease-in-out"
           onPress={() => router.push("settings")}
         >
           <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+            className={`text-lg font-smedium transition-colors duration-500 ease-in-out ${
               darkMode ? "text-white" : "text-black"
             }`}
           >
@@ -192,11 +192,11 @@ const Profile = () => {
 
         {/* Additional Settings */}
         <TouchableOpacity
-          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          className="flex-row items-center justify-between py-4 transition-colors duration-500 ease-in-out"
           onPress={() => setTermsModalVisible(true)}
         >
           <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+            className={`text-lg font-smedium transition-colors duration-500 ease-in-out ${
               darkMode ? "text-white" : "text-black"
             }`}
           >
@@ -210,11 +210,11 @@ const Profile = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          className="flex-row items-center justify-between py-4 transition-colors duration-1000 ease-in-out"
+          className="flex-row items-center justify-between py-4 transition-colors duration-500 ease-in-out"
           onPress={() => setPrivacyModalVisible(true)}
         >
           <Text
-            className={`text-lg font-smedium transition-colors duration-1000 ease-in-out ${
+            className={`text-lg font-smedium transition-colors duration-500 ease-in-out ${
               darkMode ? "text-white" : "text-black"
             }`}
           >
@@ -229,9 +229,9 @@ const Profile = () => {
       </View>
 
       {/* Logout Button */}
-      <View className="items-center mt-10 transition-colors duration-1000 ease-in-out">
+      <View className="items-center mt-10 transition-colors duration-500 ease-in-out">
         <TouchableOpacity
-          className="px-10 py-4 transition-colors duration-1000 ease-in-out bg-red-500 rounded-full"
+          className="px-10 py-4 transition-colors duration-500 ease-in-out bg-red-500 rounded-full"
           onPress={confirmLogout}
         >
           <Text className="text-lg text-white font-sbold">Logout</Text>
