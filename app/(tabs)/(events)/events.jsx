@@ -15,6 +15,7 @@ import animations from "../../../constants/animations";
 import LottieView from "lottie-react-native";
 import images from "../../../constants/images";
 import NetInfo from "@react-native-community/netinfo";
+import auth from "@react-native-firebase/auth";
 
 const Events = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -36,11 +37,32 @@ const Events = () => {
     };
   }, []);
 
-  const toggleLike = (eventId) => {
-    setLikedEvents((prev) => ({
-      ...prev,
-      [eventId]: !prev[eventId],
-    }));
+  const toggleLike = async (eventId) => {
+    const userId = auth().currentUser?.uid;
+    if (!userId) {
+      console.error("User not authenticated");
+      return;
+    }
+    const userRef = firestore().collection("users").doc(userId);
+
+    setLikedEvents((prev) => {
+      const isLiked = !prev[eventId];
+      const updatedLikes = { ...prev, [eventId]: isLiked };
+
+      userRef
+        .update({
+          likedEvents: isLiked
+            ? firestore.FieldValue.arrayUnion(eventId)
+            : firestore.FieldValue.arrayRemove(eventId),
+        })
+        .catch((error) =>
+          console.error("Failed to update liked events:", error)
+        );
+
+      const updatedEventList = sortEvents(eventList, updatedLikes);
+      setEventList(updatedEventList);
+      return updatedLikes;
+    });
   };
 
   const formatDate = (timestamp) => {
@@ -109,8 +131,25 @@ const Events = () => {
 
   const fetchTrips = async () => {
     const currentDate = new Date();
+    const userId = auth().currentUser?.uid;
+    if (!userId) {
+      console.error("User not authenticated");
+      setLoading(false);
+      return;
+    }
 
     try {
+      const userDoc = await firestore().collection("users").doc(userId).get();
+      const userLikedEvents = userDoc.exists
+        ? userDoc.data().likedEvents || []
+        : [];
+      const likedEventsMap = userLikedEvents.reduce(
+        (acc, cur) => ({ ...acc, [cur]: true }),
+        {}
+      );
+
+      setLikedEvents(likedEventsMap);
+
       const tripsCollection = await firestore()
         .collection("trips")
         .where("isEvent", "==", true)
@@ -143,10 +182,19 @@ const Events = () => {
         })
       );
 
-      setEventList(tripsData);
+      mergedTripsData = sortEvents(tripsData, likedEventsMap);
+      setEventList(mergedTripsData);
     } catch (error) {
       console.error("Error fetching Trips from Firestore:", error.message);
     }
+  };
+
+  const sortEvents = (events, likedEvents) => {
+    return [...events].sort((a, b) => {
+      const aLiked = likedEvents[a.id] ? 1 : 0;
+      const bLiked = likedEvents[b.id] ? 1 : 0;
+      return bLiked - aLiked || new Date(a.startDate) - new Date(b.startDate);
+    });
   };
 
   const loadData = useCallback(async () => {
@@ -241,18 +289,22 @@ const Events = () => {
               }}
             >
               <View className="relative">
-                {event.image && (
+                {event.image ? (
                   <Image
                     source={event.image}
                     className="w-full h-28 rounded-2xl"
                     resizeMode="cover"
                   />
+                ) : (
+                  <View className="w-full h-28 bg-gray-200 rounded-2xl flex justify-center items-center">
+                    <Text className="text-gray-500">No Image Available</Text>
+                  </View>
                 )}
                 <TouchableOpacity
                   className="absolute top-2 right-2"
                   onPress={() => toggleLike(event.id)}
                 >
-                  <View className="items-center justify-center w-8 h-8 bg-white rounded-full">
+                  <View className="items-center justify-center w-8 h-8 bg-white rounded-full shadow-md">
                     <Text
                       className={`text-lg ${likedEvents[event.id] ? "text-red-500" : "text-gray-500"}`}
                     >
@@ -261,6 +313,7 @@ const Events = () => {
                   </View>
                 </TouchableOpacity>
               </View>
+
               <View className="flex-row justify-between mt-4 ml-4">
                 <View className="flex-1">
                   <Text
@@ -312,12 +365,16 @@ const Events = () => {
               }}
             >
               <View className="relative">
-                {event.image && (
+                {event.image ? (
                   <Image
                     source={event.image}
                     className="w-full h-28 rounded-2xl"
                     resizeMode="cover"
                   />
+                ) : (
+                  <View className="w-full h-28 bg-gray-200 rounded-2xl flex justify-center items-center">
+                    <Text className="text-gray-500">No Image Available</Text>
+                  </View>
                 )}
               </View>
               <View className="flex-row justify-between mt-4 ml-4">
