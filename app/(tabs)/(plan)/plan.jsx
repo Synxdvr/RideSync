@@ -256,6 +256,7 @@ const Plan = () => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        onScroll={() => setIsClick(false)}
       >
         <SafeAreaView className="flex-row mx-6 mt-5 mb-4">
           <TouchableOpacity
@@ -409,26 +410,6 @@ const Plan = () => {
                       {new Date(trip.startDate.toDate()).toDateString()} -{" "}
                       {new Date(trip.endDate.toDate()).toDateString()}
                     </Text>
-                  </View>
-                  <View className="right-0 flex-row gap-4 p-3">
-                    <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
-                      <MaterialCommunityIcons
-                        name={
-                          downloadStates[trip.id]
-                            ? "download-circle"
-                            : "download-circle-outline"
-                        }
-                        size={30}
-                        color="#0883AA"
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => toggleBookmark(trip.id)}>
-                      <FontAwesome
-                        name={trip.bookmarked ? "bookmark" : "bookmark-o"}
-                        size={30}
-                        color="#0883AA"
-                      />
-                    </TouchableOpacity>
                   </View>
                 </View>
               </TouchableOpacity>
