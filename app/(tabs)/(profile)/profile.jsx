@@ -18,6 +18,7 @@ import PrivacyPolicyProfile from "../../../components/PrivacyPolicyProfile";
 import { DarkModeContext } from "../../../context/Darkmode";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LogoutConfirmation } from "../../../components";
+import { useFocusEffect } from "@react-navigation/native";
 
 const Profile = () => {
   const { darkMode, toggleDarkMode } = useContext(DarkModeContext);
@@ -51,6 +52,12 @@ const Profile = () => {
   useEffect(() => {
     fetchUserData();
   }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchUserData();
+    }, [])
+  );
 
   const confirmLogout = () => {
     setModalVisible(true);

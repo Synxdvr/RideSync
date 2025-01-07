@@ -38,6 +38,10 @@ const EditProfile = () => {
   const [selectedOption, setSelectedOption] = useState("");
   const [initialData, setInitialData] = useState({});
   const navigation = useNavigation();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -71,7 +75,7 @@ const EditProfile = () => {
 
   useEffect(() => {
     const backAction = () => {
-      if (!hasChanges()) {
+      if (!hasChanges() || isSaved) {
         return false;
       } else {
         Alert.alert("Unsaved Changes", "You have unsaved changes. Are you sure you want to leave?", [
@@ -92,7 +96,7 @@ const EditProfile = () => {
     );
 
     const beforeRemoveListener = navigation.addListener('beforeRemove', (e) => {
-      if (!hasChanges()) {
+      if (!hasChanges() || isSaved) {
         return;
       }
       e.preventDefault();
@@ -108,9 +112,9 @@ const EditProfile = () => {
 
     return () => {
       backHandler.remove();
-      beforeRemoveListener();
+      navigation.removeListener('beforeRemove', beforeRemoveListener);
     };
-  }, [navigation, hasChanges]);
+  }, [navigation, hasChanges, isSaved]);
 
   const hasChanges = () => {
     return (
@@ -255,8 +259,11 @@ const EditProfile = () => {
       setNewPassword("");
       setConfirmNewPassword("");
       setIsSaveDisabled(true);
+      setIsSaved(true);
 
-      Alert.alert("Success", "Profile updated successfully.");
+      Alert.alert("Success", "Profile updated successfully.", [
+        { text: "OK", onPress: () => navigation.navigate("profile") }
+      ]);
     } catch (error) {
       console.error("Error updating profile:", error);
       if (error.code === "auth/requires-recent-login") {
@@ -388,42 +395,78 @@ const EditProfile = () => {
 
           {editPassword && (
             <>
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Current Password"
-                placeholderTextColor={darkMode ? "white" : "black"}
-                secureTextEntry
-                className={`p-2 mb-4 border border-gray-300 rounded font-sregular ${
-                  darkMode ? "text-white" : "text-black"
-                }`}
-              />
+              <View className="flex-row items-center mb-4">
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Current Password"
+                  placeholderTextColor={darkMode ? "white" : "black"}
+                  secureTextEntry={!showPassword}
+                  className={`p-2 border border-gray-300 rounded font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  } flex-1`}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                  className="absolute right-2"
+                >
+                  <Feather
+                    name={showPassword ? "eye-off" : "eye"}
+                    size={24}
+                    color={`${darkMode ? "white" : "black"}`}
+                  />
+                </TouchableOpacity>
+              </View>
               {validationErrors.password && (
                 <Text className="text-red-500 text-xs mb-4">
                   {validationErrors.password}
                 </Text>
               )}
-              <TextInput
-                value={newPassword}
-                onChangeText={setNewPassword}
-                placeholder="New Password"
-                placeholderTextColor={darkMode ? "white" : "black"}
-                secureTextEntry
-                className="p-2 mb-4 border border-gray-300 rounded font-sregular"
-              />
+              <View className="flex-row items-center mb-4">
+                <TextInput
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  placeholder="New Password"
+                  placeholderTextColor={darkMode ? "white" : "black"}
+                  secureTextEntry={!showNewPassword}
+                  className="p-2 border border-gray-300 rounded font-sregular flex-1"
+                />
+                <TouchableOpacity
+                  onPress={() => setShowNewPassword(!showNewPassword)}
+                  className="absolute right-2"
+                >
+                  <Feather
+                    name={showNewPassword ? "eye-off" : "eye"}
+                    size={24}
+                    color={`${darkMode ? "white" : "black"}`}
+                  />
+                </TouchableOpacity>
+              </View>
               {validationErrors.newPassword && (
                 <Text className="text-red-500 text-xs mb-4">
                   {validationErrors.newPassword}
                 </Text>
               )}
-              <TextInput
-                value={confirmNewPassword}
-                onChangeText={setConfirmNewPassword}
-                placeholder="Confirm New Password"
-                placeholderTextColor={darkMode ? "white" : "black"}
-                secureTextEntry
-                className="p-2 mb-4 border border-gray-300 rounded font-sregular"
-              />
+              <View className="flex-row items-center mb-4">
+                <TextInput
+                  value={confirmNewPassword}
+                  onChangeText={setConfirmNewPassword}
+                  placeholder="Confirm New Password"
+                  placeholderTextColor={darkMode ? "white" : "black"}
+                  secureTextEntry={!showConfirmNewPassword}
+                  className="p-2 border border-gray-300 rounded font-sregular flex-1"
+                />
+                <TouchableOpacity
+                  onPress={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                  className="absolute right-2"
+                >
+                  <Feather
+                    name={showConfirmNewPassword ? "eye-off" : "eye"}
+                    size={24}
+                    color={`${darkMode ? "white" : "black"}`}
+                  />
+                </TouchableOpacity>
+              </View>
               {validationErrors.confirmNewPassword && (
                 <Text className="text-red-500 text-xs mb-4">
                   {validationErrors.confirmNewPassword}
