@@ -24,6 +24,7 @@ const Events = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
   const navigation = useNavigation();
+  const [selectedTab, setSelectedTab] = useState("upcoming");
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -128,10 +129,6 @@ const Events = () => {
           const eventEndDate = new Date(tripData.endDate._seconds * 1000);
           eventEndDate.setHours(23, 59, 59, 999);
 
-          if (eventEndDate < currentDateOnly) {
-            return null;
-          }
-
           const { firstPlace, lastPlace } =
             await fetchFirstAndLastPlace(tripId);
 
@@ -172,6 +169,13 @@ const Events = () => {
     setRefreshing(false);
   }, [loadData]);
 
+  const upcomingEvents = eventList.filter(
+    (eventList) => new Date(eventList.endDate) >= new Date()
+  );
+  const pastEvents = eventList.filter(
+    (eventList) => new Date(eventList.endDate) < new Date()
+  );
+
   if (loading) {
     return (
       <LottieView
@@ -193,12 +197,35 @@ const Events = () => {
 
   return (
     <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
-      <View className="items-center my-10">
-        <Text
-          className={`text-2xl font-sbold ${darkMode ? "text-white" : "text-black"}`}
+      <View className="flex-row mx-6 mt-5 mb-4">
+        <TouchableOpacity
+          className={`flex-1 items-center py-4 rounded-l-xl ${
+            selectedTab === "upcoming" ? "bg-primary" : "bg-gray-300"
+          }`}
+          onPress={() => setSelectedTab("upcoming")}
         >
-          Events
-        </Text>
+          <Text
+            className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
+              selectedTab === "upcoming" ? "text-white" : "text-black"
+            }`}
+          >
+            Events
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className={`flex-1 items-center py-4 rounded-r-xl ${
+            selectedTab === "past" ? "bg-primary" : "bg-gray-300"
+          }`}
+          onPress={() => setSelectedTab("past")}
+        >
+          <Text
+            className={`font-sblack ${darkMode ? "text-white" : "text-black"} ${
+              selectedTab === "past" ? "text-white" : "text-black"
+            }`}
+          >
+            Past Events
+          </Text>
+        </TouchableOpacity>
       </View>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 16 }}
@@ -206,60 +233,115 @@ const Events = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        {eventList.map((event) => (
-          <TouchableOpacity
-            key={event.id}
-            className={`mb-8 rounded-2xl shadow-2xl ${darkMode ? "bg-darkmode-lightgray" : "bg-neutral-200"}`}
-            onPress={() => {
-              if (event.id) {
-                navigation.navigate("eventDetails", {
-                  id: event.id,
-                });
-              } else {
-                console.log("No event ID found for this event.");
-              }
-            }}
-          >
-            <View className="relative">
-              {event.image && (
-                <Image
-                  source={event.image}
-                  className="w-full h-28 rounded-2xl"
-                  resizeMode="cover"
-                />
-              )}
-              <TouchableOpacity
-                className="absolute top-2 right-2"
-                onPress={() => toggleLike(event.id)}
-              >
-                <View className="items-center justify-center w-8 h-8 bg-white rounded-full">
+        {selectedTab === "upcoming" &&
+          upcomingEvents.map((event) => (
+            <TouchableOpacity
+              key={event.id}
+              className={`mb-8 rounded-2xl shadow-2xl ${darkMode ? "bg-darkmode-lightgray" : "bg-neutral-200"}`}
+              onPress={() => {
+                if (event.id) {
+                  navigation.navigate("eventDetails", {
+                    id: event.id,
+                  });
+                } else {
+                  console.log("No event ID found for this event.");
+                }
+              }}
+            >
+              <View className="relative">
+                {event.image && (
+                  <Image
+                    source={event.image}
+                    className="w-full h-28 rounded-2xl"
+                    resizeMode="cover"
+                  />
+                )}
+                <TouchableOpacity
+                  className="absolute top-2 right-2"
+                  onPress={() => toggleLike(event.id)}
+                >
+                  <View className="items-center justify-center w-8 h-8 bg-white rounded-full">
+                    <Text
+                      className={`text-lg ${likedEvents[event.id] ? "text-red-500" : "text-gray-500"}`}
+                    >
+                      {likedEvents[event.id] ? "♥" : "♡"}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+              <View className="flex-row justify-between mt-4 ml-4">
+                <View className="flex-1">
                   <Text
-                    className={`text-lg ${likedEvents[event.id] ? "text-red-500" : "text-gray-500"}`}
+                    className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
                   >
-                    {likedEvents[event.id] ? "♥" : "♡"}
+                    {event.tripName}
+                  </Text>
+                  <Text
+                    className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
+                  >
+                    {`${event.startDate} - ${event.endDate}`}
+                  </Text>
+                  <Text className="mb-3 text-gray-500 font-sregular">
+                    {event.firstPlace} - {event.lastPlace}
                   </Text>
                 </View>
-              </TouchableOpacity>
-            </View>
-            <View className="flex-row justify-between mt-4 ml-4">
-              <View className="flex-1">
-                <Text
-                  className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
-                >
-                  {event.tripName}
-                </Text>
-                <Text
-                  className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
-                >
-                  {`${event.startDate} - ${event.endDate}`}
-                </Text>
-                <Text className="mb-3 text-gray-500 font-sregular">
-                  {event.firstPlace} - {event.lastPlace}
-                </Text>
               </View>
-            </View>
-          </TouchableOpacity>
-        ))}
+            </TouchableOpacity>
+          ))}
+
+        {selectedTab === "past" && pastEvents.length === 0 && (
+          <View className="items-center justify-center flex-1 pt-11">
+            <Text
+              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+            >
+              No Past Events
+            </Text>
+          </View>
+        )}
+
+        {selectedTab === "past" &&
+          pastEvents.map((event) => (
+            <TouchableOpacity
+              key={event.id}
+              className={`mb-8 rounded-2xl shadow-2xl ${darkMode ? "bg-darkmode-lightgray" : "bg-neutral-200"}`}
+              onPress={() => {
+                if (event.id) {
+                  navigation.navigate("eventDetails", {
+                    id: event.id,
+                  });
+                } else {
+                  console.log("No event ID found for this event.");
+                }
+              }}
+            >
+              <View className="relative">
+                {event.image && (
+                  <Image
+                    source={event.image}
+                    className="w-full h-28 rounded-2xl"
+                    resizeMode="cover"
+                  />
+                )}
+              </View>
+              <View className="flex-row justify-between mt-4 ml-4">
+                <View className="flex-1">
+                  <Text
+                    className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
+                  >
+                    {event.tripName}
+                  </Text>
+                  <Text
+                    className={`font-sregular ${darkMode ? "text-darkmode-lightgreen" : "text-primary-greenblue"}`}
+                  >
+                    {`${event.startDate} - ${event.endDate}`}
+                  </Text>
+                  <Text className="mb-3 text-gray-500 font-sregular">
+                    {event.firstPlace} - {event.lastPlace}
+                  </Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
       </ScrollView>
     </SafeAreaView>
   );
