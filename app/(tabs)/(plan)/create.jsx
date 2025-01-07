@@ -24,12 +24,16 @@ const Create = () => {
   const [isEvent, setIsEvent] = useState(false);
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
-  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
-  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [isNextDisabled, setIsNextDisabled] = useState(true);
   const [errors, setErrors] = useState({});
   const navigation = useNavigation();
   const [selectedOption, setSelectedOption] = useState("");
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  // Separate state for showing the date and time pickers for both start and end dates
+  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
+  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
+  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
 
   useEffect(() => {
     validateNextButton();
@@ -46,13 +50,25 @@ const Create = () => {
       errors.selectedOption = "Please select a vehicle option.";
     }
 
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0); // Set currentDate to midnight
-    const normalizedStartDate = new Date(startDate);
-    normalizedStartDate.setHours(0, 0, 0, 0); // Set startDate to midnight
+    // Compare dates ignoring time
+    const normalizedStartDate = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth(),
+      startDate.getDate()
+    );
+    const normalizedEndDate = new Date(
+      endDate.getFullYear(),
+      endDate.getMonth(),
+      endDate.getDate()
+    );
 
-    if (normalizedStartDate > endDate) {
+    if (normalizedStartDate > normalizedEndDate) {
       errors.date = "Start Date must be earlier than or equal to End Date.";
+    } else if (normalizedStartDate.getTime() === normalizedEndDate.getTime()) {
+      if (endDate < startDate) {
+        errors.time =
+          "End Time must not be earlier than Start Time on the same day.";
+      }
     }
 
     const differenceInTime = endDate.getTime() - startDate.getTime();
@@ -120,13 +136,51 @@ const Create = () => {
   };
 
   const onStartDateChange = (event, selectedDate) => {
+    console.log("Date picked:", selectedDate);
     setShowStartDatePicker(false);
-    if (selectedDate) setStartDate(selectedDate);
+    if (selectedDate) {
+      setStartDate(selectedDate);
+      setShowStartTimePicker(true);
+    }
+  };
+
+  const onStartTimeChange = (event, selectedTime) => {
+    console.log("Time picked:", selectedTime);
+    setShowStartTimePicker(false);
+    if (selectedTime) {
+      const updatedDateTime = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        startDate.getDate(),
+        selectedTime.getHours(),
+        selectedTime.getMinutes()
+      );
+      setStartDate(updatedDateTime);
+    }
   };
 
   const onEndDateChange = (event, selectedDate) => {
+    console.log("Date picked:", selectedDate);
     setShowEndDatePicker(false);
-    if (selectedDate) setEndDate(selectedDate);
+    if (selectedDate) {
+      setEndDate(selectedDate);
+      setShowEndTimePicker(true);
+    }
+  };
+
+  const onEndTimeChange = (event, selectedTime) => {
+    console.log("Time picked:", selectedTime);
+    setShowEndTimePicker(false);
+    if (selectedTime) {
+      const updatedDateTime = new Date(
+        endDate.getFullYear(),
+        endDate.getMonth(),
+        endDate.getDate(),
+        selectedTime.getHours(),
+        selectedTime.getMinutes()
+      );
+      setEndDate(updatedDateTime);
+    }
   };
 
   const today = new Date();
@@ -198,7 +252,7 @@ const Create = () => {
               darkMode ? "text-white" : "text-black"
             }`}
           >
-            {startDate.toDateString()}
+            {startDate.toDateString()} at {startDate.toLocaleTimeString()}
           </Text>
         </TouchableOpacity>
         {showStartDatePicker && (
@@ -206,11 +260,20 @@ const Create = () => {
             value={startDate}
             mode="date"
             display="default"
+            onChange={onStartDateChange}
             minimumDate={today}
             maximumDate={maxDate}
-            onChange={onStartDateChange}
           />
         )}
+        {showStartTimePicker && (
+          <DateTimePicker
+            value={startDate}
+            mode="time"
+            display="default"
+            onChange={onStartTimeChange}
+          />
+        )}
+
         {/* End Date Input */}
         <Text
           className={`mb-2 font-smedium ${
@@ -228,7 +291,7 @@ const Create = () => {
               darkMode ? "text-white" : "text-black"
             }`}
           >
-            {endDate.toDateString()}
+            {endDate.toDateString()} at {endDate.toLocaleTimeString()}
           </Text>
         </TouchableOpacity>
         {showEndDatePicker && (
@@ -236,13 +299,26 @@ const Create = () => {
             value={endDate}
             mode="date"
             display="default"
+            onChange={onEndDateChange}
             minimumDate={today}
             maximumDate={maxDate}
-            onChange={onEndDateChange}
           />
         )}
+        {showEndTimePicker && (
+          <DateTimePicker
+            value={endDate}
+            mode="time"
+            display="default"
+            onChange={onEndTimeChange}
+          />
+        )}
+
         {errors.date && (
           <Text className="text-red-500 text-xs mb-4">{errors.date}</Text>
+        )}
+
+        {errors.time && (
+          <Text className="text-red-500 text-xs mb-4">{errors.time}</Text>
         )}
 
         {/* Mode of Transportation */}

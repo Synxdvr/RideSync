@@ -343,8 +343,14 @@ const Plan = () => {
                     <Text
                       className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
                     >
-                      {new Date(trip.startDate.toDate()).toDateString()} -{" "}
-                      {new Date(trip.endDate.toDate()).toDateString()}
+                      {new Date(trip.startDate.toDate()).toDateString()},{" "}
+                      {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
+                    </Text>
+                    <Text
+                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                    >
+                      {new Date(trip.endDate.toDate()).toDateString()},{" "}
+                      {new Date(trip.endDate.toDate()).toLocaleTimeString()}
                     </Text>
                   </View>
                   <View className="right-0 flex-row gap-4 p-3">
@@ -407,8 +413,14 @@ const Plan = () => {
                     <Text
                       className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
                     >
-                      {new Date(trip.startDate.toDate()).toDateString()} -{" "}
-                      {new Date(trip.endDate.toDate()).toDateString()}
+                      {new Date(trip.startDate.toDate()).toDateString()},{" "}
+                      {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
+                    </Text>
+                    <Text
+                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                    >
+                      {new Date(trip.endDate.toDate()).toDateString()},{" "}
+                      {new Date(trip.endDate.toDate()).toLocaleTimeString()}
                     </Text>
                   </View>
                 </View>
