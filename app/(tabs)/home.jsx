@@ -43,6 +43,7 @@ const Home = () => {
   const [charCount, setCharCount] = useState(0);
   const [contentError, setContentError] = useState("");
   const [locationError, setLocationError] = useState("");
+  const [lastVisible, setLastVisible] = useState(null);
   const scrollRef = useRef(null);
 
   const handleScroll = (event) => {
@@ -56,15 +57,22 @@ const Home = () => {
     }
   };
 
-  const fetchPosts = async (sort = "Newest") => {
+  const fetchPosts = async (sort = "Newest", loadMore = false) => {
     try {
-      const snapshot = await firestore()
+      setLoading(true);
+      let query = firestore()
         .collection("posts")
         .orderBy(
           sort === "Most Liked" ? "likes" : "createdAt",
           sort === "Most Liked" ? "desc" : "desc"
         )
-        .get();
+        .limit(10);
+
+      if (loadMore && lastVisible) {
+        query = query.startAfter(lastVisible);
+      }
+
+      const snapshot = await query.get();
       const postsData = await Promise.all(
         snapshot.docs.map(async (doc) => {
           const postData = doc.data();
@@ -85,9 +93,18 @@ const Home = () => {
           return postData;
         })
       );
-      setPosts(postsData);
+
+      if (loadMore) {
+        setPosts((prevPosts) => [...prevPosts, ...postsData]);
+      } else {
+        setPosts(postsData);
+      }
+
+      setLastVisible(snapshot.docs[snapshot.docs.length - 1]);
     } catch (error) {
       console.error("Error fetching posts: ", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -438,6 +455,16 @@ const Home = () => {
                     </View>
                   </View>
                 ))}
+                {lastVisible && (
+                  <TouchableOpacity
+                    onPress={() => fetchPosts(sortOption, true)}
+                    className="mt-4 p-2 bg-primary rounded-lg"
+                  >
+                    <Text className="text-white text-center font-sbold">
+                      Load More
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </SafeAreaView>
           </ScrollView>
