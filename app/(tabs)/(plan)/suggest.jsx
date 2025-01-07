@@ -38,6 +38,7 @@ const Suggest = () => {
   const [infoModalVisible, setInfoModalVisible] = useState(false); // State for info modal visibility
   const [errors, setErrors] = useState({}); // State for validation errors
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(true); // State for submit button
+  const [touchedFields, setTouchedFields] = useState({}); // State to track touched fields
 
   useEffect(() => {
     validateFields();
@@ -115,8 +116,9 @@ const Suggest = () => {
     }
   };
 
-  const handleTextChange = (setter) => (text) => {
+  const handleTextChange = (setter, field) => (text) => {
     setter(text);
+    setTouchedFields((prev) => ({ ...prev, [field]: true }));
     validateFields();
   };
 
@@ -151,6 +153,18 @@ const Suggest = () => {
     setWhoWith("");
     setBudgetMin("");
     setBudgetMax("");
+  };
+
+  const refreshPage = () => {
+
+    setDestination("");
+    setActivity("");
+    setWhoWith("");
+    setBudgetMin("");
+    setBudgetMax("");
+    setSuggestions([]);
+    setModalVisible(false);
+    setTouchedFields({});
   };
 
   return (
@@ -209,11 +223,11 @@ const Suggest = () => {
                       darkMode ? "text-white" : "text-black"
                     }`}
                     value={destination}
-                    onChangeText={handleTextChange(setDestination)}
+                    onChangeText={handleTextChange(setDestination, "destination")}
                   />
                 </View>
                 <View style={{ height: 20, zIndex: -1 }}>
-                  {errors.destination && (
+                  {touchedFields.destination && errors.destination && (
                     <Text className="text-red-500 text-xs">{errors.destination}</Text>
                   )}
                 </View>
@@ -229,11 +243,11 @@ const Suggest = () => {
                       darkMode ? "text-white" : "text-black"
                     }`}
                     value={activity}
-                    onChangeText={handleTextChange(setActivity)}
+                    onChangeText={handleTextChange(setActivity, "activity")}
                   />
                 </View>
                 <View style={{ height: 20, zIndex: -1 }}>
-                  {errors.activity && (
+                  {touchedFields.activity && errors.activity && (
                     <Text className="text-red-500 text-xs">{errors.activity}</Text>
                   )}
                 </View>
@@ -247,7 +261,7 @@ const Suggest = () => {
                     placeholderTextColor={darkMode ? "white" : "black"}
                     className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
                     value={budgetMin}
-                    onChangeText={handleTextChange(setBudgetMin)}
+                    onChangeText={handleTextChange(setBudgetMin, "budgetMin")}
                     keyboardType="numeric"
                   />
                 </View>
@@ -257,13 +271,13 @@ const Suggest = () => {
                     placeholderTextColor={darkMode ? "white" : "black"}
                     className={`w-full font-smedium px-4 py-2 rounded-full ${darkMode ? "bg-darkmode-lightgray text-white" : "bg-gray-200 text-black"}`}
                     value={budgetMax}
-                    onChangeText={handleTextChange(setBudgetMax)}
+                    onChangeText={handleTextChange(setBudgetMax, "budgetMax")}
                     keyboardType="numeric"
                   />
                 </View>
               </View>
               <View style={{ height: 20, zIndex: -1 }}>
-                {errors.budget && (
+                {touchedFields.budgetMin && touchedFields.budgetMax && errors.budget && (
                   <Text className="text-red-500 text-xs">{errors.budget}</Text>
                 )}
               </View>
@@ -292,8 +306,12 @@ const Suggest = () => {
                     { label: "Friends", value: "Friends" },
                   ]}
                   setOpen={setOpen}
-                  setValue={setWhoWith}
-                  placeholder="Select an item"
+                  setValue={(value) => {
+                    setWhoWith(value);
+                    setTouchedFields((prev) => ({ ...prev, whoWith: true }));
+                    validateFields();
+                  }}
+                  placeholder="Choose one"
                   style={{
                     width: 160,
                     backgroundColor: darkMode ? "#333" : "#f0f0f0",
@@ -319,7 +337,7 @@ const Suggest = () => {
                 />
               </View>
               <View style={{ height: 20, zIndex: -1 }}>
-                {errors.whoWith && (
+                {touchedFields.whoWith && errors.whoWith && (
                   <Text className="text-red-500 text-xs">{errors.whoWith}</Text>
                 )}
               </View>
@@ -331,8 +349,13 @@ const Suggest = () => {
                 }`}
                 onPress={getSuggestions}
                 disabled={isSubmitDisabled}
+                style={{ width: 170 }}
               >
-                <Text className="text-white font-smedium">Get Suggestions</Text>
+                {loading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text className="text-white font-smedium">Get Suggestions</Text>
+                )}
               </TouchableOpacity>
 
               {/* Note */}
@@ -374,8 +397,7 @@ const Suggest = () => {
                       <TouchableOpacity
                         className="bg-[#0883AA] p-4 rounded-lg w-[90%] mb-4 items-center"
                         onPress={() => {
-                          setModalVisible(false);
-                          resetFields(); // Reset fields when "Done" is clicked
+                          refreshPage(); // Refresh the page when "Done" is clicked
                         }}
                       >
                         <Text className="text-lg text-white font-sbold">
