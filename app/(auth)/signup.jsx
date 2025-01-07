@@ -15,6 +15,7 @@ import firestore from "@react-native-firebase/firestore";
 import TAndC from "../../components/TAndC";
 import PrivacyPolicy from "../../components/PrivacyPolicy";
 import PhilippinesPhoneInput from "./PhilippinesPhoneInput";
+import { Picker } from "@react-native-picker/picker";
 
 const signup = () => {
   const [firstName, setFirstName] = useState("");
@@ -37,6 +38,7 @@ const signup = () => {
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [phoneNumberError, setPhoneNumberError] = useState("");
   const [signupError, setSignupError] = useState("");
+  const [transportMode, setTransportMode] = useState("");
 
   const handleSignUp = async () => {
     // Reset all errors
@@ -129,6 +131,7 @@ const signup = () => {
         email: email,
         phoneNumber: formattedPhoneNumber,
         createdAt: firestore.FieldValue.serverTimestamp(),
+        vehicleType: transportMode,
       });
 
       console.log("User added to Firestore!");
@@ -173,7 +176,6 @@ const signup = () => {
             {firstNameError && (
               <Text className="text-xs text-red-500">{firstNameError}</Text>
             )}
-
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Last Name"
@@ -183,7 +185,6 @@ const signup = () => {
             {lastNameError && (
               <Text className="text-xs text-red-500">{lastNameError}</Text>
             )}
-
             <TextInput
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Email"
@@ -194,11 +195,37 @@ const signup = () => {
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
             )}
-
             <PhilippinesPhoneInput onPhoneChange={setFormattedPhoneNumber} />
             {phoneNumberError && (
               <Text className="text-xs text-red-500">{phoneNumberError}</Text>
             )}
+            <View
+              style={{
+                width: "100%",
+                height: 50,
+                borderWidth: 1,
+                borderColor: "black",
+                borderRadius: 8,
+                overflow: "hidden", // Ensures nothing spills outside the border
+                justifyContent: "center", // Vertically centers the picker
+              }}
+            >
+              <Picker
+                selectedValue={transportMode}
+                onValueChange={(itemValue, itemIndex) =>
+                  setTransportMode(itemValue)
+                }
+                style={{
+                  width: "100%",
+                  height: "100%", // Ensures the Picker fills the container
+                }}
+                dropdownIconColor="#000000" // Change this to match your theme if needed
+              >
+                <Picker.Item label="Car" value="Car" />
+                <Picker.Item label="Motorcycle" value="Motorcycle" />
+                <Picker.Item label="Bicycle" value="Bicycle" />
+              </Picker>
+            </View>
 
             <View className="relative w-full">
               <TextInput
@@ -224,7 +251,6 @@ const signup = () => {
             {passwordError && (
               <Text className="text-xs text-red-500">{passwordError}</Text>
             )}
-
             <View className="relative w-full">
               <TextInput
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
@@ -251,11 +277,9 @@ const signup = () => {
                 {confirmPasswordError}
               </Text>
             )}
-
             {signupError && (
               <Text className="text-xs text-red-500">{signupError}</Text>
             )}
-
             <Text className="text-xs text-center text-gray-500 mt-4">
               By Signing up, you agree to the{" "}
               <Text
