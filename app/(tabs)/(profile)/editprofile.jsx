@@ -9,13 +9,15 @@ import {
   ScrollView,
   Image,
   Alert,
+  BackHandler,
 } from "react-native";
 import auth from "@react-native-firebase/auth";
 import firestore from "@react-native-firebase/firestore";
-import { launchImageLibrary } from "react-native-image-picker";
+import * as ImagePicker from "expo-image-picker";
 import { DarkModeContext } from "../../../context/Darkmode";
 import Feather from "@expo/vector-icons/Feather";
 import storage from "@react-native-firebase/storage";
+import { useNavigation } from "@react-navigation/native";
 
 const EditProfile = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -27,9 +29,15 @@ const EditProfile = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [profileImage, setProfileImage] = useState(null);
+  const [newProfileImage, setNewProfileImage] = useState(null);
   const [error, setError] = useState("");
+  const [isSaveDisabled, setIsSaveDisabled] = useState(true);
+  const [validationErrors, setValidationErrors] = useState({});
+  const [showValidationErrors, setShowValidationErrors] = useState(false); 
   const currentUser = auth().currentUser;
   const [selectedOption, setSelectedOption] = useState("");
+  const [initialData, setInitialData] = useState({});
+  const navigation = useNavigation();
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -43,39 +51,135 @@ const EditProfile = () => {
           setFirstName(userData.firstName);
           setLastName(userData.lastName);
           setSelectedOption(userData.vehicleType || "");
+          setProfileImage(userData.profileImage || null);
+          setInitialData({
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            vehicleType: userData.vehicleType || "",
+            profileImage: userData.profileImage || null,
+          });
+          setIsSaveDisabled(true);
         }
       }
     };
     fetchUserData();
   }, []);
 
-  const pickImage = () => {
-    launchImageLibrary(
-      {
-        mediaType: "photo",
-        quality: 1,
-      },
-      async (response) => {
-        if (!response.didCancel && !response.error) {
-          const uri = response.assets[0].uri;
-          setProfileImage(uri);
+  useEffect(() => {
+    validateFields();
+  }, [firstName, lastName, password, newPassword, confirmNewPassword, newProfileImage, selectedOption]);
 
-          // Upload the image to Firebase Storage
-          const uploadUri = uri.replace("file://", "");
-          const storageRef = storage().ref(`profileImages/${currentUser.uid}`);
-          await storageRef.putFile(uploadUri);
-
-          // Get the download URL
-          const downloadUrl = await storageRef.getDownloadURL();
-
-          // Save the download URL in Firestore
-          await firestore()
-            .collection("users")
-            .doc(currentUser.uid)
-            .update({ profileImage: downloadUrl });
-        }
+  useEffect(() => {
+    const backAction = () => {
+      if (!hasChanges()) {
+        return false;
+      } else {
+        Alert.alert("Unsaved Changes", "You have unsaved changes. Are you sure you want to leave?", [
+          {
+            text: "Cancel",
+            onPress: () => null,
+            style: "cancel"
+          },
+          { text: "YES", onPress: () => navigation.goBack() }
+        ]);
+        return true;
       }
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
     );
+
+    const beforeRemoveListener = navigation.addListener('beforeRemove', (e) => {
+      if (!hasChanges()) {
+        return;
+      }
+      e.preventDefault();
+      Alert.alert("Unsaved Changes", "You have unsaved changes. Are you sure you want to leave?", [
+        {
+          text: "Cancel",
+          onPress: () => null,
+          style: "cancel"
+        },
+        { text: "YES", onPress: () => navigation.dispatch(e.data.action) }
+      ]);
+    });
+
+    return () => {
+      backHandler.remove();
+      beforeRemoveListener();
+    };
+  }, [navigation, hasChanges]);
+
+  const hasChanges = () => {
+    return (
+      firstName !== initialData.firstName ||
+      lastName !== initialData.lastName ||
+      selectedOption !== initialData.vehicleType ||
+      newProfileImage !== initialData.profileImage ||
+      (editPassword && (password || newPassword || confirmNewPassword))
+    );
+  };
+
+  const validateFields = () => {
+    let errors = {};
+
+    if (!firstName.trim()) {
+      errors.firstName = "First Name is required.";
+    } else if (/[^a-zA-Z'-]/.test(firstName)) {
+      errors.firstName = "First name can only contain letters, ', and -.";
+    }
+
+    if (!lastName.trim()) {
+      errors.lastName = "Last Name is required.";
+    } else if (/[^a-zA-Z'-]/.test(lastName)) {
+      errors.lastName = "Last name can only contain letters, ', and -.";
+    }
+
+    if (!selectedOption) {
+      errors.selectedOption = "Preferred Vehicle is required.";
+    }
+
+    if (editPassword) {
+      if (!password) {
+        errors.password = "Current Password is required.";
+      }
+
+      if (newPassword && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(newPassword)) {
+        errors.newPassword = "Password must be at least 8 characters long, with one uppercase, one lowercase, one digit, and one special character.";
+      }
+
+      if (newPassword !== confirmNewPassword) {
+        errors.confirmNewPassword = "New Password and Confirm Password must match.";
+      }
+    }
+
+    setValidationErrors(errors);
+    const hasErrors = Object.keys(errors).length > 0;
+    setIsSaveDisabled(hasErrors || !hasChanges());
+  };
+
+  const pickImage = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setNewProfileImage(result.assets[0].uri);
+    }
+  };
+
+  const uploadImage = async (uri) => {
+    const fileName = uri.substring(uri.lastIndexOf("/") + 1);
+    const reference = storage().ref(fileName);
+
+    await reference.putFile(uri);
+    const url = await reference.getDownloadURL();
+    return url;
   };
 
   const reauthenticateUser = async () => {
@@ -108,6 +212,11 @@ const EditProfile = () => {
       if (lastName) updates.lastName = lastName;
       if (selectedOption) updates.vehicleType = selectedOption;
 
+      if (newProfileImage && newProfileImage !== initialData.profileImage) {
+        const imageUrl = await uploadImage(newProfileImage);
+        updates.profileImage = imageUrl;
+      }
+
       if (Object.keys(updates).length > 0) {
         await firestore()
           .collection("users")
@@ -120,6 +229,32 @@ const EditProfile = () => {
         await currentUser.updatePassword(newPassword);
         console.log("Password updated successfully.");
       }
+
+      // Fetch updated user data
+      const userDoc = await firestore()
+        .collection("users")
+        .doc(currentUser.uid)
+        .get();
+      if (userDoc.exists) {
+        const userData = userDoc.data();
+        setInitialData({
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          vehicleType: userData.vehicleType || "",
+          profileImage: userData.profileImage || null,
+        });
+        setFirstName(userData.firstName);
+        setLastName(userData.lastName);
+        setSelectedOption(userData.vehicleType || "");
+        setProfileImage(userData.profileImage || null);
+        setNewProfileImage(null); // Reset the new profile image state
+      }
+
+      // Reset form fields to initial values
+      setPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setIsSaveDisabled(true);
 
       Alert.alert("Success", "Profile updated successfully.");
     } catch (error) {
@@ -146,7 +281,12 @@ const EditProfile = () => {
               className="bg-[#E6F0FA] rounded-full p-4"
               onPress={pickImage}
             >
-              {profileImage ? (
+              {newProfileImage ? (
+                <Image
+                  source={{ uri: newProfileImage }}
+                  className="w-12 h-12 rounded-full"
+                />
+              ) : profileImage ? (
                 <Image
                   source={{ uri: profileImage }}
                   className="w-12 h-12 rounded-full"
@@ -161,39 +301,7 @@ const EditProfile = () => {
               )}
             </TouchableOpacity>
           </View>
-          {/* Mode of Transportation Full Name */}
-          <View className="mb-4">
-            <Text
-              className={`text-xl font-sbold ${
-                darkMode ? "text-white" : "text-black"
-              }`}
-            >
-              Preferred Vehicle
-            </Text>
 
-            {["Car", "Motorcycle", "Bicycle"].map((option) => (
-              <TouchableOpacity
-                key={option}
-                onPress={() => setSelectedOption(option)}
-                className="flex-row items-center mt-2"
-              >
-                <View
-                  className={`w-5 h-5 rounded-full border-2 ${
-                    selectedOption === option
-                      ? "bg-primary border-primary"
-                      : "border-gray-400"
-                  }`}
-                />
-                <Text
-                  className={`ml-2 font-sregular ${
-                    darkMode ? "text-white" : "text-black"
-                  }`}
-                >
-                  {option}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
           {/* Full Name */}
           <View className="flex-row items-center justify-between mb-4">
             <Text
@@ -214,25 +322,50 @@ const EditProfile = () => {
 
           {editName && (
             <View className="flex-row justify-between mb-4">
-              <TextInput
-                value={firstName}
-                onChangeText={setFirstName}
-                placeholder="First Name"
-                maxLength={15}
-                className={`flex-1 p-2 mr-2 border border-gray-300 rounded font-sregular ${
-                  darkMode ? "text-white" : "text-black"
-                }`}
-              />
-              <TextInput
-                value={lastName}
-                onChangeText={setLastName}
-                placeholder="Last Name"
-                maxLength={15}
-                className={`flex-1 p-2 border border-gray-300 rounded font-sregular ${
-                  darkMode ? "text-white" : "text-black"
-                }`}
-              />
+              <View className="flex-1 mr-2">
+                <TextInput
+                  value={firstName}
+                  onChangeText={(text) => {
+                    setFirstName(text);
+                    setShowValidationErrors(true); // Show validation errors when user starts typing
+                  }}
+                  placeholder="First Name"
+                  maxLength={15}
+                  className={`p-2 border border-gray-300 rounded font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                />
+              </View>
+              <View className="flex-1">
+                <TextInput
+                  value={lastName}
+                  onChangeText={(text) => {
+                    setLastName(text);
+                    setShowValidationErrors(true); // Show validation errors when user starts typing
+                  }}
+                  placeholder="Last Name"
+                  maxLength={15}
+                  className={`p-2 border border-gray-300 rounded font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                />
+              </View>
             </View>
+          )}
+          {showValidationErrors && validationErrors.firstName && validationErrors.lastName && (
+            <Text className="text-red-500 text-xs mb-4">
+              First name and Last name can only contain letters, ', and -.
+            </Text>
+          )}
+          {showValidationErrors && validationErrors.firstName && !validationErrors.lastName && (
+            <Text className="text-red-500 text-xs mb-4">
+              First name can only contain letters, ', and -.
+            </Text>
+          )}
+          {showValidationErrors && !validationErrors.firstName && validationErrors.lastName && (
+            <Text className="text-red-500 text-xs mb-4">
+              Last name can only contain letters, ', and -.
+            </Text>
           )}
 
           {/* Password */}
@@ -265,6 +398,11 @@ const EditProfile = () => {
                   darkMode ? "text-white" : "text-black"
                 }`}
               />
+              {validationErrors.password && (
+                <Text className="text-red-500 text-xs mb-4">
+                  {validationErrors.password}
+                </Text>
+              )}
               <TextInput
                 value={newPassword}
                 onChangeText={setNewPassword}
@@ -273,6 +411,11 @@ const EditProfile = () => {
                 secureTextEntry
                 className="p-2 mb-4 border border-gray-300 rounded font-sregular"
               />
+              {validationErrors.newPassword && (
+                <Text className="text-red-500 text-xs mb-4">
+                  {validationErrors.newPassword}
+                </Text>
+              )}
               <TextInput
                 value={confirmNewPassword}
                 onChangeText={setConfirmNewPassword}
@@ -281,8 +424,52 @@ const EditProfile = () => {
                 secureTextEntry
                 className="p-2 mb-4 border border-gray-300 rounded font-sregular"
               />
+              {validationErrors.confirmNewPassword && (
+                <Text className="text-red-500 text-xs mb-4">
+                  {validationErrors.confirmNewPassword}
+                </Text>
+              )}
             </>
           )}
+
+          {/* Preferred Vehicle */}
+          <View className="mb-4">
+            <Text
+              className={`text-xl font-sbold ${
+                darkMode ? "text-white" : "text-black"
+              }`}
+            >
+              Preferred Vehicle
+            </Text>
+
+            {["Car", "Motorcycle", "Bicycle"].map((option) => (
+              <TouchableOpacity
+                key={option}
+                onPress={() => setSelectedOption(option)}
+                className="flex-row items-center mt-2"
+              >
+                <View
+                  className={`w-5 h-5 rounded-full border-2 ${
+                    selectedOption === option
+                      ? "bg-primary border-primary"
+                      : "border-gray-400"
+                  }`}
+                />
+                <Text
+                  className={`ml-2 font-sregular ${
+                    darkMode ? "text-white" : "text-black"
+                  }`}
+                >
+                  {option}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            {showValidationErrors && validationErrors.selectedOption && (
+              <Text className="text-red-500 text-xs mb-4">
+                {validationErrors.selectedOption}
+              </Text>
+            )}
+          </View>
 
           {/* Error message */}
           {error ? (
@@ -292,7 +479,10 @@ const EditProfile = () => {
           {/* Submit Button */}
           <TouchableOpacity
             onPress={handleProfileUpdate}
-            className="py-3 rounded bg-primary"
+            className={`py-3 rounded ${
+              isSaveDisabled ? "bg-gray-400" : "bg-primary"
+            }`}
+            disabled={isSaveDisabled}
           >
             <Text className="text-center text-white font-sbold">
               Save Changes
