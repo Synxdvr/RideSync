@@ -151,25 +151,11 @@ const Plan = () => {
   };
 
   const currentDate = new Date();
-  const currentDateOnly = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth(),
-    currentDate.getDate()
-  );
 
   const ongoingTrips = trips
     .filter((trip) => {
-      const startDateOnly = new Date(
-        trip.startDate.toDate().getFullYear(),
-        trip.startDate.toDate().getMonth(),
-        trip.startDate.toDate().getDate()
-      );
-      const endDateOnly = new Date(
-        trip.endDate.toDate().getFullYear(),
-        trip.endDate.toDate().getMonth(),
-        trip.endDate.toDate().getDate()
-      );
-      return currentDateOnly <= endDateOnly;
+      const endDate = trip.endDate.toDate();
+      return currentDate <= endDate;
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
@@ -180,12 +166,8 @@ const Plan = () => {
 
   const pastTrips = trips
     .filter((trip) => {
-      const endDateOnly = new Date(
-        trip.endDate.toDate().getFullYear(),
-        trip.endDate.toDate().getMonth(),
-        trip.endDate.toDate().getDate()
-      );
-      return currentDateOnly > endDateOnly;
+      const endDate = trip.endDate.toDate();
+      return currentDate > endDate;
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {

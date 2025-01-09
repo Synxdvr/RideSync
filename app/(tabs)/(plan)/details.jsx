@@ -48,7 +48,9 @@ const Details = () => {
   }
 
   const totalDays =
-    Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+    startDate.getDate() === endDate.getDate()
+      ? 1
+      : Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
 
   const [tempDays, setTempDays] = useState(() => {
     const initialDays = [];
@@ -110,8 +112,9 @@ const Details = () => {
   const addNewDay = () => {
     const newDayNumber = tempDays.length + 1;
     const newDate = calculateDateForDay(newDayNumber);
+    const endDateAtMidnight = new Date(endDate.setHours(23, 59, 59, 999)); // Ensure the end date is at the very end of the day
 
-    if (newDate <= endDate) {
+    if (newDate < endDateAtMidnight) {
       setTempDays((prevDays) => [
         ...prevDays,
         { day: newDayNumber, date: newDate, attractions: [] },
