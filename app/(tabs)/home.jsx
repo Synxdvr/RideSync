@@ -416,7 +416,7 @@ const Home = () => {
                         source={{
                           uri:
                             post.profileImage ||
-                            "https://via.placeholder.com/50",
+                            "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg",
                         }}
                         className="w-12 h-12 rounded-full"
                       />

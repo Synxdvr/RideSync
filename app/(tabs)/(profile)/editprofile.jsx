@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useCallback } from "react";
 import {
   View,
   Text,
@@ -17,7 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import { DarkModeContext } from "../../../context/Darkmode";
 import Feather from "@expo/vector-icons/Feather";
 import storage from "@react-native-firebase/storage";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 
 const EditProfile = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -41,7 +41,6 @@ const EditProfile = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -74,57 +73,14 @@ const EditProfile = () => {
   }, [firstName, lastName, password, newPassword, confirmNewPassword, newProfileImage, selectedOption]);
 
   useEffect(() => {
-    const backAction = () => {
-      if (!hasChanges() || isSaved) {
-        return false;
-      } else {
-        Alert.alert("Unsaved Changes", "You have unsaved changes. Are you sure you want to leave?", [
-          {
-            text: "Cancel",
-            onPress: () => null,
-            style: "cancel"
-          },
-          { text: "YES", onPress: () => navigation.goBack() }
-        ]);
-        return true;
-      }
-    };
+    const isReverted = 
+      firstName === initialData.firstName &&
+      lastName === initialData.lastName &&
+      selectedOption === initialData.vehicleType &&
+      newProfileImage === null;
 
-    const backHandler = BackHandler.addEventListener(
-      "hardwareBackPress",
-      backAction
-    );
-
-    const beforeRemoveListener = navigation.addListener('beforeRemove', (e) => {
-      if (!hasChanges() || isSaved) {
-        return;
-      }
-      e.preventDefault();
-      Alert.alert("Unsaved Changes", "You have unsaved changes. Are you sure you want to leave?", [
-        {
-          text: "Cancel",
-          onPress: () => null,
-          style: "cancel"
-        },
-        { text: "YES", onPress: () => navigation.dispatch(e.data.action) }
-      ]);
-    });
-
-    return () => {
-      backHandler.remove();
-      navigation.removeListener('beforeRemove', beforeRemoveListener);
-    };
-  }, [navigation, hasChanges, isSaved]);
-
-  const hasChanges = () => {
-    return (
-      firstName !== initialData.firstName ||
-      lastName !== initialData.lastName ||
-      selectedOption !== initialData.vehicleType ||
-      newProfileImage !== initialData.profileImage ||
-      (editPassword && (password || newPassword || confirmNewPassword))
-    );
-  };
+    setIsSaveDisabled(isReverted || Object.keys(validationErrors).length > 0);
+  }, [firstName, lastName, selectedOption, newProfileImage, initialData, validationErrors]);
 
   const validateFields = () => {
     let errors = {};
@@ -161,7 +117,7 @@ const EditProfile = () => {
 
     setValidationErrors(errors);
     const hasErrors = Object.keys(errors).length > 0;
-    setIsSaveDisabled(hasErrors || !hasChanges());
+    setIsSaveDisabled(hasErrors);
   };
 
   const pickImage = async () => {
@@ -259,7 +215,6 @@ const EditProfile = () => {
       setNewPassword("");
       setConfirmNewPassword("");
       setIsSaveDisabled(true);
-      setIsSaved(true);
 
       Alert.alert("Success", "Profile updated successfully.", [
         { text: "OK", onPress: () => navigation.navigate("profile") }
@@ -275,6 +230,32 @@ const EditProfile = () => {
       }
     }
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (!isSaveDisabled) {
+          Alert.alert(
+            "Unsaved Changes",
+            "You have unsaved changes. Are you sure you want to discard them?",
+            [
+              { text: "Cancel", style: "cancel", onPress: () => {} },
+              { text: "Discard", style: "destructive", onPress: () => navigation.goBack() }
+            ]
+          );
+          return true;
+        }
+        return false;
+      };
+
+      const backHandler = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress
+      );
+
+      return () => backHandler.remove();
+    }, [isSaveDisabled])
+  );
 
   return (
     <KeyboardAvoidingView
