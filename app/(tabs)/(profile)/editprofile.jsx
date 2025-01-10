@@ -257,6 +257,27 @@ const EditProfile = () => {
     }, [isSaveDisabled])
   );
 
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (isSaveDisabled) {
+        return;
+      }
+  
+      e.preventDefault();
+  
+      Alert.alert(
+        "Unsaved Changes",
+        "You have unsaved changes. Are you sure you want to discard them?",
+        [
+          { text: "Cancel", style: "cancel", onPress: () => {} },
+          { text: "Discard", style: "destructive", onPress: () => navigation.dispatch(e.data.action) }
+        ]
+      );
+    });
+  
+    return unsubscribe;
+  }, [navigation, isSaveDisabled]);
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
