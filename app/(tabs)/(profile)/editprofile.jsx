@@ -87,14 +87,14 @@ const EditProfile = () => {
 
     if (!firstName.trim()) {
       errors.firstName = "First Name is required.";
-    } else if (/[^a-zA-Z'-]/.test(firstName)) {
-      errors.firstName = "First name can only contain letters, ', and -.";
+    } else if (/[^a-zA-Z' -]/.test(firstName)) { 
+      errors.firstName = "First name can only contain letters, ', -, and space.";
     }
 
     if (!lastName.trim()) {
       errors.lastName = "Last Name is required.";
-    } else if (/[^a-zA-Z'-]/.test(lastName)) {
-      errors.lastName = "Last name can only contain letters, ', and -.";
+    } else if (/[^a-zA-Z' -]/.test(lastName)) { 
+      errors.lastName = "Last name can only contain letters, ', -, and space.";
     }
 
     if (!selectedOption) {
@@ -363,17 +363,17 @@ const EditProfile = () => {
           )}
           {showValidationErrors && validationErrors.firstName && validationErrors.lastName && (
             <Text className="text-red-500 text-xs mb-4">
-              First name and Last name can only contain letters, ', and -.
+              First name and Last name can only contain letters, ', -, and space.
             </Text>
           )}
           {showValidationErrors && validationErrors.firstName && !validationErrors.lastName && (
             <Text className="text-red-500 text-xs mb-4">
-              First name can only contain letters, ', and -.
+              First name can only contain letters, ', -, and space.
             </Text>
           )}
           {showValidationErrors && !validationErrors.firstName && validationErrors.lastName && (
             <Text className="text-red-500 text-xs mb-4">
-              Last name can only contain letters, ', and -.
+              Last name can only contain letters, ', -, and space.
             </Text>
           )}
 
