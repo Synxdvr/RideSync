@@ -6,8 +6,10 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Alert,
+  BackHandler,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CheckBox from "@react-native-community/checkbox";
@@ -38,10 +40,67 @@ const Create = () => {
     tripName: false,
     selectedOption: false,
   });
+  const [isFormDirty, setIsFormDirty] = useState(false);
 
   useEffect(() => {
     validateNextButton();
   }, [tripName, startDate, endDate, isEvent, description, selectedOption]);
+
+  useEffect(() => {
+    setIsFormDirty(
+      tripName.trim() !== "" ||
+      description.trim() !== "" ||
+      image !== null ||
+      selectedOption !== ""
+    );
+  }, [tripName, description, image, selectedOption]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        if (isFormDirty) {
+          Alert.alert(
+            "Unsaved Changes",
+            "You have unsaved changes. Are you sure you want to leave?",
+            [
+              { text: "Cancel", style: "cancel", onPress: () => {} },
+              {
+                text: "Discard",
+                style: "destructive",
+                onPress: () => navigation.goBack(),
+              },
+            ]
+          );
+          return true;
+        }
+        return false;
+      };
+
+      BackHandler.addEventListener("hardwareBackPress", onBackPress);
+
+      return () =>
+        BackHandler.removeEventListener("hardwareBackPress", onBackPress);
+    }, [isFormDirty])
+  );
+
+  const handleNavigation = (route) => {
+    if (isFormDirty) {
+      Alert.alert(
+        "Unsaved Changes",
+        "You have unsaved changes. Are you sure you want to leave?",
+        [
+          { text: "Cancel", style: "cancel", onPress: () => {} },
+          {
+            text: "Leave",
+            style: "destructive",
+            onPress: () => navigation.navigate(route),
+          },
+        ]
+      );
+    } else {
+      navigation.navigate(route);
+    }
+  };
 
   const validateNextButton = () => {
     let errors = {};
@@ -77,7 +136,7 @@ const Create = () => {
 
     const differenceInTime = endDate.getTime() - startDate.getTime();
     const differenceInDays = differenceInTime / (1000 * 3600 * 24);
-    if (differenceInDays > 7) {
+    if (differenceInDays >= 6) {
       errors.date =
         "End Date must not be more than 7 days after the Start Date.";
     }
@@ -433,7 +492,7 @@ const Create = () => {
         <View className="flex-row justify-between">
           <TouchableOpacity
             className="border border-primary p-4 rounded-lg w-[45%] items-center"
-            onPress={() => navigation.navigate("plan")}
+            onPress={() => handleNavigation("plan")}
           >
             <Text className="font-sbold text-primary">Cancel</Text>
           </TouchableOpacity>
