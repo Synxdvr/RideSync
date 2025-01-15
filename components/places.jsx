@@ -16,7 +16,7 @@ import axios from "axios";
 import { useRoute } from "@react-navigation/native";
 import { DarkModeContext } from "../context/Darkmode";
 
-const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
+const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttractions }) => {
   const { darkMode } = useContext(DarkModeContext);
   const [searchText, setSearchText] = useState("");
   const [placesData, setPlacesData] = useState([]);
@@ -192,7 +192,14 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress }) => {
         placeName: place.name,
         placeImage: place.imageUrl,
         placeAddress: place.formatted_address,
+        placeId: place.place_id,
       };
+
+      // Check if the place is already added to the current day's attractions
+      if (currentDayAttractions.some((attraction) => attraction.placeId === place.place_id)) {
+        alert("This place has already been added for the current day.");
+        return;
+      }
 
       toggleModal();
       handleNextPress(placeData);
