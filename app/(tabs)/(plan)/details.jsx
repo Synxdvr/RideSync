@@ -87,6 +87,7 @@ const Details = () => {
         name: place.placeName || "",
         image: place.placeImage || null,
         address: place.placeAddress || "",
+        placeId: place.placeId, // Add placeId field
         createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       };
     } else {
@@ -94,6 +95,7 @@ const Details = () => {
         name: place.placeName || "",
         image: place.placeImage || null,
         address: place.placeAddress || "",
+        placeId: place.placeId, // Add placeId field
         createdAt: firestore.FieldValue.serverTimestamp(), // Add createdAt field
       });
     }
@@ -460,6 +462,7 @@ const Details = () => {
         isModalVisible={isModalVisible}
         toggleModal={toggleModal}
         handleNextPress={handleNextPress}
+        currentDayAttractions={tempDays[currentDay - 1]?.attractions || []}
       />
     </ScrollView>
   );
