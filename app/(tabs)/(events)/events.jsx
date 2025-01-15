@@ -273,6 +273,16 @@ const Events = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
+        {selectedTab === "upcoming" && upcomingEvents.length === 0 && (
+          <View className="items-center justify-center flex-1 pt-11">
+            <Text
+              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+            >
+              No Events Yet
+            </Text>
+          </View>
+        )}
+
         {selectedTab === "upcoming" &&
           upcomingEvents.map((event) => (
             <TouchableOpacity
