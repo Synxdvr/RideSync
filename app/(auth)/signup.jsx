@@ -131,7 +131,7 @@ const signup = () => {
         email: email,
         phoneNumber: formattedPhoneNumber,
         createdAt: firestore.FieldValue.serverTimestamp(),
-        vehicleType: transportMode,
+        vehicleType: transportMode, // Save the preferred vehicle type
       });
 
       console.log("Sending email verification...");

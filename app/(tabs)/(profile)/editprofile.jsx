@@ -53,7 +53,7 @@ const EditProfile = () => {
           const userData = userDoc.data();
           setFirstName(userData.firstName);
           setLastName(userData.lastName);
-          setSelectedOption(userData.vehicleType || "");
+          setSelectedOption(userData.vehicleType || ""); // Set the preferred vehicle type
           setProfileImage(userData.profileImage || null);
           setInitialData({
             firstName: userData.firstName,
