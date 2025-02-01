@@ -80,52 +80,11 @@ const Plan = () => {
     fetchTrips();
   }, []);
 
-  const toggleDownload = async (tripId) => {
-    const trip = trips.find((trip) => trip.id === tripId);
-    if (downloadStates[tripId]) {
-      // Remove from AsyncStorage
-      try {
-        const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
-        if (downloadedTrips) {
-          const parsedTrips = JSON.parse(downloadedTrips);
-          const updatedTrips = parsedTrips.filter((t) => t.id !== tripId);
-          await AsyncStorage.setItem(
-            "downloadedTrips",
-            JSON.stringify(updatedTrips)
-          );
-          setDownloadStates((prevState) => ({
-            ...prevState,
-            [tripId]: false,
-          }));
-        }
-      } catch (error) {
-        console.error("Error removing trip from AsyncStorage:", error);
-      }
-    } else {
-      // Save to AsyncStorage
-      try {
-        const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
-        const parsedTrips = downloadedTrips ? JSON.parse(downloadedTrips) : [];
-        const tripWithConvertedDates = {
-          ...trip,
-          startDate: trip.startDate.toDate().toISOString(),
-          endDate: trip.endDate.toDate().toISOString(),
-        };
-        parsedTrips.push(tripWithConvertedDates);
-        await AsyncStorage.setItem(
-          "downloadedTrips",
-          JSON.stringify(parsedTrips)
-        );
-        setDownloadStates((prevState) => ({
-          ...prevState,
-          [tripId]: true,
-        }));
-        setOfflineTripName(trip.tripName);
-        setOfflineConfirmVisible(true);
-      } catch (error) {
-        console.error("Error saving trip to AsyncStorage:", error);
-      }
-    }
+  const toggleDownload = (tripId) => {
+    setDownloadStates((prevState) => ({
+      ...prevState,
+      [tripId]: !prevState[tripId],
+    }));
   };
 
   const toggleBookmark = async (tripId) => {
