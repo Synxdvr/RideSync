@@ -10,6 +10,7 @@ const emailverification = () => {
   const [verificationSent, setVerificationSent] = useState(false);
   const [verifyError, setVerifyError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [countdown, setCountdown] = useState(300); // 5 minutes countdown
   const { setIsLogged } = useGlobalContext(); // Use global state
 
   useEffect(() => {
@@ -23,11 +24,22 @@ const emailverification = () => {
     }
   }, []);
 
-  const sendVerificationEmail = async () => {
+  useEffect(() => {
+    let timer;
+    if (countdown > 0) {
+      timer = setInterval(() => {
+        setCountdown((prevCountdown) => prevCountdown - 1);
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [countdown]);
+
+  const sendVerificationEmail = async (retryCount = 0) => {
     try {
       const user = auth().currentUser;
       await user.sendEmailVerification();
       setVerificationSent(true);
+      setCountdown(300); // Reset countdown to 5 minutes
       Alert.alert(
         "Verification Email Sent",
         `A verification email has been sent to ${user.email}.`
@@ -35,10 +47,22 @@ const emailverification = () => {
       console.log("Verification email sent to:", user.email);
     } catch (error) {
       console.error("Error sending verification email:", error.message);
-      Alert.alert(
-        "Error",
-        "Failed to send verification email. Please try again."
-      );
+      if (error.code === "auth/too-many-requests") {
+        if (retryCount < 3) {
+          console.log(`Retrying... Attempt ${retryCount + 1}`);
+          setTimeout(() => sendVerificationEmail(retryCount + 1), 30000); // Retry after 30 seconds
+        } else {
+          Alert.alert(
+            "Error",
+            "We have blocked all requests from this device due to unusual activity. Try again later."
+          );
+        }
+      } else {
+        Alert.alert(
+          "Error",
+          "Failed to send verification email. Please try again."
+        );
+      }
     }
   };
 
@@ -96,10 +120,12 @@ const emailverification = () => {
         <TouchableOpacity
           onPress={sendVerificationEmail}
           className="bg-primary justify-center py-4 px-9 rounded-full"
-          disabled={loading}
+          disabled={loading || countdown > 0}
         >
           <Text className="text-lg font-sbold text-white text-center">
-            {verificationSent ? "Resend Email" : "Send Email"}
+            {countdown > 0
+              ? `Resend Email (${Math.floor(countdown / 60)}:${countdown % 60})`
+              : "Resend Email"}
           </Text>
         </TouchableOpacity>
 
