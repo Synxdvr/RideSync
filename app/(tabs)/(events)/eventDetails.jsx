@@ -101,8 +101,13 @@ const EventDetails = () => {
             const data = eventDoc.data();
             if (data.isEvent) {
               const eventStartDate = new Date(data.startDate.seconds * 1000); // Make sure this accesses your date format correctly
+              const eventStartDateOnly = new Date(
+                eventStartDate.getFullYear(),
+                eventStartDate.getMonth(),
+                eventStartDate.getDate()
+              );
               const currentDate = new Date();
-              if (currentDate > eventStartDate) {
+              if (currentDate > eventStartDateOnly) {
                 setJoinEnabled(false);
               }
               // Fetch first and last places
