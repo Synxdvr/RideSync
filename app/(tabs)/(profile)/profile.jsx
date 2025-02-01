@@ -121,6 +121,15 @@ const Profile = () => {
             >
               {userData.email}
             </Text>
+            {userData.vehicleType && (
+              <Text
+                className={`text-sm font-sregular transition-colors duration-500 ease-in-out ${
+                  darkMode ? "text-gray-400" : "text-gray-500"
+                }`}
+              >
+                {userData.vehicleType} User
+              </Text>
+            )}
           </>
         )}
       </SafeAreaView>
