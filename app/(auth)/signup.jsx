@@ -134,8 +134,12 @@ const signup = () => {
         vehicleType: transportMode,
       });
 
+      console.log("Sending email verification...");
+      await user.sendEmailVerification();
+      console.log("Email verification sent!");
+
       console.log("User added to Firestore!");
-      router.push("/login");
+      router.push("/emailverification");
     } catch (error) {
       console.error("Error during sign-up:", error);
       if (error.code === "auth/email-already-in-use") {
