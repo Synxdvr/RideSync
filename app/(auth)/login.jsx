@@ -63,14 +63,10 @@ const login = () => {
 
       router.replace("/home");
     } catch (error) {
-      if (error.code === "auth/invalid-email") {
+      if (error.code === "auth/invalid-email" || error.code === "auth/user-not-found") {
         setEmailError("Invalid email address");
-      } else if (error.code === "auth/user-not-found") {
-        setEmailError("Invalid email address");
-      } else if (error.code === "auth/wrong-password") {
-        setPasswordError("Incorrect password");
-      } else if (error.code === "auth/invalid-credential") {
-        setPasswordError("Incorrect password");
+      } else if (error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
+        setPasswordError("Incorrect email or password");
       } else if (error.code === "auth/too-many-requests") {
         setPasswordError("Too many failed attempts, please try again later");
       } else {
