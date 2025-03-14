@@ -11,7 +11,7 @@ const PlaceDrawer = ({ place, distance, visible }) => {
   const location = place?.geometry?.location;
 
   const fetchPlaceDetails = async (placeId) => {
-    const apiKey = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
+    const apiKey = "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs";
     const url = `https://maps.googleapis.com/maps/api/place/details/json?placeid=${placeId}&key=${apiKey}`;
 
     try {

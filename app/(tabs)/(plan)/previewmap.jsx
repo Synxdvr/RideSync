@@ -13,7 +13,7 @@ import { database } from "../../../lib/firebase";
 import { ref, push } from "firebase/database";
 import firestore from "@react-native-firebase/firestore";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
+const GOOGLE_MAPS_APIKEY = "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs";
 
 const PreviewMap = () => {
   const { darkMode } = useContext(DarkModeContext);

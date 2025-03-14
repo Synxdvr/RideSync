@@ -8,7 +8,7 @@ import * as Speech from "expo-speech";
 import { DarkModeContext } from "../context/Darkmode";
 import axios from "axios";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
+const GOOGLE_MAPS_APIKEY = "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs";
 
 const TurnDrawer = ({ origin, destination }) => {
   const { darkMode } = useContext(DarkModeContext);
