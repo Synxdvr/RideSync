@@ -16,7 +16,12 @@ import axios from "axios";
 import { useRoute } from "@react-navigation/native";
 import { DarkModeContext } from "../context/Darkmode";
 
-const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttractions }) => {
+const Places = ({
+  isModalVisible,
+  toggleModal,
+  handleNextPress,
+  currentDayAttractions,
+}) => {
   const { darkMode } = useContext(DarkModeContext);
   const [searchText, setSearchText] = useState("");
   const [placesData, setPlacesData] = useState([]);
@@ -24,7 +29,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttrac
   const [expandedCategories, setExpandedCategories] = useState({});
   const [error, setError] = useState(null);
 
-  const API_KEY = "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA";
+  const API_KEY = "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs";
   const route = useRoute();
   const { tripId, dayId } = route.params;
 
@@ -58,16 +63,19 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttrac
       ];
 
       const promises = placeTypes.map((type) =>
-        axios.get("https://maps.googleapis.com/maps/api/place/textsearch/json", {
-          params: {
-            query: location,
-            type: type,
-            key: API_KEY,
-            location: "12.8797,121.7740",
-            radius: 1000000,
-            region: "ph",
-          },
-        })
+        axios.get(
+          "https://maps.googleapis.com/maps/api/place/textsearch/json",
+          {
+            params: {
+              query: location,
+              type: type,
+              key: API_KEY,
+              location: "12.8797,121.7740",
+              radius: 1000000,
+              region: "ph",
+            },
+          }
+        )
       );
 
       const responses = await Promise.all(promises);
@@ -122,10 +130,10 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttrac
 
   const categorizedPlaces = (places) => {
     const categories = {
-      Attractions: [],
-      Accommodations: [],
-      Dining: [],
-      Shopping: [],
+      "Attractions": [],
+      "Accommodations": [],
+      "Dining": [],
+      "Shopping": [],
       "Vehicle Services": [],
       "Health & Safety": [],
     };
@@ -196,7 +204,11 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttrac
       };
 
       // Check if the place is already added to the current day's attractions
-      if (currentDayAttractions.some((attraction) => attraction.placeId === place.place_id)) {
+      if (
+        currentDayAttractions.some(
+          (attraction) => attraction.placeId === place.place_id
+        )
+      ) {
         alert("This place has already been added for the current day.");
         return;
       }
@@ -266,9 +278,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttrac
                       {category}
                     </Text>
                     {places.length > 3 && (
-                      <TouchableOpacity
-                        onPress={() => handleSeeMore(category)}
-                      >
+                      <TouchableOpacity onPress={() => handleSeeMore(category)}>
                         <Text className="font-smedium text-primary">
                           See More
                         </Text>
@@ -287,9 +297,7 @@ const Places = ({ isModalVisible, toggleModal, handleNextPress, currentDayAttrac
                           <View
                             key={place.place_id}
                             className={`p-3 mr-4 rounded-lg shadow-lg w-50 ${
-                              darkMode
-                                ? "bg-darkmode-lightgray"
-                                : "bg-gray-200"
+                              darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                             }`}
                             style={{ height: 275 }}
                           >

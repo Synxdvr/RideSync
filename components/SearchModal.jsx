@@ -86,7 +86,7 @@ const SearchModal = ({
   const handleRecentSearchSelectWithDetails = async (item) => {
     try {
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${item.place_id}&key=AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA`
+        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${item.place_id}&key=AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs`
       );
       const result = await response.json();
       handlePlaceSelect(item, result.result);
@@ -118,7 +118,7 @@ const SearchModal = ({
             }}
             fetchDetails={true}
             query={{
-              key: "AIzaSyCemsGSnQkZnwTuGGYFOnODHNkSXoL2dmA",
+              key: "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs",
               language: "en",
               components: "country:ph",
             }}
