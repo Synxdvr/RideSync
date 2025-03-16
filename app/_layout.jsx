@@ -12,7 +12,7 @@ import { Provider as PaperProvider } from "react-native-paper";
 
 GoogleSignin.configure({
   webClientId:
-    "583115777421-nnr356qfaa1f9mvd5bmr7r46572cbb22.apps.googleusercontent.com", // Replace with your Web client ID
+    "857386528383-9jglgpoeftsn2hhblv4b7ubmbkcb1gtn.apps.googleusercontent.com", // Replace with your Web client ID
 });
 
 const RootLayout = () => {
