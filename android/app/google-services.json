@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "583115777421",
-    "project_id": "ridesync-f8670",
-    "storage_bucket": "ridesync-f8670.firebasestorage.app"
+    "project_number": "857386528383",
+    "project_id": "ridesync-453412",
+    "storage_bucket": "ridesync-453412.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:583115777421:android:bdf40e49e67169d857c9c4",
+        "mobilesdk_app_id": "1:857386528383:android:710998cc73f485cf89194a",
         "android_client_info": {
           "package_name": "com.ust.ridesync"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "583115777421-nnr356qfaa1f9mvd5bmr7r46572cbb22.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCqdMsduX1ksoAAF0BnpJIC6oX7ic5vqwc"
+          "current_key": "AIzaSyAcwzl6B8Je8KP0cWPtNnNZlKFYF-tRgPc"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "583115777421-nnr356qfaa1f9mvd5bmr7r46572cbb22.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

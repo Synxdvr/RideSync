@@ -15,7 +15,7 @@ exports.sendOtpEmail = functions.https.onRequest(async (req, res) => {
 
   const msg = {
     to: email,
-    from: "noreply@ridesync-f5397.firebaseapp.com", // Replace with your verified sender email
+    from: "noreply@ridesync-453412.firebaseapp.com", // Replace with your verified sender email
     subject: "Your OTP Code",
     text: `Your OTP code is ${otp}`,
   };
