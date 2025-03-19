@@ -8,6 +8,7 @@ import {
   TextInput,
   Alert,
   BackHandler,
+  ActivityIndicator,
 } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
@@ -41,6 +42,7 @@ const Create = () => {
     selectedOption: false,
   });
   const [isFormDirty, setIsFormDirty] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     validateNextButton();
@@ -49,9 +51,9 @@ const Create = () => {
   useEffect(() => {
     setIsFormDirty(
       tripName.trim() !== "" ||
-      description.trim() !== "" ||
-      image !== null ||
-      selectedOption !== ""
+        description.trim() !== "" ||
+        image !== null ||
+        selectedOption !== ""
     );
   }, [tripName, description, image, selectedOption]);
 
@@ -173,6 +175,7 @@ const Create = () => {
 
   const prepareTripData = async () => {
     if (isNextDisabled) return;
+    setIsLoading(true);
 
     let imageUrl = null;
     if (image) {
@@ -196,6 +199,8 @@ const Create = () => {
         tripData: JSON.stringify({ ...tripData }),
       },
     });
+
+    setIsLoading(false);
   };
 
   const onStartDateChange = (event, selectedDate) => {
@@ -498,12 +503,16 @@ const Create = () => {
           </TouchableOpacity>
           <TouchableOpacity
             className={`p-4 rounded-lg w-[45%] items-center ${
-              isNextDisabled ? "bg-gray-400" : "bg-primary"
+              isNextDisabled || isLoading ? "bg-gray-400" : "bg-primary"
             }`}
             onPress={prepareTripData}
-            disabled={isNextDisabled}
+            disabled={isNextDisabled || isLoading}
           >
-            <Text className="text-white font-sbold">Next</Text>
+            {isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text className="text-white font-sbold">Next</Text>
+            )}
           </TouchableOpacity>
         </View>
       </ScrollView>
