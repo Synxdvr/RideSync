@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { Places } from "../../../components";
@@ -42,6 +43,11 @@ const Details = () => {
     ? new Date(parsedTripData.endDate)
     : undefined;
 
+  // Ensure end date is set to the end of the day
+  if (endDate) {
+    endDate.setHours(23, 59, 59, 999);
+  }
+
   if (!startDate || !endDate || isNaN(startDate) || isNaN(endDate)) {
     console.error("Invalid startDate or endDate");
     return null;
@@ -50,7 +56,7 @@ const Details = () => {
   const totalDays =
     startDate.getDate() === endDate.getDate()
       ? 1
-      : Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+      : Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
 
   const [tempDays, setTempDays] = useState(() => {
     const initialDays = [];
@@ -449,11 +455,16 @@ const Details = () => {
             </Text>
           )}
           <TouchableOpacity
-            className="items-center py-5 mt-5 mr-2 border rounded-lg px-28 border-primary"
+            className="items-center py-5 mt-5 mr-2 border rounded-lg border-primary"
             onPress={saveDaysToFirestore}
             disabled={loading}
+            style={{ width: 310 }}
           >
-            <Text className="font-sbold text-primary">Save and Next</Text>
+            {loading ? (
+              <ActivityIndicator color="#0883AA" />
+            ) : (
+              <Text className="font-sbold text-primary">Save and Next</Text>
+            )}
           </TouchableOpacity>
         </View>
       </View>

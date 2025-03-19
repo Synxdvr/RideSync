@@ -182,10 +182,14 @@ const Create = () => {
       imageUrl = await uploadImage(image);
     }
 
+    // Set end date to the end of the day
+    const adjustedEndDate = new Date(endDate);
+    adjustedEndDate.setHours(23, 59, 59, 999);
+
     const tripData = {
       tripName,
       startDate: startDate.toISOString(),
-      endDate: endDate.toISOString(),
+      endDate: adjustedEndDate.toISOString(), // Use adjusted end date
       isEvent,
       description: isEvent ? description : "",
       image: imageUrl,
