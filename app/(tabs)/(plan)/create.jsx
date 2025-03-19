@@ -189,7 +189,7 @@ const Create = () => {
       isEvent,
       description: isEvent ? description : "",
       image: imageUrl,
-      vehicle: selectedOption,
+      vehicle: selectedOption, // Add vehicle field
       createdAt: firestore.FieldValue.serverTimestamp(),
     };
 
