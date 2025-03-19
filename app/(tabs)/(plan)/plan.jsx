@@ -13,6 +13,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import auth from "@react-native-firebase/auth";
@@ -300,7 +301,20 @@ const Plan = () => {
                       {new Date(trip.endDate.toDate()).toLocaleTimeString()}
                     </Text>
                   </View>
-                  <View className="right-0 flex-row gap-4 p-3">
+                  <View className="flex-row items-center gap-4">
+                    {trip.vehicle === "Car" && (
+                      <FontAwesome5 name="car-side" size={24} color="#0883AA" />
+                    )}
+                    {trip.vehicle === "Motorcycle" && (
+                      <FontAwesome6
+                        name="motorcycle"
+                        size={24}
+                        color="#0883AA"
+                      />
+                    )}
+                    {trip.vehicle === "Bicycle" && (
+                      <FontAwesome5 name="bicycle" size={24} color="#0883AA" />
+                    )}
                     <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
                       <MaterialCommunityIcons
                         name={

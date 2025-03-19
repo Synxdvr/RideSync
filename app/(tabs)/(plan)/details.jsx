@@ -197,7 +197,7 @@ const Details = () => {
         description: parsedTripData.description || "",
         image: parsedTripData.image || null,
         userId: parsedTripData.userId || userId,
-        vehicle: parsedTripData.vehicle || "",
+        vehicle: parsedTripData.vehicle || "", // Add vehicle field
       });
 
       console.log("Trip data saved successfully to Firestore.");
