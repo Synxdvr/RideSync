@@ -41,7 +41,10 @@ const Profile = () => {
         if (userDoc.exists) {
           const userData = userDoc.data();
           setUserData(userData);
-          setProfileImage(userData.profileImage); // Set the profile image URL
+          setProfileImage(
+            userData.profileImage ||
+              "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg"
+          ); // Set the profile image URL
         }
       }
     } catch (error) {
@@ -103,7 +106,9 @@ const Profile = () => {
           />
         ) : (
           <Image
-            source={{ uri: "https://your-default-image-url.jpg" }}
+            source={{
+              uri: "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg",
+            }}
             className="w-24 h-24 rounded-full"
           />
         )}
