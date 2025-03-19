@@ -313,7 +313,11 @@ const Plan = () => {
                       />
                     )}
                     {trip.vehicle === "Bicycle" && (
-                      <FontAwesome5 name="bicycle" size={24} color="#0883AA" />
+                      <MaterialCommunityIcons
+                        name="bicycle-basket"
+                        size={30}
+                        color="#0883AA"
+                      />
                     )}
                     <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
                       <MaterialCommunityIcons
