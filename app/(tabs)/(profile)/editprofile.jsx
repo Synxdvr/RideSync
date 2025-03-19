@@ -33,7 +33,7 @@ const EditProfile = () => {
   const [error, setError] = useState("");
   const [isSaveDisabled, setIsSaveDisabled] = useState(true);
   const [validationErrors, setValidationErrors] = useState({});
-  const [showValidationErrors, setShowValidationErrors] = useState(false); 
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
   const currentUser = auth().currentUser;
   const [selectedOption, setSelectedOption] = useState("");
   const [initialData, setInitialData] = useState({});
@@ -54,12 +54,17 @@ const EditProfile = () => {
           setFirstName(userData.firstName);
           setLastName(userData.lastName);
           setSelectedOption(userData.vehicleType || ""); // Set the preferred vehicle type
-          setProfileImage(userData.profileImage || null);
+          setProfileImage(
+            userData.profileImage ||
+              "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg"
+          );
           setInitialData({
             firstName: userData.firstName,
             lastName: userData.lastName,
             vehicleType: userData.vehicleType || "",
-            profileImage: userData.profileImage || null,
+            profileImage:
+              userData.profileImage ||
+              "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg",
           });
           setIsSaveDisabled(true);
         }
@@ -70,30 +75,46 @@ const EditProfile = () => {
 
   useEffect(() => {
     validateFields();
-  }, [firstName, lastName, password, newPassword, confirmNewPassword, newProfileImage, selectedOption]);
+  }, [
+    firstName,
+    lastName,
+    password,
+    newPassword,
+    confirmNewPassword,
+    newProfileImage,
+    selectedOption,
+  ]);
 
   useEffect(() => {
-    const isReverted = 
+    const isReverted =
       firstName === initialData.firstName &&
       lastName === initialData.lastName &&
       selectedOption === initialData.vehicleType &&
       newProfileImage === null;
 
     setIsSaveDisabled(isReverted || Object.keys(validationErrors).length > 0);
-  }, [firstName, lastName, selectedOption, newProfileImage, initialData, validationErrors]);
+  }, [
+    firstName,
+    lastName,
+    selectedOption,
+    newProfileImage,
+    initialData,
+    validationErrors,
+  ]);
 
   const validateFields = () => {
     let errors = {};
 
     if (!firstName.trim()) {
       errors.firstName = "First Name is required.";
-    } else if (/[^a-zA-Z' -]/.test(firstName)) { 
-      errors.firstName = "First name can only contain letters, ', -, and space.";
+    } else if (/[^a-zA-Z' -]/.test(firstName)) {
+      errors.firstName =
+        "First name can only contain letters, ', -, and space.";
     }
 
     if (!lastName.trim()) {
       errors.lastName = "Last Name is required.";
-    } else if (/[^a-zA-Z' -]/.test(lastName)) { 
+    } else if (/[^a-zA-Z' -]/.test(lastName)) {
       errors.lastName = "Last name can only contain letters, ', -, and space.";
     }
 
@@ -106,12 +127,19 @@ const EditProfile = () => {
         errors.password = "Current Password is required.";
       }
 
-      if (newPassword && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(newPassword)) {
-        errors.newPassword = "Password must be at least 8 characters long, with one uppercase, one lowercase, one digit, and one special character.";
+      if (
+        newPassword &&
+        !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(
+          newPassword
+        )
+      ) {
+        errors.newPassword =
+          "Password must be at least 8 characters long, with one uppercase, one lowercase, one digit, and one special character.";
       }
 
       if (newPassword !== confirmNewPassword) {
-        errors.confirmNewPassword = "New Password and Confirm Password must match.";
+        errors.confirmNewPassword =
+          "New Password and Confirm Password must match.";
       }
     }
 
@@ -201,12 +229,17 @@ const EditProfile = () => {
           firstName: userData.firstName,
           lastName: userData.lastName,
           vehicleType: userData.vehicleType || "",
-          profileImage: userData.profileImage || null,
+          profileImage:
+            userData.profileImage ||
+            "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg",
         });
         setFirstName(userData.firstName);
         setLastName(userData.lastName);
         setSelectedOption(userData.vehicleType || "");
-        setProfileImage(userData.profileImage || null);
+        setProfileImage(
+          userData.profileImage ||
+            "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg"
+        );
         setNewProfileImage(null); // Reset the new profile image state
       }
 
@@ -217,7 +250,7 @@ const EditProfile = () => {
       setIsSaveDisabled(true);
 
       Alert.alert("Success", "Profile updated successfully.", [
-        { text: "OK", onPress: () => navigation.navigate("profile") }
+        { text: "OK", onPress: () => navigation.navigate("profile") },
       ]);
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -240,7 +273,11 @@ const EditProfile = () => {
             "You have unsaved changes. Are you sure you want to discard them?",
             [
               { text: "Cancel", style: "cancel", onPress: () => {} },
-              { text: "Discard", style: "destructive", onPress: () => navigation.goBack() }
+              {
+                text: "Discard",
+                style: "destructive",
+                onPress: () => navigation.goBack(),
+              },
             ]
           );
           return true;
@@ -258,23 +295,27 @@ const EditProfile = () => {
   );
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
       if (isSaveDisabled) {
         return;
       }
-  
+
       e.preventDefault();
-  
+
       Alert.alert(
         "Unsaved Changes",
         "You have unsaved changes. Are you sure you want to discard them?",
         [
           { text: "Cancel", style: "cancel", onPress: () => {} },
-          { text: "Discard", style: "destructive", onPress: () => navigation.dispatch(e.data.action) }
+          {
+            text: "Discard",
+            style: "destructive",
+            onPress: () => navigation.dispatch(e.data.action),
+          },
         ]
       );
     });
-  
+
     return unsubscribe;
   }, [navigation, isSaveDisabled]);
 
@@ -303,7 +344,7 @@ const EditProfile = () => {
               ) : (
                 <Image
                   source={{
-                    uri: "https://img.icons8.com/ios/50/000000/add.png",
+                    uri: "https://icon-library.com/images/default-profile-icon/default-profile-icon-5.jpg",
                   }}
                   className="w-12 h-12"
                 />
@@ -361,21 +402,28 @@ const EditProfile = () => {
               </View>
             </View>
           )}
-          {showValidationErrors && validationErrors.firstName && validationErrors.lastName && (
-            <Text className="text-red-500 text-xs mb-4">
-              First name and Last name can only contain letters, ', -, and space.
-            </Text>
-          )}
-          {showValidationErrors && validationErrors.firstName && !validationErrors.lastName && (
-            <Text className="text-red-500 text-xs mb-4">
-              First name can only contain letters, ', -, and space.
-            </Text>
-          )}
-          {showValidationErrors && !validationErrors.firstName && validationErrors.lastName && (
-            <Text className="text-red-500 text-xs mb-4">
-              Last name can only contain letters, ', -, and space.
-            </Text>
-          )}
+          {showValidationErrors &&
+            validationErrors.firstName &&
+            validationErrors.lastName && (
+              <Text className="text-red-500 text-xs mb-4">
+                First name and Last name can only contain letters, ', -, and
+                space.
+              </Text>
+            )}
+          {showValidationErrors &&
+            validationErrors.firstName &&
+            !validationErrors.lastName && (
+              <Text className="text-red-500 text-xs mb-4">
+                First name can only contain letters, ', -, and space.
+              </Text>
+            )}
+          {showValidationErrors &&
+            !validationErrors.firstName &&
+            validationErrors.lastName && (
+              <Text className="text-red-500 text-xs mb-4">
+                Last name can only contain letters, ', -, and space.
+              </Text>
+            )}
 
           {/* Password */}
           <View className="flex-row items-center justify-between mb-4">
@@ -459,7 +507,9 @@ const EditProfile = () => {
                   className="p-2 border border-gray-300 rounded font-sregular flex-1"
                 />
                 <TouchableOpacity
-                  onPress={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                  onPress={() =>
+                    setShowConfirmNewPassword(!showConfirmNewPassword)
+                  }
                   className="absolute right-2"
                 >
                   <Feather

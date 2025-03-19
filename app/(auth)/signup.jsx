@@ -16,6 +16,8 @@ import TAndC from "../../components/TAndC";
 import PrivacyPolicy from "../../components/PrivacyPolicy";
 import PhilippinesPhoneInput from "./PhilippinesPhoneInput";
 import { Picker } from "@react-native-picker/picker";
+import { CheckBox } from "react-native-elements";
+import { Alert } from "react-native";
 
 const signup = () => {
   const [firstName, setFirstName] = useState("");
@@ -29,6 +31,7 @@ const signup = () => {
   const [formattedPhoneNumber, setFormattedPhoneNumber] = useState("");
   const [termsModalVisible, setTermsModalVisible] = useState(false);
   const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
+  const [isChecked, setIsChecked] = useState(false);
 
   // Error States
   const [firstNameError, setFirstNameError] = useState("");
@@ -39,6 +42,7 @@ const signup = () => {
   const [phoneNumberError, setPhoneNumberError] = useState("");
   const [signupError, setSignupError] = useState("");
   const [transportMode, setTransportMode] = useState("");
+  const [transportModeError, setTransportModeError] = useState("");
 
   const handleSignUp = async () => {
     // Reset all errors
@@ -49,6 +53,7 @@ const signup = () => {
     setConfirmPasswordError("");
     setPhoneNumberError("");
     setSignupError("");
+    setTransportModeError("");
 
     let hasError = false;
 
@@ -56,11 +61,17 @@ const signup = () => {
     if (!firstName) {
       setFirstNameError("First Name is required.");
       hasError = true;
+    } else if (firstName.length > 50) {
+      setFirstNameError("First Name cannot exceed 50 characters.");
+      hasError = true;
     }
 
     // Validate Last Name
     if (!lastName) {
       setLastNameError("Last Name is required.");
+      hasError = true;
+    } else if (lastName.length > 50) {
+      setLastNameError("Last Name cannot exceed 50 characters.");
       hasError = true;
     }
 
@@ -71,12 +82,24 @@ const signup = () => {
     } else if (!/\S+@\S+\.\S+/.test(email)) {
       setEmailError("Invalid email format.");
       hasError = true;
+    } else if (email.length > 100) {
+      setEmailError("Email cannot exceed 100 characters.");
+      hasError = true;
     }
 
     // Validate Phone Number
     if (!formattedPhoneNumber) {
       setPhoneNumberError("Phone number is required or Invalid Phone Number.");
       hasError = true;
+    } else {
+      // Validate the phone number including the country code prefix
+      const phoneNumberPattern = /^\+63[89]\d{9}$/;
+      if (!phoneNumberPattern.test(formattedPhoneNumber)) {
+        setPhoneNumberError(
+          "Phone number should start with +638 or +639 and be 13 digits long including the country code."
+        );
+        hasError = true;
+      }
     }
 
     // Validate Password
@@ -100,6 +123,19 @@ const signup = () => {
     if (password !== confirmPassword) {
       setConfirmPasswordError("Passwords do not match.");
       hasError = true;
+    }
+
+    // Validate Transport Mode
+    if (!transportMode) {
+      setTransportModeError("Please select a vehicle you primarily use.");
+      hasError = true;
+    }
+
+    if (!isChecked) {
+      setSignupError(
+        "You must agree to the Terms of Service and Privacy Policy."
+      );
+      return;
     }
 
     if (hasError) return; // Stop if there are validation errors
@@ -136,6 +172,10 @@ const signup = () => {
 
       console.log("Sending email verification...");
       await user.sendEmailVerification();
+      Alert.alert(
+        "Verification Email Sent",
+        `A verification email has been sent to ${user.email}.`
+      );
       console.log("Email verification sent!");
 
       console.log("User added to Firestore!");
@@ -152,6 +192,27 @@ const signup = () => {
         setSignupError("An error occurred. Please try again.");
       }
     }
+  };
+
+  const isFormValid = () => {
+    return (
+      firstName &&
+      lastName &&
+      email &&
+      password &&
+      confirmPassword &&
+      formattedPhoneNumber &&
+      transportMode &&
+      isChecked &&
+      !firstNameError &&
+      !lastNameError &&
+      !emailError &&
+      !passwordError &&
+      !confirmPasswordError &&
+      !phoneNumberError &&
+      !transportModeError &&
+      !signupError
+    );
   };
 
   return (
@@ -176,6 +237,7 @@ const signup = () => {
               placeholder="First Name"
               value={firstName}
               onChangeText={setFirstName}
+              maxLength={50}
             />
             {firstNameError && (
               <Text className="text-xs text-red-500">{firstNameError}</Text>
@@ -185,6 +247,7 @@ const signup = () => {
               placeholder="Last Name"
               value={lastName}
               onChangeText={setLastName}
+              maxLength={50}
             />
             {lastNameError && (
               <Text className="text-xs text-red-500">{lastNameError}</Text>
@@ -195,6 +258,7 @@ const signup = () => {
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
+              maxLength={100}
             />
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
@@ -212,6 +276,7 @@ const signup = () => {
                 borderRadius: 8,
                 overflow: "hidden", // Ensures nothing spills outside the border
                 justifyContent: "center", // Vertically centers the picker
+                marginVertical: 8, // Add margin for equal gaps
               }}
             >
               <Picker
@@ -222,15 +287,25 @@ const signup = () => {
                 style={{
                   width: "100%",
                   height: "100%", // Ensures the Picker fills the container
+                  color: transportMode ? "black" : "gray", // Change color based on selection
                 }}
                 dropdownIconColor="#000000" // Change this to match your theme if needed
               >
+                {!transportMode && (
+                  <Picker.Item
+                    label="Please select a vehicle you primarily use"
+                    value=""
+                    style={{ color: "gray" }} // Make the placeholder grey
+                  />
+                )}
                 <Picker.Item label="Car" value="Car" />
                 <Picker.Item label="Motorcycle" value="Motorcycle" />
                 <Picker.Item label="Bicycle" value="Bicycle" />
               </Picker>
             </View>
-
+            {transportModeError && (
+              <Text className="text-xs text-red-500">{transportModeError}</Text>
+            )}
             <View className="relative w-full">
               <TextInput
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
@@ -284,29 +359,38 @@ const signup = () => {
             {signupError && (
               <Text className="text-xs text-red-500">{signupError}</Text>
             )}
-            <Text className="text-xs text-center text-gray-500 mt-4">
-              By Signing up, you agree to the{" "}
-              <Text
-                className="text-primary underline"
-                onPress={() => setTermsModalVisible(true)}
-              >
-                Terms of Service
-              </Text>{" "}
-              and{" "}
-              <Text
-                className="text-primary underline"
-                onPress={() => setPrivacyModalVisible(true)}
-              >
-                Privacy Policy
+            <View className="flex-row items-center mt-4">
+              <CheckBox
+                checked={isChecked}
+                onPress={() => setIsChecked(!isChecked)}
+              />
+              <Text className="text-xs text-gray-500">
+                I agree to the{" "}
+                <Text
+                  className="text-primary underline"
+                  onPress={() => setTermsModalVisible(true)}
+                >
+                  Terms of Service
+                </Text>{" "}
+                and{" "}
+                <Text
+                  className="text-primary underline"
+                  onPress={() => setPrivacyModalVisible(true)}
+                >
+                  Privacy Policy
+                </Text>
+                .
               </Text>
-              .
-            </Text>
+            </View>
           </View>
 
           <View className="items-center justify-center flex-1">
             <TouchableOpacity
-              className="bg-primary items-center rounded-full py-[15] px-[150]"
+              className={`items-center rounded-full py-[15] px-[150] ${
+                isFormValid() ? "bg-primary" : "bg-gray-400"
+              }`}
               onPress={handleSignUp}
+              disabled={!isFormValid()}
             >
               <Text className="text-base text-white font-smedium">Sign Up</Text>
             </TouchableOpacity>

@@ -66,7 +66,7 @@ const emailverification = () => {
     }
   };
 
-  const checkVerificationStatus = async () => {
+  const checkVerificationStatus = async (showAlert = false) => {
     setVerifyError("");
     setLoading(true);
 
@@ -82,22 +82,35 @@ const emailverification = () => {
         );
         router.replace("/home");
       } else {
-        setVerifyError("Email not verified yet");
-        Alert.alert(
-          "Pending Verification",
-          "Your email is not verified yet. Please check your inbox."
-        );
+        if (showAlert) {
+          setVerifyError("Email not verified yet");
+          Alert.alert(
+            "Pending Verification",
+            "Your email is not verified yet. Please check your inbox."
+          );
+        }
       }
     } catch (error) {
       console.error("Error checking verification status:", error.message);
       setVerifyError("Error checking verification status");
-      Alert.alert(
-        "Error",
-        "Failed to check verification status. Please try again."
-      );
+      if (showAlert) {
+        Alert.alert(
+          "Error",
+          "Failed to check verification status. Please try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => checkVerificationStatus(false), 5000); // Check every 5 seconds without showing alert
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleCheckVerificationStatus = () => {
+    checkVerificationStatus(true); // Show alert if email is not verified
   };
 
   return (
@@ -130,7 +143,7 @@ const emailverification = () => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={checkVerificationStatus}
+          onPress={handleCheckVerificationStatus}
           className="bg-primary justify-center p-4 rounded-full"
           disabled={loading}
         >
