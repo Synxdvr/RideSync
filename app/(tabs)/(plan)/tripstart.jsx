@@ -20,7 +20,7 @@ import NavDrawer2 from "../../../components/NavDrawer2";
 import TurnDrawer from "../../../components/TurnDrawer";
 import NavCenterButton from "../../../components/NavCenterButton";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyD7OxGrkDKkqvXqjM_bYUp8MfGu81iuyI4";
+const GOOGLE_MAPS_APIKEY = "AIzaSyAcwzl6B8Je8KP0cWPtNnNZlKFYF-tRgPc";
 
 const TripStart = () => {
   const { user, loading: authLoading } = useGlobalContext();
@@ -56,7 +56,7 @@ const TripStart = () => {
           const response = await fetch(
             `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
               attraction.placeAddress
-            )}&key=AIzaSyD7OxGrkDKkqvXqjM_bYUp8MfGu81iuyI4`
+            )}&key=AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs`
           );
           const data = await response.json();
 
