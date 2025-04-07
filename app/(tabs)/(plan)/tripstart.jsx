@@ -20,7 +20,7 @@ import NavDrawer2 from "../../../components/NavDrawer2";
 import TurnDrawer from "../../../components/TurnDrawer";
 import NavCenterButton from "../../../components/NavCenterButton";
 
-const GOOGLE_MAPS_APIKEY = "AIzaSyAcwzl6B8Je8KP0cWPtNnNZlKFYF-tRgPc";
+const GOOGLE_MAPS_APIKEY = "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs";
 
 const TripStart = () => {
   const { user, loading: authLoading } = useGlobalContext();
