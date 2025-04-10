@@ -50,13 +50,15 @@ const Suggest = () => {
     if (!destination.trim()) {
       errors.destination = "Destination is required.";
     } else if (!/^[a-zA-Z\s]+$/.test(destination)) {
-      errors.destination = "Destination should not contain numbers or special symbols.";
+      errors.destination =
+        "Destination should not contain numbers or special symbols.";
     }
 
     if (!activity.trim()) {
       errors.activity = "Activity is required.";
     } else if (!/^[a-zA-Z\s]+$/.test(activity)) {
-      errors.activity = "Activity should not contain numbers or special symbols.";
+      errors.activity =
+        "Activity should not contain numbers or special symbols.";
     }
 
     if (!budgetMin.trim() || !budgetMax.trim()) {
@@ -156,7 +158,6 @@ const Suggest = () => {
   };
 
   const refreshPage = () => {
-
     setDestination("");
     setActivity("");
     setWhoWith("");
@@ -223,12 +224,17 @@ const Suggest = () => {
                       darkMode ? "text-white" : "text-black"
                     }`}
                     value={destination}
-                    onChangeText={handleTextChange(setDestination, "destination")}
+                    onChangeText={handleTextChange(
+                      setDestination,
+                      "destination"
+                    )}
                   />
                 </View>
                 <View style={{ height: 20, zIndex: -1 }}>
                   {touchedFields.destination && errors.destination && (
-                    <Text className="text-red-500 text-xs">{errors.destination}</Text>
+                    <Text className="text-red-500 text-xs">
+                      {errors.destination}
+                    </Text>
                   )}
                 </View>
                 <View
@@ -248,7 +254,9 @@ const Suggest = () => {
                 </View>
                 <View style={{ height: 20, zIndex: -1 }}>
                   {touchedFields.activity && errors.activity && (
-                    <Text className="text-red-500 text-xs">{errors.activity}</Text>
+                    <Text className="text-red-500 text-xs">
+                      {errors.activity}
+                    </Text>
                   )}
                 </View>
               </View>
@@ -277,9 +285,13 @@ const Suggest = () => {
                 </View>
               </View>
               <View style={{ height: 20, zIndex: -1 }}>
-                {touchedFields.budgetMin && touchedFields.budgetMax && errors.budget && (
-                  <Text className="text-red-500 text-xs">{errors.budget}</Text>
-                )}
+                {touchedFields.budgetMin &&
+                  touchedFields.budgetMax &&
+                  errors.budget && (
+                    <Text className="text-red-500 text-xs">
+                      {errors.budget}
+                    </Text>
+                  )}
               </View>
 
               {/* Dropdown for "Who are you going with?" */}
@@ -316,6 +328,7 @@ const Suggest = () => {
                     width: 160,
                     backgroundColor: darkMode ? "#333" : "#f0f0f0",
                     borderRadius: 25,
+                    marginLeft: 20, // Added marginLeft to move it further to the right
                   }}
                   dropDownContainerStyle={{
                     width: 160,
@@ -354,7 +367,9 @@ const Suggest = () => {
                 {loading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                  <Text className="text-white font-smedium">Get Suggestions</Text>
+                  <Text className="text-white font-smedium">
+                    Get Suggestions
+                  </Text>
                 )}
               </TouchableOpacity>
 

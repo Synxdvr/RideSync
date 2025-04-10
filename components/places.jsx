@@ -131,7 +131,6 @@ const Places = ({
   const categorizedPlaces = (places) => {
     const categories = {
       "Attractions": [],
-      "Accommodations": [],
       "Dining": [],
       "Shopping": [],
       "Vehicle Services": [],
@@ -145,12 +144,6 @@ const Places = ({
         place.types.includes("amusement_park")
       ) {
         categories.Attractions.push(place);
-      } else if (
-        place.types.includes("lodging") ||
-        place.types.includes("hotel") ||
-        place.types.includes("vacation_rental")
-      ) {
-        categories.Accommodations.push(place);
       } else if (
         place.types.includes("restaurant") ||
         place.types.includes("cafe")

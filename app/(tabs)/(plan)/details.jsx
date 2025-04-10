@@ -171,18 +171,23 @@ const Details = () => {
       return; // Prevent duplicate saves
     }
 
-    const day1 = tempDays.find((day) => day.day === 1);
-
-    // Validate Day 1 attractions
-    if (!day1 || day1.attractions.length === 0) {
-      console.log("Validation failed: Day 1 does not have any attractions.");
+    // Validate all days have at least one valid attraction (non-placeholder)
+    const invalidDays = tempDays.filter(
+      (day) =>
+        day.attractions.filter((attraction) => !attraction.isPlaceholder)
+          .length === 0
+    );
+    if (invalidDays.length > 0) {
+      console.log(
+        "Validation failed: Some days do not have any valid attractions."
+      );
       Alert.alert(
-        "Please add at least one attraction to Day 1 before proceeding."
+        "Please add at least one attraction to each day before proceeding."
       );
       return;
     }
 
-    console.log("Validation passed: Day 1 has attractions.");
+    console.log("Validation passed: All days have valid attractions.");
     setLoading(true); // Start loading state
 
     try {
@@ -283,7 +288,7 @@ const Details = () => {
         pathname: "/previewmap",
         params: {
           attractions: JSON.stringify(
-            day1.attractions.map((attraction) => ({
+            tempDays[0].attractions.map((attraction) => ({
               name: attraction.name,
               address: attraction.address || "",
             }))
