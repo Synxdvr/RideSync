@@ -177,14 +177,8 @@ const Plan = () => {
 
   return (
     <View className="flex-1">
-      <ScrollView
-        className={`flex-1 px-4 ${darkMode ? "bg-darkmode" : "bg-white"}`}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        onScroll={() => setIsClick(false)}
-      >
-        <SafeAreaView className="flex-row mx-6 mt-5 mb-4">
+      <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+        <View className="flex-row mx-6 mt-5 mb-4">
           <TouchableOpacity
             className={`flex-1 items-center py-4 rounded-l-xl ${
               selectedTab === "ongoing" ? "bg-primary" : "bg-gray-300"
@@ -213,165 +207,173 @@ const Plan = () => {
               Past Trips
             </Text>
           </TouchableOpacity>
-        </SafeAreaView>
+        </View>
 
-        {selectedTab === "ongoing" && ongoingTrips.length === 0 && (
-          <View className="items-center justify-center flex-1 pt-11">
-            <Text
-              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
-            >
-              No Trips Yet
-            </Text>
-          </View>
-        )}
-
-        {selectedTab === "past" && pastTrips.length === 0 && (
-          <View className="items-center justify-center flex-1 pt-11">
-            <Text
-              className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
-            >
-              No Trips Yet
-            </Text>
-          </View>
-        )}
-
-        {selectedTab === "ongoing" && (
-          <View className="pb-16">
-            {ongoingTrips.map((trip) => (
-              <TouchableOpacity
-                key={trip.id}
-                className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
-                onPress={() => goToList(trip.id)}
-                onLongPress={() => confirmDeleteTrip(trip.id)}
+        <ScrollView
+          className="flex-1 px-4"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          onScroll={() => setIsClick(false)} // Reset button to plus icon on scroll
+        >
+          {selectedTab === "ongoing" && ongoingTrips.length === 0 && (
+            <View className="items-center justify-center flex-1 pt-11">
+              <Text
+                className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
               >
-                {trip.image ? (
-                  <Image
-                    source={{ uri: trip.image }}
-                    className="w-full h-32 rounded-t-xl"
-                  />
-                ) : (
-                  <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
-                    <MaterialIcons
-                      name="image-not-supported"
-                      size={24}
-                      color="black"
+                No Trips Yet
+              </Text>
+            </View>
+          )}
+
+          {selectedTab === "past" && pastTrips.length === 0 && (
+            <View className="items-center justify-center flex-1 pt-11">
+              <Text
+                className={`font-sbold text-lg ${darkMode ? "text-white" : "text-black"}`}
+              >
+                No Trips Yet
+              </Text>
+            </View>
+          )}
+
+          {selectedTab === "ongoing" && (
+            <View className="pb-16">
+              {ongoingTrips.map((trip) => (
+                <TouchableOpacity
+                  key={trip.id}
+                  className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+                  onPress={() => goToList(trip.id)}
+                  onLongPress={() => confirmDeleteTrip(trip.id)}
+                >
+                  {trip.image ? (
+                    <Image
+                      source={{ uri: trip.image }}
+                      className="w-full h-32 rounded-t-xl"
                     />
-                    <Text className="text-gray-600">No Image</Text>
-                  </View>
-                )}
-                <View className="flex-row items-center justify-between p-3">
-                  <View>
-                    <Text
-                      className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
-                    >
-                      {trip.tripName}
-                    </Text>
-                    <Text
-                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                    >
-                      {new Date(trip.startDate.toDate()).toDateString()},{" "}
-                      {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
-                    </Text>
-                    <Text
-                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                    >
-                      {new Date(trip.endDate.toDate()).toDateString()},{" "}
-                      {new Date(trip.endDate.toDate()).toLocaleTimeString()}
-                    </Text>
-                  </View>
-                  <View className="flex-row items-center gap-4">
-                    {trip.vehicle === "Car" && (
-                      <FontAwesome5 name="car-side" size={24} color="#0883AA" />
-                    )}
-                    {trip.vehicle === "Motorcycle" && (
-                      <FontAwesome6
-                        name="motorcycle"
+                  ) : (
+                    <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
+                      <MaterialIcons
+                        name="image-not-supported"
                         size={24}
-                        color="#0883AA"
+                        color="black"
                       />
-                    )}
-                    {trip.vehicle === "Bicycle" && (
-                      <MaterialCommunityIcons
-                        name="bicycle-basket"
-                        size={30}
-                        color="#0883AA"
-                      />
-                    )}
-                    <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
-                      <MaterialCommunityIcons
-                        name={
-                          downloadStates[trip.id]
-                            ? "download-circle"
-                            : "download-circle-outline"
-                        }
-                        size={30}
-                        color="#0883AA"
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => toggleBookmark(trip.id)}>
-                      <FontAwesome
-                        name={trip.bookmarked ? "bookmark" : "bookmark-o"}
-                        size={30}
-                        color="#0883AA"
-                      />
-                    </TouchableOpacity>
+                      <Text className="text-gray-600">No Image</Text>
+                    </View>
+                  )}
+                  <View className="flex-row items-center justify-between p-3">
+                    <View>
+                      <Text
+                        className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
+                      >
+                        {trip.tripName}
+                      </Text>
+                      <Text
+                        className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                      >
+                        {new Date(trip.startDate.toDate()).toDateString()},{" "}
+                        {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
+                      </Text>
+                      <Text
+                        className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                      >
+                        {new Date(trip.endDate.toDate()).toDateString()},{" "}
+                        {new Date(trip.endDate.toDate()).toLocaleTimeString()}
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center gap-4">
+                      {trip.vehicle === "Car" && (
+                        <FontAwesome5 name="car-side" size={24} color="#0883AA" />
+                      )}
+                      {trip.vehicle === "Motorcycle" && (
+                        <FontAwesome6
+                          name="motorcycle"
+                          size={24}
+                          color="#0883AA"
+                        />
+                      )}
+                      {trip.vehicle === "Bicycle" && (
+                        <MaterialCommunityIcons
+                          name="bicycle-basket"
+                          size={30}
+                          color="#0883AA"
+                        />
+                      )}
+                      <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
+                        <MaterialCommunityIcons
+                          name={
+                            downloadStates[trip.id]
+                              ? "download-circle"
+                              : "download-circle-outline"
+                          }
+                          size={30}
+                          color="#0883AA"
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => toggleBookmark(trip.id)}>
+                        <FontAwesome
+                          name={trip.bookmarked ? "bookmark" : "bookmark-o"}
+                          size={30}
+                          color="#0883AA"
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
-        {selectedTab === "past" && (
-          <View className="pb-16">
-            {pastTrips.map((trip) => (
-              <TouchableOpacity
-                key={trip.id}
-                className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
-                onPress={() => goToList(trip.id)}
-                onLongPress={() => confirmDeleteTrip(trip.id)}
-              >
-                {trip.image ? (
-                  <Image
-                    source={{ uri: trip.image }}
-                    className="w-full h-32 rounded-t-xl"
-                  />
-                ) : (
-                  <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
-                    <MaterialIcons
-                      name="image-not-supported"
-                      size={24}
-                      color="black"
+          {selectedTab === "past" && (
+            <View className="pb-16">
+              {pastTrips.map((trip) => (
+                <TouchableOpacity
+                  key={trip.id}
+                  className={`rounded-xl ${darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"} mb-4`}
+                  onPress={() => goToList(trip.id)}
+                  onLongPress={() => confirmDeleteTrip(trip.id)}
+                >
+                  {trip.image ? (
+                    <Image
+                      source={{ uri: trip.image }}
+                      className="w-full h-32 rounded-t-xl"
                     />
-                    <Text className="text-gray-600">No Image</Text>
+                  ) : (
+                    <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
+                      <MaterialIcons
+                        name="image-not-supported"
+                        size={24}
+                        color="black"
+                      />
+                      <Text className="text-gray-600">No Image</Text>
+                    </View>
+                  )}
+                  <View className="flex-row items-center justify-between p-3">
+                    <View>
+                      <Text
+                        className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
+                      >
+                        {trip.tripName}
+                      </Text>
+                      <Text
+                        className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                      >
+                        {new Date(trip.startDate.toDate()).toDateString()},{" "}
+                        {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
+                      </Text>
+                      <Text
+                        className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
+                      >
+                        {new Date(trip.endDate.toDate()).toDateString()},{" "}
+                        {new Date(trip.endDate.toDate()).toLocaleTimeString()}
+                      </Text>
+                    </View>
                   </View>
-                )}
-                <View className="flex-row items-center justify-between p-3">
-                  <View>
-                    <Text
-                      className={`text-lg font-sbold ${darkMode ? "text-white" : "text-black"}`}
-                    >
-                      {trip.tripName}
-                    </Text>
-                    <Text
-                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                    >
-                      {new Date(trip.startDate.toDate()).toDateString()},{" "}
-                      {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
-                    </Text>
-                    <Text
-                      className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
-                    >
-                      {new Date(trip.endDate.toDate()).toDateString()},{" "}
-                      {new Date(trip.endDate.toDate()).toLocaleTimeString()}
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-      </ScrollView>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </SafeAreaView>
 
       {isClick && (
         <View className="absolute right-0 p-2 bottom-20">

@@ -68,7 +68,7 @@ const Events = () => {
           const tripData = doc.data();
           const tripId = doc.id;
 
-          const eventEndDate = new Date(tripData.endDate._seconds * 1000); // Use exact end time
+          const eventEndDate = new Date(tripData.endDate._seconds * 1000);
 
           const { firstPlace, lastPlace } =
             await fetchFirstAndLastPlace(tripId);
@@ -77,14 +77,14 @@ const Events = () => {
             id: tripId,
             ...tripData,
             startDate: formatDate(tripData.startDate),
-            endDate: formatDate(tripData.endDate), // Display exact end time
+            endDate: formatDate(tripData.endDate),
             image: tripData.image ? { uri: tripData.image } : null,
             profiles: Array.isArray(tripData.profiles)
               ? tripData.profiles.map((profile) => ({ uri: profile }))
               : [],
             firstPlace,
             lastPlace,
-            isPast: currentDate >= eventEndDate, // Check if the event has ended
+            isPast: currentDate >= eventEndDate,
           };
         })
       );
