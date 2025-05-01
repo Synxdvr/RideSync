@@ -279,6 +279,14 @@ const EventDetails = () => {
           >
             Last Place: {eventData.lastPlace}
           </Text>
+          <Text
+            className={`mt-4 font-sregular ${
+              darkMode ? "text-darkmode-lightred" : "text-red-500"
+            }`}
+          >
+            Note: You cannot join this event starting 1 hour before its
+            scheduled start time.
+          </Text>
         </View>
         <View className="items-center mt-4 h-28">
           <View className="w-[87%] border-2 border-primary rounded-lg overflow-hidden">
