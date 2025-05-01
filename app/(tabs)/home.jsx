@@ -13,6 +13,7 @@ import {
   RefreshControl,
   StatusBar,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import images from "../../constants/images";
@@ -23,6 +24,7 @@ import { DarkModeContext } from "../../context/Darkmode";
 import animations from "../../constants/animations";
 import LottieView from "lottie-react-native";
 import InternetConnectionChecker from "../../components/InternetConnectionChecker";
+import * as Location from "expo-location";
 
 const { width, height } = Dimensions.get("window");
 
@@ -47,6 +49,7 @@ const Home = () => {
   const [lastVisible, setLastVisible] = useState(null);
   const [expandedPosts, setExpandedPosts] = useState({});
   const [loadingMore, setLoadingMore] = useState(false);
+  const [isLocationEnabled, setIsLocationEnabled] = useState(false);
   const scrollRef = useRef(null);
 
   const handleScroll = (event) => {
@@ -267,6 +270,41 @@ const Home = () => {
       ...prev,
       [postId]: !prev[postId],
     }));
+  };
+
+  const fetchLocationName = async () => {
+    try {
+      console.log("Requesting location permissions...");
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      console.log("Permission status:", status);
+      if (status !== "granted") {
+        setLocationError("Permission to access location was denied.");
+        return;
+      }
+
+      console.log("Fetching current position...");
+      const { coords } = await Location.getCurrentPositionAsync({});
+      console.log("Coordinates:", coords);
+
+      console.log("Performing reverse geocoding...");
+      const [place] = await Location.reverseGeocodeAsync({
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+      });
+      console.log("Reverse geocoding result:", place);
+
+      if (place && place.city && place.region) {
+        setLocation(`${place.city}, ${place.region}`);
+        if (location.trim()) {
+          setLocationError("");
+        }
+      } else {
+        setLocationError("Unable to fetch a valid location name.");
+      }
+    } catch (error) {
+      console.error("Error fetching location name:", error);
+      setLocationError("An error occurred while fetching location.");
+    }
   };
 
   if (loading) {
@@ -501,21 +539,28 @@ const Home = () => {
                     </View>
                   </View>
                 ))}
-                {posts.length >= 10 && lastVisible && posts.length % 10 === 0 && (
-                  <TouchableOpacity
-                    onPress={() => fetchPosts(sortOption, true)}
-                    className="mt-4 p-2 bg-primary rounded-lg"
-                    style={{ width: 150, height: 40, justifyContent: 'center', alignItems: 'center' }}
-                  >
-                    {loadingMore ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <Text className="text-white text-center font-sbold">
-                        Load More
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                )}
+                {posts.length >= 10 &&
+                  lastVisible &&
+                  posts.length % 10 === 0 && (
+                    <TouchableOpacity
+                      onPress={() => fetchPosts(sortOption, true)}
+                      className="mt-4 p-2 bg-primary rounded-lg"
+                      style={{
+                        width: 150,
+                        height: 40,
+                        justifyContent: "center",
+                        alignItems: "center",
+                      }}
+                    >
+                      {loadingMore ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <Text className="text-white text-center font-sbold">
+                          Load More
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  )}
               </View>
             </SafeAreaView>
           </ScrollView>
@@ -623,19 +668,30 @@ const Home = () => {
                   ) : null}
                 </View>
 
-                {/* Add Place */}
+                {/* Get Location */}
                 <View className="flex-row items-center justify-between mt-6">
-                  <View className="flex-row items-center w-1/2 p-2 border rounded-lg border-primary">
-                    <TextInput
-                      placeholder="Add place"
-                      maxLength={30}
-                      placeholderTextColor={darkMode ? "#CCE7F5" : "#A0AEC0"}
-                      onChangeText={handleLocationChange}
-                      className={`flex-1 h-5 text-base text-gray-700 font-sregular ${
-                        darkMode ? "text-white" : "text-gray-700"
-                      }`}
-                    />
-                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Alert.alert(
+                        "Post Location",
+                        "Enable to add a location to your posts.",
+                        [
+                          {
+                            text: "Cancel",
+                            onPress: () => console.log("Location not enabled"),
+                            style: "cancel",
+                          },
+                          {
+                            text: "Enable",
+                            onPress: fetchLocationName,
+                          },
+                        ]
+                      );
+                    }}
+                    className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
+                  >
+                    <Text className="text-white font-sbold">Get Location</Text>
+                  </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => {
                       createPost(
