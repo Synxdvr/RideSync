@@ -81,8 +81,20 @@ const Places = ({
       const responses = await Promise.all(promises);
       const allPlaces = responses.flatMap((response) => response.data.results);
 
+      // Improved filtering logic to ensure places are within the Philippines
+      const filteredPlaces = allPlaces.filter((place) => {
+        const address = place.formatted_address || "";
+        const plusCode = place.plus_code?.compound_code || "";
+        const region = place.plus_code?.global_code || "";
+        return (
+          address.toLowerCase().includes("philippines") ||
+          plusCode.toLowerCase().includes("philippines") ||
+          region.startsWith("7Q") // Example: Global codes for the Philippines start with "7Q"
+        );
+      });
+
       const uniquePlaces = Array.from(
-        new Map(allPlaces.map((place) => [place.place_id, place])).values()
+        new Map(filteredPlaces.map((place) => [place.place_id, place])).values()
       );
 
       const placesWithImages = uniquePlaces.map((place) => {
@@ -125,6 +137,7 @@ const Places = ({
 
   const clearSearch = () => {
     setSearchText("");
+    setExpandedCategories({}); // Reset the expanded categories
     fetchPlaces("Metro Manila");
   };
 
