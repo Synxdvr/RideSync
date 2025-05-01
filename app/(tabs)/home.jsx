@@ -13,7 +13,6 @@ import {
   RefreshControl,
   StatusBar,
   ActivityIndicator,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import images from "../../constants/images";
@@ -35,6 +34,7 @@ const Home = () => {
   const [sortOption, setSortOption] = useState("Newest");
   const [content, setContent] = useState("");
   const [location, setLocation] = useState("");
+  const [locationLoading, setLocationLoading] = useState(false); // Add state for location loading
   const [posts, setPosts] = useState([]);
   const [currentUser, setCurrentUser] = useState({
     firstName: "",
@@ -49,7 +49,6 @@ const Home = () => {
   const [lastVisible, setLastVisible] = useState(null);
   const [expandedPosts, setExpandedPosts] = useState({});
   const [loadingMore, setLoadingMore] = useState(false);
-  const [isLocationEnabled, setIsLocationEnabled] = useState(false);
   const scrollRef = useRef(null);
 
   const handleScroll = (event) => {
@@ -274,12 +273,32 @@ const Home = () => {
 
   const fetchLocationName = async () => {
     try {
+      setLocationLoading(true); // Start loading animation
       console.log("Requesting location permissions...");
       const { status } = await Location.requestForegroundPermissionsAsync();
       console.log("Permission status:", status);
       if (status !== "granted") {
         setLocationError("Permission to access location was denied.");
+        setLocation(""); // Reset location to trigger "Get Location" button
         return;
+      }
+
+      console.log("Checking if location services are enabled...");
+      const isLocationEnabled = await Location.hasServicesEnabledAsync();
+      if (!isLocationEnabled) {
+        setLocationError("Location services are turned off.");
+        setLocation(""); // Reset location to trigger "Get Location" button
+
+        try {
+          // Attempt to enable location services programmatically
+          await Location.enableNetworkProviderAsync();
+        } catch (error) {
+          console.error("Error enabling location services:", error);
+          setLocationError(
+            "Failed to enable location services automatically. Please enable them manually in your device settings."
+          );
+          return; // Exit early if enabling location services fails
+        }
       }
 
       console.log("Fetching current position...");
@@ -295,15 +314,17 @@ const Home = () => {
 
       if (place && place.city && place.region) {
         setLocation(`${place.city}, ${place.region}`);
-        if (location.trim()) {
-          setLocationError("");
-        }
+        setLocationError(""); // Clear any previous errors
       } else {
         setLocationError("Unable to fetch a valid location name.");
+        setLocation(""); // Reset location to trigger "Get Location" button
       }
     } catch (error) {
       console.error("Error fetching location name:", error);
       setLocationError("An error occurred while fetching location.");
+      setLocation(""); // Reset location to trigger "Get Location" button
+    } finally {
+      setLocationLoading(false); // Stop loading animation
     }
   };
 
@@ -670,28 +691,29 @@ const Home = () => {
 
                 {/* Get Location */}
                 <View className="flex-row items-center justify-between mt-6">
-                  <TouchableOpacity
-                    onPress={() => {
-                      Alert.alert(
-                        "Post Location",
-                        "Enable to add a location to your posts.",
-                        [
-                          {
-                            text: "Cancel",
-                            onPress: () => console.log("Location not enabled"),
-                            style: "cancel",
-                          },
-                          {
-                            text: "Enable",
-                            onPress: fetchLocationName,
-                          },
-                        ]
-                      );
-                    }}
-                    className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
-                  >
-                    <Text className="text-white font-sbold">Get Location</Text>
-                  </TouchableOpacity>
+                  {location ? (
+                    <Text
+                      className={`ml-4 text-sm font-sbold ${
+                        darkMode ? "text-darkmode-lightblue" : "text-gray-700"
+                      }`}
+                    >
+                      {location}
+                    </Text>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={fetchLocationName}
+                      className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
+                      disabled={locationLoading} // Disable button while loading
+                    >
+                      {locationLoading ? (
+                        <ActivityIndicator size="small" color="#fff" /> // Show loading animation
+                      ) : (
+                        <Text className="text-white font-sbold">
+                          Get Location
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  )}
                   <TouchableOpacity
                     onPress={() => {
                       createPost(
