@@ -55,29 +55,7 @@ const Plan = () => {
     }
   };
 
-  // const loadDownloadedTrips = async () => {
-  //   try {
-  //     const downloadedTrips = await AsyncStorage.getItem("downloadedTrips");
-  //     if (downloadedTrips) {
-  //       const parsedTrips = JSON.parse(downloadedTrips).map((trip) => ({
-  //         ...trip,
-  //         startDate: new Date(trip.startDate), // Correctly convert ISO string to Date
-  //         endDate: new Date(trip.endDate), // Assuming endDate follows the same pattern
-  //       }));
-  //       setTrips((prevTrips) => [...parsedTrips, ...prevTrips]);
-  //       const downloadStates = parsedTrips.reduce((acc, trip) => {
-  //         acc[trip.id] = true;
-  //         return acc;
-  //       }, {});
-  //       setDownloadStates(downloadStates);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error loading downloaded trips:", error);
-  //   }
-  // };
-
   useEffect(() => {
-    // loadDownloadedTrips();
     fetchTrips();
   }, []);
 
@@ -114,8 +92,8 @@ const Plan = () => {
 
   const ongoingTrips = trips
     .filter((trip) => {
-      const endDate = trip.endDate.toDate();
-      return currentDate <= endDate;
+      const endDate = trip.endDate.toDate(); // Use exact end time
+      return currentDate < endDate; // Check if the trip is still ongoing
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
@@ -126,8 +104,8 @@ const Plan = () => {
 
   const pastTrips = trips
     .filter((trip) => {
-      const endDate = trip.endDate.toDate();
-      return currentDate > endDate;
+      const endDate = trip.endDate.toDate(); // Use exact end time
+      return currentDate >= endDate; // Check if the trip has ended
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
