@@ -173,6 +173,32 @@ const Home = () => {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const checkLocationServices = async () => {
+      const isLocationEnabled = await Location.hasServicesEnabledAsync();
+      if (!isLocationEnabled) {
+        setLocationError("Location services are turned off.");
+        setLocation("");
+      } else {
+        setLocationError("");
+      }
+    };
+
+    const monitorLocationServices = async () => {
+      await checkLocationServices(); //
+
+      const intervalId = setInterval(async () => {
+        await checkLocationServices();
+      }, 5000);
+
+      return () => clearInterval(intervalId);
+    };
+
+    monitorLocationServices();
+
+    return () => {};
+  }, []);
+
   //new post
   const createPost = async (firstName, lastName, content, location) => {
     try {
