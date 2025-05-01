@@ -100,16 +100,17 @@ const EventDetails = () => {
           if (eventDoc.exists) {
             const data = eventDoc.data();
             if (data.isEvent) {
-              const eventStartDate = new Date(data.startDate.seconds * 1000); // Make sure this accesses your date format correctly
-              const eventStartDateOnly = new Date(
-                eventStartDate.getFullYear(),
-                eventStartDate.getMonth(),
-                eventStartDate.getDate()
-              );
+              const eventStartDate = new Date(data.startDate.seconds * 1000); // Ensure correct date format
               const currentDate = new Date();
-              if (currentDate > eventStartDateOnly) {
+
+              // Disable join button if the current time is within 1 hour of the event start time
+              const oneHourBeforeEvent = new Date(
+                eventStartDate.getTime() - 60 * 60 * 1000
+              );
+              if (currentDate >= oneHourBeforeEvent) {
                 setJoinEnabled(false);
               }
+
               // Fetch first and last places
               const daysSnapshot = await firestore()
                 .collection("trips")

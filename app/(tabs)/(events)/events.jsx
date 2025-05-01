@@ -37,6 +37,82 @@ const Events = () => {
     };
   }, []);
 
+  const fetchTrips = async () => {
+    const currentDate = new Date();
+    const userId = auth().currentUser?.uid;
+    if (!userId) {
+      console.error("User not authenticated");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const userDoc = await firestore().collection("users").doc(userId).get();
+      const userLikedEvents = userDoc.exists
+        ? userDoc.data().likedEvents || []
+        : [];
+      const likedEventsMap = userLikedEvents.reduce(
+        (acc, cur) => ({ ...acc, [cur]: true }),
+        {}
+      );
+
+      setLikedEvents(likedEventsMap);
+
+      const tripsCollection = await firestore()
+        .collection("trips")
+        .where("isEvent", "==", true)
+        .get();
+
+      const tripsData = await Promise.all(
+        tripsCollection.docs.map(async (doc) => {
+          const tripData = doc.data();
+          const tripId = doc.id;
+
+          // Parse end date and set it to 11:59:59 PM
+          const eventEndDate = new Date(tripData.endDate._seconds * 1000);
+
+          const { firstPlace, lastPlace } =
+            await fetchFirstAndLastPlace(tripId);
+
+          return {
+            id: tripId,
+            ...tripData,
+            startDate: formatDate(tripData.startDate),
+            endDate: formatDate(tripData.endDate),
+            image: tripData.image ? { uri: tripData.image } : null,
+            profiles: Array.isArray(tripData.profiles)
+              ? tripData.profiles.map((profile) => ({ uri: profile }))
+              : [],
+            firstPlace,
+            lastPlace,
+            isPast: currentDate > eventEndDate,
+          };
+        })
+      );
+
+      const sortedTripsData = sortEvents(tripsData, likedEventsMap);
+      setEventList(sortedTripsData);
+    } catch (error) {
+      console.error("Error fetching Trips from Firestore:", error.message);
+    }
+  };
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    await fetchTrips();
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  }, [loadData]);
+
   const toggleLike = async (eventId) => {
     const userId = auth().currentUser?.uid;
     if (!userId) {
@@ -129,66 +205,6 @@ const Events = () => {
     }
   };
 
-  const fetchTrips = async () => {
-    const currentDate = new Date();
-    const userId = auth().currentUser?.uid;
-    if (!userId) {
-      console.error("User not authenticated");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const userDoc = await firestore().collection("users").doc(userId).get();
-      const userLikedEvents = userDoc.exists
-        ? userDoc.data().likedEvents || []
-        : [];
-      const likedEventsMap = userLikedEvents.reduce(
-        (acc, cur) => ({ ...acc, [cur]: true }),
-        {}
-      );
-
-      setLikedEvents(likedEventsMap);
-
-      const tripsCollection = await firestore()
-        .collection("trips")
-        .where("isEvent", "==", true)
-        .get();
-
-      const tripsData = await Promise.all(
-        tripsCollection.docs.map(async (doc) => {
-          const tripData = doc.data();
-          const tripId = doc.id;
-
-          // Parse end date and set it to 11:59:59 PM
-          const eventEndDate = new Date(tripData.endDate._seconds * 1000);
-
-          const { firstPlace, lastPlace } =
-            await fetchFirstAndLastPlace(tripId);
-
-          return {
-            id: tripId,
-            ...tripData,
-            startDate: formatDate(tripData.startDate),
-            endDate: formatDate(tripData.endDate),
-            image: tripData.image ? { uri: tripData.image } : null,
-            profiles: Array.isArray(tripData.profiles)
-              ? tripData.profiles.map((profile) => ({ uri: profile }))
-              : [],
-            firstPlace,
-            lastPlace,
-            isPast: currentDate > eventEndDate,
-          };
-        })
-      );
-
-      mergedTripsData = sortEvents(tripsData, likedEventsMap);
-      setEventList(mergedTripsData);
-    } catch (error) {
-      console.error("Error fetching Trips from Firestore:", error.message);
-    }
-  };
-
   const sortEvents = (events, likedEvents) => {
     return [...events].sort((a, b) => {
       const aLiked = likedEvents[a.id] ? 1 : 0;
@@ -196,22 +212,6 @@ const Events = () => {
       return bLiked - aLiked || new Date(a.startDate) - new Date(b.startDate);
     });
   };
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    await fetchTrips();
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await loadData();
-    setRefreshing(false);
-  }, [loadData]);
 
   const upcomingEvents = eventList.filter((event) => !event.isPast);
   const pastEvents = eventList.filter((event) => event.isPast);
