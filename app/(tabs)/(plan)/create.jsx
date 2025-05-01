@@ -143,6 +143,15 @@ const Create = () => {
         "End Date must not be more than 7 days after the Start Date.";
     }
 
+    // Check if the event is more than 1 hour in the past
+    if (isEvent) {
+      const currentTime = new Date();
+      const oneHourAgo = new Date(currentTime.getTime() - 60 * 60 * 1000);
+      if (startDate < oneHourAgo) {
+        errors.startDate = "Event cannot start more than 1 hour in the past.";
+      }
+    }
+
     if (isEvent && !description.trim()) {
       errors.description = "Description is required for events.";
     }
@@ -189,11 +198,11 @@ const Create = () => {
     const tripData = {
       tripName,
       startDate: startDate.toISOString(),
-      endDate: adjustedEndDate.toISOString(), // Use adjusted end date
+      endDate: adjustedEndDate.toISOString(),
       isEvent,
       description: isEvent ? description : "",
       image: imageUrl,
-      vehicle: selectedOption, // Add vehicle field
+      vehicle: selectedOption,
       createdAt: firestore.FieldValue.serverTimestamp(),
     };
 
@@ -354,6 +363,11 @@ const Create = () => {
             display="default"
             onChange={onStartTimeChange}
           />
+        )}
+
+        {/* Display error for startDate if applicable */}
+        {errors.startDate && (
+          <Text className="text-red-500 text-xs mb-4">{errors.startDate}</Text>
         )}
 
         {/* End Date Input */}
