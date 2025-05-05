@@ -92,6 +92,31 @@ const EventDetails = () => {
     },
   });
 
+  const fetchCoordinates = async (placeName, placeAddress) => {
+    const apiKey = "AIzaSyDEtkGrhMIGQ8e5ZA-XzamXV-mKH6_HFbs";
+    const query = encodeURIComponent(placeName || placeAddress);
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${query}&key=${apiKey}`;
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.results && data.results.length > 0) {
+        const location = data.results[0].geometry.location;
+        return {
+          latitude: location.lat,
+          longitude: location.lng,
+        };
+      } else {
+        console.error("No results found for geocoding query:", query);
+      }
+    } catch (error) {
+      console.error("Error fetching coordinates from Google Maps API:", error);
+    }
+
+    return null;
+  };
+
   useEffect(() => {
     if (id) {
       const fetchEventDetails = async () => {
@@ -100,10 +125,9 @@ const EventDetails = () => {
           if (eventDoc.exists) {
             const data = eventDoc.data();
             if (data.isEvent) {
-              const eventStartDate = new Date(data.startDate.seconds * 1000); // Ensure correct date format
+              const eventStartDate = new Date(data.startDate.seconds * 1000);
               const currentDate = new Date();
 
-              // Disable join button if the current time is within 1 hour of the event start time
               const oneHourBeforeEvent = new Date(
                 eventStartDate.getTime() - 60 * 60 * 1000
               );
@@ -111,7 +135,6 @@ const EventDetails = () => {
                 setJoinEnabled(false);
               }
 
-              // Fetch first and last places
               const daysSnapshot = await firestore()
                 .collection("trips")
                 .doc(id)
@@ -121,6 +144,7 @@ const EventDetails = () => {
 
               let firstPlace = "No places found on Day 1";
               let lastPlace = "No places found on the last day";
+              let firstPlaceLocation = null;
 
               if (!daysSnapshot.empty) {
                 const firstDayDoc = daysSnapshot.docs[0];
@@ -133,10 +157,33 @@ const EventDetails = () => {
                   .orderBy("createdAt", "asc")
                   .limit(1)
                   .get();
-                firstPlace =
-                  firstAttractionSnapshot.docs.length > 0
-                    ? firstAttractionSnapshot.docs[0].data().placeName
-                    : "No places found on Day 1";
+
+                if (firstAttractionSnapshot.docs.length > 0) {
+                  const firstAttraction =
+                    firstAttractionSnapshot.docs[0].data();
+                  firstPlace = firstAttraction.placeName;
+
+                  // Check if latitude and longitude exist and are valid
+                  if (
+                    firstAttraction.latitude !== undefined &&
+                    firstAttraction.longitude !== undefined &&
+                    !isNaN(parseFloat(firstAttraction.latitude)) &&
+                    !isNaN(parseFloat(firstAttraction.longitude))
+                  ) {
+                    firstPlaceLocation = {
+                      latitude: parseFloat(firstAttraction.latitude),
+                      longitude: parseFloat(firstAttraction.longitude),
+                    };
+                  } else {
+                    console.warn(
+                      "Missing latitude/longitude for the first place. Attempting to fetch from Google Maps API."
+                    );
+                    firstPlaceLocation = await fetchCoordinates(
+                      firstAttraction.placeName,
+                      firstAttraction.placeAddress
+                    );
+                  }
+                }
 
                 const lastDayDoc =
                   daysSnapshot.docs[daysSnapshot.docs.length - 1];
@@ -162,9 +209,9 @@ const EventDetails = () => {
                 firstPlace,
                 lastPlace,
                 groupChatId: data.groupChatId,
-                location: data.location || {
-                  latitude: 0,
-                  longitude: 0,
+                location: firstPlaceLocation || {
+                  latitude: 14.5995, // Default to Manila, Philippines
+                  longitude: 120.9842,
                   latitudeDelta: 0.05,
                   longitudeDelta: 0.05,
                 },
@@ -295,10 +342,21 @@ const EventDetails = () => {
               initialRegion={{
                 latitude: eventData.location.latitude,
                 longitude: eventData.location.longitude,
-                latitudeDelta: eventData.location.latitudeDelta || 0.05,
-                longitudeDelta: eventData.location.longitudeDelta || 0.05,
+                latitudeDelta: 0.01,
+                longitudeDelta: 0.01,
               }}
-            />
+            >
+              {eventData.location.latitude !== 0 &&
+                eventData.location.longitude !== 0 && (
+                  <Marker
+                    coordinate={{
+                      latitude: eventData.location.latitude,
+                      longitude: eventData.location.longitude,
+                    }}
+                    title={eventData.firstPlace}
+                  />
+                )}
+            </MapView>
           </View>
         </View>
         <View className="flex-row justify-around mx-2 mt-10">
