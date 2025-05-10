@@ -58,8 +58,14 @@ const signup = () => {
     let hasError = false;
 
     // Validate First Name
+    const namePattern = /^[A-Za-z\s]+$/; // Only letters and spaces allowed
     if (!firstName) {
       setFirstNameError("First Name is required.");
+      hasError = true;
+    } else if (!namePattern.test(firstName)) {
+      setFirstNameError(
+        "First Name cannot contain numbers or special characters."
+      );
       hasError = true;
     } else if (firstName.length > 50) {
       setFirstNameError("First Name cannot exceed 50 characters.");
@@ -69,6 +75,11 @@ const signup = () => {
     // Validate Last Name
     if (!lastName) {
       setLastNameError("Last Name is required.");
+      hasError = true;
+    } else if (!namePattern.test(lastName)) {
+      setLastNameError(
+        "Last Name cannot contain numbers or special characters."
+      );
       hasError = true;
     } else if (lastName.length > 50) {
       setLastNameError("Last Name cannot exceed 50 characters.");
@@ -88,18 +99,15 @@ const signup = () => {
     }
 
     // Validate Phone Number
+    const phoneNumberPattern = /^\+63[89]\d{9}$/; // Philippines phone number format
     if (!formattedPhoneNumber) {
-      setPhoneNumberError("Phone number is required or Invalid Phone Number.");
+      setPhoneNumberError("Phone number is required.");
       hasError = true;
-    } else {
-      // Validate the phone number including the country code prefix
-      const phoneNumberPattern = /^\+63[89]\d{9}$/;
-      if (!phoneNumberPattern.test(formattedPhoneNumber)) {
-        setPhoneNumberError(
-          "Phone number should start with +638 or +639 and be 13 digits long including the country code."
-        );
-        hasError = true;
-      }
+    } else if (!phoneNumberPattern.test(formattedPhoneNumber)) {
+      setPhoneNumberError(
+        "Phone number should start with +638 or +639 and be 13 digits long including the country code."
+      );
+      hasError = true;
     }
 
     // Validate Password
@@ -131,11 +139,12 @@ const signup = () => {
       hasError = true;
     }
 
+    // Validate Terms and Conditions
     if (!isChecked) {
       setSignupError(
         "You must agree to the Terms of Service and Privacy Policy."
       );
-      return;
+      hasError = true;
     }
 
     if (hasError) return; // Stop if there are validation errors
@@ -236,7 +245,21 @@ const signup = () => {
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="First Name"
               value={firstName}
-              onChangeText={setFirstName}
+              onChangeText={(text) => {
+                setFirstName(text);
+                const namePattern = /^[A-Za-z\s]+$/;
+                if (!text) {
+                  setFirstNameError("First Name is required.");
+                } else if (!namePattern.test(text)) {
+                  setFirstNameError(
+                    "First Name cannot contain numbers or special characters."
+                  );
+                } else if (text.length > 50) {
+                  setFirstNameError("First Name cannot exceed 50 characters.");
+                } else {
+                  setFirstNameError(""); // Clear error if valid
+                }
+              }}
               maxLength={50}
             />
             {firstNameError && (
@@ -246,7 +269,21 @@ const signup = () => {
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Last Name"
               value={lastName}
-              onChangeText={setLastName}
+              onChangeText={(text) => {
+                setLastName(text);
+                const namePattern = /^[A-Za-z\s]+$/;
+                if (!text) {
+                  setLastNameError("Last Name is required.");
+                } else if (!namePattern.test(text)) {
+                  setLastNameError(
+                    "Last Name cannot contain numbers or special characters."
+                  );
+                } else if (text.length > 50) {
+                  setLastNameError("Last Name cannot exceed 50 characters.");
+                } else {
+                  setLastNameError(""); // Clear error if valid
+                }
+              }}
               maxLength={50}
             />
             {lastNameError && (
@@ -256,14 +293,39 @@ const signup = () => {
               className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
               placeholder="Email"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (!text) {
+                  setEmailError("Email is required.");
+                } else if (!/\S+@\S+\.\S+/.test(text)) {
+                  setEmailError("Invalid email format.");
+                } else if (text.length > 100) {
+                  setEmailError("Email cannot exceed 100 characters.");
+                } else {
+                  setEmailError(""); // Clear error if valid
+                }
+              }}
               keyboardType="email-address"
               maxLength={100}
             />
             {emailError && (
               <Text className="text-xs text-red-500">{emailError}</Text>
             )}
-            <PhilippinesPhoneInput onPhoneChange={setFormattedPhoneNumber} />
+            <PhilippinesPhoneInput
+              onPhoneChange={(phone) => {
+                setFormattedPhoneNumber(phone);
+                const phoneNumberPattern = /^\+63[89]\d{9}$/;
+                if (!phone) {
+                  setPhoneNumberError("Phone number is required.");
+                } else if (!phoneNumberPattern.test(phone)) {
+                  setPhoneNumberError(
+                    "Invalid phone number. Use 10 digits starting with 8 or 9."
+                  );
+                } else {
+                  setPhoneNumberError(""); // Clear error if valid
+                }
+              }}
+            />
             {phoneNumberError && (
               <Text className="text-xs text-red-500">{phoneNumberError}</Text>
             )}
@@ -281,9 +343,10 @@ const signup = () => {
             >
               <Picker
                 selectedValue={transportMode}
-                onValueChange={(itemValue, itemIndex) =>
-                  setTransportMode(itemValue)
-                }
+                onValueChange={(itemValue) => {
+                  setTransportMode(itemValue);
+                  if (itemValue) setTransportModeError(""); // Clear error if input is valid
+                }}
                 style={{
                   width: "100%",
                   height: "100%", // Ensures the Picker fills the container
@@ -311,7 +374,20 @@ const signup = () => {
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
                 placeholder="Password"
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  const passwordRegex =
+                    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                  if (!text) {
+                    setPasswordError("Password is required.");
+                  } else if (!passwordRegex.test(text)) {
+                    setPasswordError(
+                      "Password must be at least 8 characters long, with one uppercase, one lowercase, one digit, and one special character."
+                    );
+                  } else {
+                    setPasswordError(""); // Clear error if valid
+                  }
+                }}
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity
@@ -335,7 +411,14 @@ const signup = () => {
                 className="w-full h-[50px] border border-secondary rounded-lg px-4 py-2 my-2 text-base font-smedium"
                 placeholder="Confirm Password"
                 value={confirmPassword}
-                onChangeText={setConfirmPassword}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  if (text !== password) {
+                    setConfirmPasswordError("Passwords do not match.");
+                  } else {
+                    setConfirmPasswordError(""); // Clear error if valid
+                  }
+                }}
                 secureTextEntry={!showConfirmPassword}
               />
               <TouchableOpacity

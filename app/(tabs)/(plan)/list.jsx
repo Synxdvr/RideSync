@@ -13,6 +13,8 @@ import { DarkModeContext } from "../../../context/Darkmode";
 import firestore from "@react-native-firebase/firestore";
 import { useRoute } from "@react-navigation/native";
 import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import NetInfo from "@react-native-community/netinfo";
 
 const List = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -29,33 +31,51 @@ const List = () => {
 
   const fetchLocations = async () => {
     try {
-      const daysSnapshot = await firestore()
-        .collection("trips")
-        .doc(tripId)
-        .collection("days")
-        .orderBy("dayNumber")
-        .get();
-
-      const locationsData = [];
-      for (const dayDoc of daysSnapshot.docs) {
-        const dayData = dayDoc.data();
-        const attractionsSnapshot = await dayDoc.ref
-          .collection("attractions")
+      const netInfo = await NetInfo.fetch();
+      if (!netInfo.isConnected) {
+        // Load offline trip details from AsyncStorage
+        const offlineTrips =
+          JSON.parse(await AsyncStorage.getItem("offlineTrips")) || {};
+        const offlineTrip = offlineTrips[tripId];
+        if (offlineTrip) {
+          const updatedDays = offlineTrip.days.map((day) => ({
+            ...day,
+            dayDate: day.dayDate ? new Date(day.dayDate) : null, // Ensure dayDate is a Date object
+          }));
+          setLocations(updatedDays);
+        } else {
+          console.warn("Trip not found in offline storage.");
+        }
+      } else {
+        // Fetch trip details from Firestore
+        const daysSnapshot = await firestore()
+          .collection("trips")
+          .doc(tripId)
+          .collection("days")
+          .orderBy("dayNumber")
           .get();
 
-        const attractions = attractionsSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        const locationsData = [];
+        for (const dayDoc of daysSnapshot.docs) {
+          const dayData = dayDoc.data();
+          const attractionsSnapshot = await dayDoc.ref
+            .collection("attractions")
+            .get();
 
-        locationsData.push({
-          dayId: dayDoc.id,
-          dayDate: dayData.dayDate?.toDate(),
-          dayNumber: dayData.dayNumber,
-          attractions,
-        });
+          const attractions = attractionsSnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+
+          locationsData.push({
+            dayId: dayDoc.id,
+            dayDate: dayData.dayDate?.toDate() || null, // Ensure dayDate is a Date object or null
+            dayNumber: dayData.dayNumber,
+            attractions,
+          });
+        }
+        setLocations(locationsData);
       }
-      setLocations(locationsData);
     } catch (error) {
       console.error("Error fetching locations:", error);
     } finally {
@@ -97,7 +117,8 @@ const List = () => {
               darkMode ? "text-gray-400" : "text-gray-600"
             }`}
           >
-            {day.dayDate ? day.dayDate.toDateString() : "No Date"}
+            {day.dayDate ? day.dayDate.toDateString() : "No Date"}{" "}
+            {/* Handle missing dayDate */}
           </Text>
         </TouchableOpacity>
       ))}
@@ -136,11 +157,15 @@ const List = () => {
         </View>
         {/* Attraction card */}
         <View className="rounded-lg overflow-hidden shadow-md flex-1">
-          {attraction.placeImage && (
+          {attraction.placeImage ? (
             <Image
               source={{ uri: attraction.placeImage }}
               className="w-full h-40"
             />
+          ) : (
+            <View className="items-center justify-center w-full h-40 bg-gray-300">
+              <Text className="text-gray-600">No Image</Text>
+            </View>
           )}
           <View
             className={`p-4 ${darkMode ? "bg-darkmode-lightgray" : "bg-white"}`}

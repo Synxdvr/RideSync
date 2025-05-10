@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
+  Alert,
 } from "react-native";
 import firestore from "@react-native-firebase/firestore";
 import { DarkModeContext } from "../../../context/Darkmode";
@@ -21,6 +22,7 @@ import DeleteModal from "../../../components/DeleteModal";
 import OfflineConfirm from "../../../components/OfflineConfirm";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import NetInfo from "@react-native-community/netinfo";
 
 const Plan = () => {
   const { darkMode } = useContext(DarkModeContext);
@@ -29,6 +31,7 @@ const Plan = () => {
   const [downloadStates, setDownloadStates] = useState({});
   const [bookmarkStates, setBookmarkStates] = useState({});
   const [isClick, setIsClick] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
   const router = useRouter();
   const userId = auth().currentUser.uid;
   const [refreshing, setRefreshing] = useState(false);
@@ -38,18 +41,43 @@ const Plan = () => {
   const [offlineTripName, setOfflineTripName] = useState("");
   const navigation = useNavigation();
 
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const fetchTrips = async () => {
     try {
-      const tripsSnapshot = await firestore()
-        .collection("trips")
-        .where("userId", "==", userId)
-        .get();
-      const tripsData = tripsSnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-
-      setTrips(tripsData);
+      const netInfo = await NetInfo.fetch();
+      if (!netInfo.isConnected) {
+        // Load offline trips from AsyncStorage
+        const offlineTrips =
+          JSON.parse(await AsyncStorage.getItem("offlineTrips")) || {};
+        const tripsArray = Object.values(offlineTrips).map((trip) => ({
+          ...trip,
+          startDate: trip.startDate ? new Date(trip.startDate) : null, // Ensure startDate is a Date object
+          endDate: trip.endDate ? new Date(trip.endDate) : null, // Ensure endDate is a Date object
+        }));
+        setTrips(tripsArray);
+      } else {
+        // Fetch trips from Firestore
+        const tripsSnapshot = await firestore()
+          .collection("trips")
+          .where("userId", "==", userId)
+          .get();
+        const tripsData = tripsSnapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            startDate: data.startDate?.toDate() || null, // Ensure startDate is a Date object or null
+            endDate: data.endDate?.toDate() || null, // Ensure endDate is a Date object or null
+          };
+        });
+        setTrips(tripsData);
+      }
     } catch (error) {
       console.error("Error fetching trips:", error);
     }
@@ -59,11 +87,76 @@ const Plan = () => {
     fetchTrips();
   }, []);
 
-  const toggleDownload = (tripId) => {
-    setDownloadStates((prevState) => ({
-      ...prevState,
-      [tripId]: !prevState[tripId],
-    }));
+  const toggleDownload = async (tripId) => {
+    const currentTrip = trips.find((trip) => trip.id === tripId);
+    const newDownloadState = !downloadStates[tripId];
+
+    try {
+      const netInfo = await NetInfo.fetch();
+      if (!netInfo.isConnected && newDownloadState) {
+        // Show alert if trying to save offline while offline
+        Alert.alert(
+          "No Internet Connection",
+          "You need an internet connection to save trips offline."
+        );
+        return;
+      }
+
+      if (newDownloadState) {
+        // Fetch trip details (days and attractions) from Firestore
+        const daysSnapshot = await firestore()
+          .collection("trips")
+          .doc(tripId)
+          .collection("days")
+          .orderBy("dayNumber")
+          .get();
+
+        const daysData = [];
+        for (const dayDoc of daysSnapshot.docs) {
+          const dayData = dayDoc.data();
+          const attractionsSnapshot = await dayDoc.ref
+            .collection("attractions")
+            .get();
+
+          const attractions = attractionsSnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+
+          daysData.push({
+            dayId: dayDoc.id,
+            dayDate: dayData.dayDate?.toDate(),
+            dayNumber: dayData.dayNumber,
+            attractions,
+          });
+        }
+
+        // Save trip with its details to AsyncStorage
+        const offlineTrips =
+          JSON.parse(await AsyncStorage.getItem("offlineTrips")) || {};
+        offlineTrips[tripId] = { ...currentTrip, days: daysData };
+        await AsyncStorage.setItem(
+          "offlineTrips",
+          JSON.stringify(offlineTrips)
+        );
+      } else {
+        // Remove trip from AsyncStorage
+        const offlineTrips =
+          JSON.parse(await AsyncStorage.getItem("offlineTrips")) || {};
+        delete offlineTrips[tripId];
+        await AsyncStorage.setItem(
+          "offlineTrips",
+          JSON.stringify(offlineTrips)
+        );
+      }
+
+      setDownloadStates((prevState) => ({
+        ...prevState,
+        [tripId]: newDownloadState,
+      }));
+    } catch (error) {
+      console.error("Error toggling offline state:", error);
+    }
   };
 
   const toggleBookmark = async (tripId) => {
@@ -92,24 +185,24 @@ const Plan = () => {
 
   const ongoingTrips = trips
     .filter((trip) => {
-      const endDate = trip.endDate.toDate(); // Use exact end time
-      return currentDate < endDate; // Check if the trip is still ongoing
+      const endDate = trip.endDate; // Already converted to Date
+      return endDate && currentDate < endDate; // Check if the trip is still ongoing
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
-        return new Date(a.startDate.toDate()) - new Date(b.startDate.toDate());
+        return new Date(a.startDate) - new Date(b.startDate);
       }
       return a.bookmarked ? -1 : 1;
     });
 
   const pastTrips = trips
     .filter((trip) => {
-      const endDate = trip.endDate.toDate(); // Use exact end time
-      return currentDate >= endDate; // Check if the trip has ended
+      const endDate = trip.endDate; // Already converted to Date
+      return endDate && currentDate >= endDate; // Check if the trip has ended
     })
     .sort((a, b) => {
       if (a.bookmarked === b.bookmarked) {
-        return new Date(a.startDate.toDate()) - new Date(b.startDate.toDate());
+        return new Date(a.startDate) - new Date(b.startDate);
       }
       return a.bookmarked ? -1 : 1;
     });
@@ -175,9 +268,59 @@ const Plan = () => {
     setRefreshing(false); // End refreshing
   };
 
+  const renderImage = (trip) => {
+    const isSavedOffline = downloadStates[trip.id];
+
+    if (!isConnected && !isSavedOffline) {
+      // Show "No Connection" if offline and trip is not saved offline
+      return (
+        <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
+          <Text className="text-gray-600">No Connection</Text>
+        </View>
+      );
+    }
+
+    if (trip.image) {
+      // Show the trip image
+      return (
+        <Image
+          source={{ uri: trip.image }}
+          className="w-full h-32 rounded-t-xl"
+        />
+      );
+    }
+
+    // Show "No Image" if no image is available
+    return (
+      <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
+        <MaterialIcons name="image-not-supported" size={24} color="black" />
+        <Text className="text-gray-600">No Image</Text>
+      </View>
+    );
+  };
+
+  const renderDownloadButton = (tripId) => {
+    const isSavedOffline = downloadStates[tripId];
+
+    return (
+      <TouchableOpacity
+        onPress={() => toggleDownload(tripId)}
+        disabled={!isConnected && isSavedOffline} // Disable if offline and already saved
+      >
+        <MaterialCommunityIcons
+          name={isSavedOffline ? "download-circle" : "download-circle-outline"}
+          size={30}
+          color={!isConnected && isSavedOffline ? "gray" : "#0883AA"} // Gray out if disabled
+        />
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View className="flex-1">
-      <SafeAreaView className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}>
+      <SafeAreaView
+        className={`flex-1 ${darkMode ? "bg-darkmode" : "bg-white"}`}
+      >
         <View className="flex-row mx-6 mt-5 mb-4">
           <TouchableOpacity
             className={`flex-1 items-center py-4 rounded-l-xl ${
@@ -245,21 +388,7 @@ const Plan = () => {
                   onPress={() => goToList(trip.id)}
                   onLongPress={() => confirmDeleteTrip(trip.id)}
                 >
-                  {trip.image ? (
-                    <Image
-                      source={{ uri: trip.image }}
-                      className="w-full h-32 rounded-t-xl"
-                    />
-                  ) : (
-                    <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
-                      <MaterialIcons
-                        name="image-not-supported"
-                        size={24}
-                        color="black"
-                      />
-                      <Text className="text-gray-600">No Image</Text>
-                    </View>
-                  )}
+                  {renderImage(trip)}
                   <View className="flex-row items-center justify-between p-3">
                     <View>
                       <Text
@@ -270,19 +399,23 @@ const Plan = () => {
                       <Text
                         className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
                       >
-                        {new Date(trip.startDate.toDate()).toDateString()},{" "}
-                        {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
+                        {trip.startDate?.toDateString()},{" "}
+                        {trip.startDate?.toLocaleTimeString()} -
                       </Text>
                       <Text
                         className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
                       >
-                        {new Date(trip.endDate.toDate()).toDateString()},{" "}
-                        {new Date(trip.endDate.toDate()).toLocaleTimeString()}
+                        {trip.endDate?.toDateString()},{" "}
+                        {trip.endDate?.toLocaleTimeString()}
                       </Text>
                     </View>
                     <View className="flex-row items-center gap-4">
                       {trip.vehicle === "Car" && (
-                        <FontAwesome5 name="car-side" size={24} color="#0883AA" />
+                        <FontAwesome5
+                          name="car-side"
+                          size={24}
+                          color="#0883AA"
+                        />
                       )}
                       {trip.vehicle === "Motorcycle" && (
                         <FontAwesome6
@@ -298,17 +431,7 @@ const Plan = () => {
                           color="#0883AA"
                         />
                       )}
-                      <TouchableOpacity onPress={() => toggleDownload(trip.id)}>
-                        <MaterialCommunityIcons
-                          name={
-                            downloadStates[trip.id]
-                              ? "download-circle"
-                              : "download-circle-outline"
-                          }
-                          size={30}
-                          color="#0883AA"
-                        />
-                      </TouchableOpacity>
+                      {renderDownloadButton(trip.id)}
                       <TouchableOpacity onPress={() => toggleBookmark(trip.id)}>
                         <FontAwesome
                           name={trip.bookmarked ? "bookmark" : "bookmark-o"}
@@ -332,21 +455,7 @@ const Plan = () => {
                   onPress={() => goToList(trip.id)}
                   onLongPress={() => confirmDeleteTrip(trip.id)}
                 >
-                  {trip.image ? (
-                    <Image
-                      source={{ uri: trip.image }}
-                      className="w-full h-32 rounded-t-xl"
-                    />
-                  ) : (
-                    <View className="items-center justify-center w-full h-32 bg-gray-300 rounded-t-xl">
-                      <MaterialIcons
-                        name="image-not-supported"
-                        size={24}
-                        color="black"
-                      />
-                      <Text className="text-gray-600">No Image</Text>
-                    </View>
-                  )}
+                  {renderImage(trip)}
                   <View className="flex-row items-center justify-between p-3">
                     <View>
                       <Text
@@ -357,14 +466,14 @@ const Plan = () => {
                       <Text
                         className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
                       >
-                        {new Date(trip.startDate.toDate()).toDateString()},{" "}
-                        {new Date(trip.startDate.toDate()).toLocaleTimeString()} -
+                        {trip.startDate?.toDateString()},{" "}
+                        {trip.startDate?.toLocaleTimeString()} -
                       </Text>
                       <Text
                         className={`font-smedium ${darkMode ? "text-gray-400" : "text-gray-600"}`}
                       >
-                        {new Date(trip.endDate.toDate()).toDateString()},{" "}
-                        {new Date(trip.endDate.toDate()).toLocaleTimeString()}
+                        {trip.endDate?.toDateString()},{" "}
+                        {trip.endDate?.toLocaleTimeString()}
                       </Text>
                     </View>
                   </View>
