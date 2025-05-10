@@ -302,10 +302,13 @@ const Places = ({
                         .map((place) => (
                           <View
                             key={place.place_id}
-                            className={`p-3 mr-4 rounded-lg shadow-lg w-50 ${
+                            className={`p-3 mr-4 rounded-lg shadow-lg ${
                               darkMode ? "bg-darkmode-lightgray" : "bg-gray-200"
                             }`}
-                            style={{ height: 275 }}
+                            style={{
+                              width: 200,
+                              height: 275,
+                            }}
                           >
                             <View className="w-full mb-3 overflow-hidden rounded-lg h-36">
                               <Image

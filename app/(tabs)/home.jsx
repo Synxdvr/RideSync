@@ -34,7 +34,7 @@ const Home = () => {
   const [sortOption, setSortOption] = useState("Newest");
   const [content, setContent] = useState("");
   const [location, setLocation] = useState("");
-  const [locationLoading, setLocationLoading] = useState(false); // Add state for location loading
+  const [locationLoading, setLocationLoading] = useState(false);
   const [posts, setPosts] = useState([]);
   const [currentUser, setCurrentUser] = useState({
     firstName: "",
@@ -299,13 +299,13 @@ const Home = () => {
 
   const fetchLocationName = async () => {
     try {
-      setLocationLoading(true); // Start loading animation
+      setLocationLoading(true);
       console.log("Requesting location permissions...");
       const { status } = await Location.requestForegroundPermissionsAsync();
       console.log("Permission status:", status);
       if (status !== "granted") {
         setLocationError("Permission to access location was denied.");
-        setLocation(""); // Reset location to trigger "Get Location" button
+        setLocation("");
         return;
       }
 
@@ -313,7 +313,7 @@ const Home = () => {
       const isLocationEnabled = await Location.hasServicesEnabledAsync();
       if (!isLocationEnabled) {
         setLocationError("Location services are turned off.");
-        setLocation(""); // Reset location to trigger "Get Location" button
+        setLocation("");
 
         try {
           // Attempt to enable location services programmatically
@@ -323,7 +323,7 @@ const Home = () => {
           setLocationError(
             "Failed to enable location services automatically. Please enable them manually in your device settings."
           );
-          return; // Exit early if enabling location services fails
+          return;
         }
       }
 
@@ -340,17 +340,17 @@ const Home = () => {
 
       if (place && place.city && place.region) {
         setLocation(`${place.city}, ${place.region}`);
-        setLocationError(""); // Clear any previous errors
+        setLocationError("");
       } else {
         setLocationError("Unable to fetch a valid location name.");
-        setLocation(""); // Reset location to trigger "Get Location" button
+        setLocation("");
       }
     } catch (error) {
       console.error("Error fetching location name:", error);
       setLocationError("An error occurred while fetching location.");
-      setLocation(""); // Reset location to trigger "Get Location" button
+      setLocation("");
     } finally {
-      setLocationLoading(false); // Stop loading animation
+      setLocationLoading(false);
     }
   };
 
@@ -652,7 +652,7 @@ const Home = () => {
               />
 
               <View
-                style={{ width: width * 0.9, height: height * 0.45 }}
+                style={{ width: width * 0.95, height: height * 0.55 }}
                 className={`p-6 rounded-lg shadow-lg ${
                   darkMode ? "bg-darkmode" : "bg-white"
                 }`}
@@ -689,7 +689,7 @@ const Home = () => {
                 </View>
 
                 {/* Post Content */}
-                <View className="w-full h-32 p-4 mt-4 border rounded-lg border-primary">
+                <View className="w-full h-40 p-4 mt-4 border rounded-lg border-primary">
                   <TextInput
                     placeholder="What's on your mind?"
                     maxLength={300}
@@ -708,12 +708,12 @@ const Home = () => {
                   >
                     {charCount} / 300 characters
                   </Text>
-                  {contentError ? (
-                    <Text className="text-red-500 text-xs mt-1">
-                      {contentError}
-                    </Text>
-                  ) : null}
                 </View>
+                {contentError ? (
+                  <Text className="text-red-500 text-xs mt-2 text-left">
+                    {contentError}
+                  </Text>
+                ) : null}
 
                 {/* Get Location */}
                 <View className="flex-row items-center justify-between mt-6">
@@ -726,19 +726,27 @@ const Home = () => {
                       {location}
                     </Text>
                   ) : (
-                    <TouchableOpacity
-                      onPress={fetchLocationName}
-                      className="flex items-center justify-center w-20 h-10 ml-4 border rounded-lg bg-primary border-primary"
-                      disabled={locationLoading} // Disable button while loading
-                    >
-                      {locationLoading ? (
-                        <ActivityIndicator size="small" color="#fff" /> // Show loading animation
-                      ) : (
-                        <Text className="text-white font-sbold">
-                          Get Location
+                    <View className="flex items-center">
+                      <TouchableOpacity
+                        onPress={fetchLocationName}
+                        className="flex items-center justify-center h-10 border rounded-lg bg-primary border-primary"
+                        style={{ width: 120 }} // Increase the width of the button
+                        disabled={locationLoading} // Disable button while loading
+                      >
+                        {locationLoading ? (
+                          <ActivityIndicator size="small" color="#fff" /> // Show loading animation
+                        ) : (
+                          <Text className="text-white font-sbold">
+                            Get Location
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                      {locationError ? (
+                        <Text className="text-red-500 text-xs mt-1 text-center">
+                          {locationError}
                         </Text>
-                      )}
-                    </TouchableOpacity>
+                      ) : null}
+                    </View>
                   )}
                   <TouchableOpacity
                     onPress={() => {
@@ -763,11 +771,6 @@ const Home = () => {
                     <Text className="text-white font-sbold">Post</Text>
                   </TouchableOpacity>
                 </View>
-                {locationError ? (
-                  <Text className="text-red-500 text-xs mt-1">
-                    {locationError}
-                  </Text>
-                ) : null}
               </View>
             </View>
           </Modal>

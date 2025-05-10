@@ -88,7 +88,7 @@ const EventDetails = () => {
 
   const styles = StyleSheet.create({
     disabledButton: {
-      backgroundColor: "#ccc", // Example gray color to indicate disabled state
+      backgroundColor: "#ccc",
     },
   });
 

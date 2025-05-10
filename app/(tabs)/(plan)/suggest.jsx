@@ -28,17 +28,17 @@ const Suggest = () => {
   const [destination, setDestination] = useState("");
   const [activity, setActivity] = useState("");
   const [open, setOpen] = useState(false);
-  const [whoWith, setWhoWith] = useState(""); // State for "Who are you going with?"
-  const [budgetMin, setBudgetMin] = useState(""); // State for Min budget
-  const [budgetMax, setBudgetMax] = useState(""); // State for Max budget
-  const [modalVisible, setModalVisible] = useState(false); // State for modal visibility
-  const [loading, setLoading] = useState(false); // State for loading indicator
-  const [history, setHistory] = useState([]); // State for history
-  const [historyModalVisible, setHistoryModalVisible] = useState(false); // State for history modal visibility
-  const [infoModalVisible, setInfoModalVisible] = useState(false); // State for info modal visibility
-  const [errors, setErrors] = useState({}); // State for validation errors
-  const [isSubmitDisabled, setIsSubmitDisabled] = useState(true); // State for submit button
-  const [touchedFields, setTouchedFields] = useState({}); // State to track touched fields
+  const [whoWith, setWhoWith] = useState("");
+  const [budgetMin, setBudgetMin] = useState("");
+  const [budgetMax, setBudgetMax] = useState("");
+  const [modalVisible, setModalVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [historyModalVisible, setHistoryModalVisible] = useState(false);
+  const [infoModalVisible, setInfoModalVisible] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
+  const [touchedFields, setTouchedFields] = useState({});
 
   useEffect(() => {
     validateFields();
@@ -78,7 +78,7 @@ const Suggest = () => {
   const getSuggestions = async () => {
     if (isSubmitDisabled) return;
 
-    setLoading(true); // Show loading indicator
+    setLoading(true);
 
     try {
       const prompt = `I need personalized suggestions for activities in ${destination} based on the following criteria:
@@ -98,23 +98,23 @@ const Suggest = () => {
       if (suggestionText) {
         const timestamp = new Date();
         const newEntry = { suggestions: suggestionText.split("\n"), timestamp };
-        setSuggestions(newEntry.suggestions); // Split suggestions into array
-        setHistory((prevHistory) => [...prevHistory, newEntry]); // Add to history
-        setModalVisible(true); // Show the modal
+        setSuggestions(newEntry.suggestions);
+        setHistory((prevHistory) => [...prevHistory, newEntry]);
+        setModalVisible(true);
       } else {
         console.error(
           "Error: No valid suggestions found.",
           result?.response?.candidates
         );
         setSuggestions(["No suggestions available. Please try again later."]);
-        setModalVisible(true); // Show the modal
+        setModalVisible(true);
       }
     } catch (error) {
       console.error("Error fetching suggestions:", error);
       setSuggestions(["An error occurred. Please try again later."]);
-      setModalVisible(true); // Show the modal
+      setModalVisible(true);
     } finally {
-      setLoading(false); // Hide loading indicator
+      setLoading(false);
     }
   };
 
@@ -328,11 +328,11 @@ const Suggest = () => {
                     width: 160,
                     backgroundColor: darkMode ? "#333" : "#f0f0f0",
                     borderRadius: 25,
-                    marginLeft: 20, // Added marginLeft to move it further to the right
+                    marginLeft: 20,
                   }}
                   dropDownContainerStyle={{
                     width: 160,
-                    maxHeight: 150, // Set maxHeight to enable scrolling
+                    maxHeight: 150,
                     backgroundColor: darkMode ? "#444" : "#fff",
                   }}
                   textStyle={{
@@ -362,7 +362,11 @@ const Suggest = () => {
                 }`}
                 onPress={getSuggestions}
                 disabled={isSubmitDisabled}
-                style={{ width: 170 }}
+                style={{
+                  width: 170,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
               >
                 {loading ? (
                   <ActivityIndicator size="small" color="#fff" />
