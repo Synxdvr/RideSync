@@ -154,23 +154,14 @@ const Home = () => {
     }
   }, [sortOption]);
 
+  // Disable the automatic posts listener since it may overwrite user data
+  // We'll handle updates manually in the toggleLike function and elsewhere
   useEffect(() => {
-    const unsubscribe = firestore()
-      .collection("posts")
-      .orderBy("createdAt", "desc")
-      .onSnapshot((snapshot) => {
-        const postsData = snapshot.docs.map((doc) => {
-          const postData = doc.data();
-          postData.id = doc.id;
-          postData.createdAtFormatted = postData.createdAt
-            ? formatTimestamp(postData.createdAt.toDate())
-            : "Unknown";
-          return postData;
-        });
-        setPosts(postsData);
-      });
+    // Instead of using onSnapshot that automatically updates posts,
+    // we'll just do the initial fetch of posts
+    fetchPosts(sortOption);
 
-    return () => unsubscribe();
+    return () => {};
   }, []);
 
   useEffect(() => {
@@ -199,11 +190,13 @@ const Home = () => {
     return () => {};
   }, []);
 
-  //new post
+  //new post with real-time update
   const createPost = async (firstName, lastName, content, location) => {
     try {
       const userId = auth().currentUser.uid;
-      await firestore()
+
+      // Create new post document
+      const postRef = await firestore()
         .collection("posts")
         .add({
           userId,
@@ -213,57 +206,134 @@ const Home = () => {
           likedBy: [],
           createdAt: firestore.FieldValue.serverTimestamp(),
         });
+
       console.log("Post added!");
+
+      // Create new post object with user data for immediate display
+      const newPost = {
+        id: postRef.id,
+        userId,
+        content,
+        location: location || "",
+        likes: 0,
+        likedBy: [],
+        firstName: currentUser.firstName,
+        lastName: currentUser.lastName,
+        profileImage: currentUser.profileImage,
+        createdAt: new Date(), // Use current date for immediate display
+        createdAtFormatted: formatTimestamp(new Date()), // Format timestamp for display
+      };
+
+      // Update posts state with new post at the beginning (for "Newest" sort)
+      if (sortOption === "Newest") {
+        setPosts((prevPosts) => [newPost, ...prevPosts]);
+      } else {
+        // For "Most Liked" we'll need to refetch to maintain proper order
+        fetchPosts(sortOption);
+      }
+
+      // Clear form
+      setContent("");
+      setLocation("");
+      setCharCount(0);
+      setModalVisible(false);
     } catch (error) {
       console.error("Error adding post: ", error);
     }
   };
 
-  // Like function
+  // Like function - FIXED
   const toggleLike = async (postId) => {
     const userId = auth().currentUser.uid;
 
+    // First, find the post to ensure we have all the necessary data
+    const postToUpdate = posts.find((post) => post.id === postId);
+    if (!postToUpdate) return;
+
+    // Make a copy of the current state for optimistic update
+    const isCurrentlyLiked =
+      postToUpdate.likedBy && postToUpdate.likedBy.includes(userId);
+    const updatedLikedBy = isCurrentlyLiked
+      ? (postToUpdate.likedBy || []).filter((id) => id !== userId)
+      : [...(postToUpdate.likedBy || []), userId];
+
+    const updatedLikedByNames = isCurrentlyLiked
+      ? (postToUpdate.likedByNames || []).filter(
+          (name) => name !== currentUser.firstName
+        )
+      : [...(postToUpdate.likedByNames || []), currentUser.firstName];
+
+    // Create updated post object with ALL existing fields preserved
+    const updatedPost = {
+      ...postToUpdate,
+      likes: isCurrentlyLiked
+        ? (postToUpdate.likes || 0) - 1
+        : (postToUpdate.likes || 0) + 1,
+      likedBy: updatedLikedBy,
+      likedByNames: updatedLikedByNames,
+    };
+
     // Optimistically update the local state
     setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              likes: post.likedBy.includes(userId)
-                ? post.likes - 1
-                : post.likes + 1,
-              likedBy: post.likedBy.includes(userId)
-                ? post.likedBy.filter((id) => id !== userId)
-                : [...post.likedBy, userId],
-            }
-          : post
-      )
+      prevPosts.map((post) => (post.id === postId ? updatedPost : post))
     );
 
-    const postRef = firestore().collection("posts").doc(postId);
-    const postDoc = await postRef.get();
+    try {
+      const postRef = firestore().collection("posts").doc(postId);
+      const postDoc = await postRef.get();
 
-    if (!postDoc.exists) return;
+      if (!postDoc.exists) return;
 
-    const postData = postDoc.data();
-    const isLiked = postData.likedBy && postData.likedBy.includes(userId);
+      const postData = postDoc.data();
+      const isLiked = postData.likedBy && postData.likedBy.includes(userId);
 
-    await postRef.update({
-      likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
-      likedBy: isLiked
-        ? firestore.FieldValue.arrayRemove(userId)
-        : firestore.FieldValue.arrayUnion(userId),
-    });
-
-    if (!isLiked && userId !== postData.userId) {
-      const notificationRef = firestore().collection("notifications").doc();
-      await notificationRef.set({
-        postId,
-        userId: postData.userId,
-        likedBy: userId,
-        createdAt: firestore.FieldValue.serverTimestamp(),
-        type: "like",
+      await postRef.update({
+        likes: firestore.FieldValue.increment(isLiked ? -1 : 1),
+        likedBy: isLiked
+          ? firestore.FieldValue.arrayRemove(userId)
+          : firestore.FieldValue.arrayUnion(userId),
+        likedByNames: isLiked
+          ? firestore.FieldValue.arrayRemove(currentUser.firstName)
+          : firestore.FieldValue.arrayUnion(currentUser.firstName),
       });
+
+      // Manually fetch the updated post to ensure we have latest data
+      const updatedPostDoc = await postRef.get();
+      if (updatedPostDoc.exists) {
+        const updatedPostData = updatedPostDoc.data();
+
+        // Manually update our local state with the latest data while preserving user info
+        setPosts((prevPosts) =>
+          prevPosts.map((post) => {
+            if (post.id === postId) {
+              return {
+                ...updatedPostData,
+                id: postId,
+                firstName: post.firstName,
+                lastName: post.lastName,
+                profileImage: post.profileImage,
+                createdAtFormatted: post.createdAtFormatted,
+              };
+            }
+            return post;
+          })
+        );
+      }
+
+      if (!isLiked && userId !== postData.userId) {
+        const notificationRef = firestore().collection("notifications").doc();
+        await notificationRef.set({
+          postId,
+          userId: postData.userId,
+          likedBy: userId,
+          createdAt: firestore.FieldValue.serverTimestamp(),
+          type: "like",
+        });
+      }
+    } catch (error) {
+      console.error("Error updating like:", error);
+      // If there's an error, revert to the previous posts state
+      fetchPosts(sortOption);
     }
   };
 
@@ -715,8 +785,8 @@ const Home = () => {
                   </Text>
                 ) : null}
 
-                {/* Get Location */}
-                <View className="flex-row items-center justify-between mt-6">
+                {/* Get Location and Post Buttons */}
+                <View className="flex-row items-center justify-between mt-10">
                   {location ? (
                     <Text
                       className={`ml-4 text-sm font-sbold ${
@@ -730,11 +800,11 @@ const Home = () => {
                       <TouchableOpacity
                         onPress={fetchLocationName}
                         className="flex items-center justify-center h-10 border rounded-lg bg-primary border-primary"
-                        style={{ width: 120 }} // Increase the width of the button
-                        disabled={locationLoading} // Disable button while loading
+                        style={{ width: 120 }}
+                        disabled={locationLoading}
                       >
                         {locationLoading ? (
-                          <ActivityIndicator size="small" color="#fff" /> // Show loading animation
+                          <ActivityIndicator size="small" color="#fff" />
                         ) : (
                           <Text className="text-white font-sbold">
                             Get Location
@@ -756,17 +826,13 @@ const Home = () => {
                         content,
                         location
                       );
-                      setModalVisible(false);
-                      setContent("");
-                      setLocation("");
-                      setCharCount(0);
                     }}
                     className={`flex items-center justify-center w-20 h-10 ml-4 border rounded-lg ${
                       !content.trim() || !location.trim()
                         ? "bg-gray-400 border-gray-400"
                         : "bg-primary border-primary"
                     }`}
-                    disabled={!content.trim() || !location.trim()} // Disable button if content or location is empty
+                    disabled={!content.trim() || !location.trim()}
                   >
                     <Text className="text-white font-sbold">Post</Text>
                   </TouchableOpacity>
