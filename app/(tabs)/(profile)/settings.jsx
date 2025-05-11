@@ -64,8 +64,8 @@ const Settings = () => {
           <Switch
             value={notificationsEnabled}
             onValueChange={toggleNotifications}
-            trackColor={{ false: "violet", true: "#352555" }}
-            thumbColor={darkMode ? "purple" : "#352555"}
+            trackColor={{ false: "gray", true: "#0883AA" }} // Updated to match dark mode toggle
+            thumbColor={darkMode ? "#2CA8A8" : "#0883AA"} // Updated to match dark mode toggle
           />
         </View>
 
@@ -78,8 +78,8 @@ const Settings = () => {
           <Switch
             value={locationEnabled}
             onValueChange={toggleLocation}
-            trackColor={{ false: "violet", true: "#352555" }}
-            thumbColor={darkMode ? "purple" : "#352555"}
+            trackColor={{ false: "gray", true: "#0883AA" }} // Updated to match dark mode toggle
+            thumbColor={darkMode ? "#2CA8A8" : "#0883AA"} // Updated to match dark mode toggle
           />
         </View>
       </ScrollView>

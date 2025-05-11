@@ -787,37 +787,22 @@ const Home = () => {
 
                 {/* Get Location and Post Buttons */}
                 <View className="flex-row items-center justify-between mt-10">
-                  {location ? (
-                    <Text
-                      className={`ml-4 text-sm font-sbold ${
-                        darkMode ? "text-darkmode-lightblue" : "text-gray-700"
-                      }`}
+                  <View className="flex items-start">
+                    <TouchableOpacity
+                      onPress={fetchLocationName}
+                      className="flex items-center justify-center h-10 border rounded-lg bg-primary border-primary"
+                      style={{ width: 120 }}
+                      disabled={locationLoading}
                     >
-                      {location}
-                    </Text>
-                  ) : (
-                    <View className="flex items-center">
-                      <TouchableOpacity
-                        onPress={fetchLocationName}
-                        className="flex items-center justify-center h-10 border rounded-lg bg-primary border-primary"
-                        style={{ width: 120 }}
-                        disabled={locationLoading}
-                      >
-                        {locationLoading ? (
-                          <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                          <Text className="text-white font-sbold">
-                            Get Location
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                      {locationError ? (
-                        <Text className="text-red-500 text-xs mt-1 text-center">
-                          {locationError}
+                      {locationLoading ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <Text className="text-white font-sbold">
+                          Get Location
                         </Text>
-                      ) : null}
-                    </View>
-                  )}
+                      )}
+                    </TouchableOpacity>
+                  </View>
                   <TouchableOpacity
                     onPress={() => {
                       createPost(
@@ -827,7 +812,7 @@ const Home = () => {
                         location
                       );
                     }}
-                    className={`flex items-center justify-center w-20 h-10 ml-4 border rounded-lg ${
+                    className={`flex items-center justify-center w-20 h-10 border rounded-lg ${
                       !content.trim() || !location.trim()
                         ? "bg-gray-400 border-gray-400"
                         : "bg-primary border-primary"
@@ -837,6 +822,11 @@ const Home = () => {
                     <Text className="text-white font-sbold">Post</Text>
                   </TouchableOpacity>
                 </View>
+                {locationError ? (
+                  <Text className="text-red-500 text-xs mt-2">
+                    {locationError}
+                  </Text>
+                ) : null}
               </View>
             </View>
           </Modal>
