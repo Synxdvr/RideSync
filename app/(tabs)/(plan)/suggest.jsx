@@ -357,7 +357,8 @@ const Suggest = () => {
 
               {/* Suggest Button */}
               <TouchableOpacity
-                className={`self-center mt-40 mb-2 px-8 py-3 rounded-lg ${
+                className={`self-center mt-40 mb-2 px-8 py-4 rounded-lg ${
+                  // Increased padding for thickness
                   isSubmitDisabled ? "bg-gray-400" : "bg-primary"
                 }`}
                 onPress={getSuggestions}
@@ -371,9 +372,7 @@ const Suggest = () => {
                 {loading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                  <Text className="text-white font-smedium">
-                    Get Suggestions
-                  </Text>
+                  <Text className="text-white font-sbold">Get Suggestions</Text>
                 )}
               </TouchableOpacity>
 
