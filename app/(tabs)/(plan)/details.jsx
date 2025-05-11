@@ -431,14 +431,17 @@ const Details = () => {
                     position: "absolute",
                     top: 10,
                     right: 10,
+                    backgroundColor: "rgba(0, 0, 0, 0.5)", // Add semi-transparent background
+                    borderRadius: 20, // Make it circular
+                    padding: 5, // Add padding for better visibility
                     opacity:
                       tempDays[currentDay - 1].attractions.length === 1 ? 0 : 1,
                   }}
                 >
                   <FontAwesome6
                     name="trash"
-                    size={20}
-                    color={darkMode ? "white" : "black"}
+                    size={24} // Slightly increase the size
+                    color="white" // Ensure the icon is white for better contrast
                   />
                 </TouchableOpacity>
               </View>
